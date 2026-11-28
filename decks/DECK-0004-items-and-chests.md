@@ -159,7 +159,7 @@ When both turns are present, the turn about X is inside the turn about Y (a poin
 3. For `bob`, add the bob's reach to Y on both sides.
 4. Convert to gibsons and round each axis up to a whole number, never less than 1. An object that fits in 2 by 1 by 1 gibsons and does not turn gets a box of 2 by 1 by 1.
 
-The box is centred on the item's place. Nothing about the box or the object is limited except by the region: both are cut at the region cut of the bag that holds the item, exactly as a hidden shard is cut (DECK-0003 §1.12): the bag's region grown by half a gibson on every side. Because the object moves inside walls that do not, the cut is made where the object is at each moment, not once where it starts.
+The box is centred on the item's place. Nothing about the box or the object is limited except by the region: both are cut at the region cut of the bag that holds the item, exactly as a hidden shard is cut (DECK-0003 §1.12): at the walls of the bag's region. Because the object moves inside walls that do not, the cut is made where the object is at each moment, not once where it starts.
 
 **Why by address, and what a fetch reveals (non-normative):** An address follows the author's edits, which is what someone dressing an item in their own object wants. The fetch is a query to relays for one public object, the same query any client makes to draw a placed object; it names the object, never the item, the bag, or where either is. A relay that sees it learns that someone asked for that object, which is already true of every placement of it.
 
