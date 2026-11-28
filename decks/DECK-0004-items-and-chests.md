@@ -5,7 +5,7 @@ Title: Items, Chests and Doors
 Status: Draft
 Mandatory: no
 Created: 2026-10-15
-Last updated: 2026-11-22
+Last updated: 2026-11-28
 Requires: `CYBERSPACE_V2.md` §7.2 (keys), §7.6 (the bag) and §8.6 (its event); DECK-0003 (SNO objects, for looks, and its objects table, §1.10, for carried parts); NIP-01, NIP-09, NIP-44 v2, NIP-70, NIP-92; BIP-340
 
 ## Abstract
@@ -292,7 +292,7 @@ Only then does the reader check the payload of each look that counts, under DECK
 
 **Where it stands:** A look is placed the way a hidden shard is placed.
 
-- The origin of the payload, the point `[0, 0, 0]`, stands at the chest's coordinate (its `C` tag), at the middle of that gibson.
+- The origin of the payload, the point `[0, 0, 0]`, is drawn at the chest's coordinate (its `C` tag), at the low corner of that gibson in the look's own frame, as a hidden object's origin is (DECK-0003 §1.12): the point `(x, y, z + 1)` for the gibson at `(x, y, z)`. (Before 2026-11-28 it was drawn at the middle of that gibson.)
 - One model unit is 2^`unit` gibsons (DECK-0003 §1.6). In the example above, `"unit": 0` builds the panel on a lattice one gibson wide, so its vertex `[1, 3, 0]` stands 1 gibson along X and 3 gibsons along Y from the chest's place. The panel's origin is the middle of its bottom edge.
 - The look is posed by its own payload, through its `up` and `spin` fields (DECK-0003 §1.7).
 - The look is cut at the region cut (DECK-0003 §1.12) of the bag that holds the chest, or of the room bag (§3.7) that holds it. No part of the look is drawn outside that cut.

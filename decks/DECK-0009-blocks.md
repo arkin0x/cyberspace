@@ -68,7 +68,7 @@ Nothing here changes the movement chain's validity. The builder tags ride on act
 
 ### 2.1 One block per gibson
 
-A block is exactly one gibson (`CYBERSPACE_V2.md` §2.1): the cell at integer coordinates `(x, y, z)` in one plane. Blocks are aligned to the coordinate grid. There are no half blocks and no blocks between gibsons. How fast a builder walks and how high it jumps is the client's (arkinox's ruling, 2026-11-24).
+A block is exactly one gibson (`CYBERSPACE_V2.md` §2.1): the cell at integer coordinates `(x, y, z)` in one plane. Blocks are aligned to the coordinate grid. There are no half blocks and no blocks between gibsons. A shard hidden at a coordinate is drawn with its origin at a corner of that coordinate's gibson (DECK-0003 §1.12), so its lattice points at whole units lie on the corners of blocks, and a shape built on whole units fills whole blocks' cells. How fast a builder walks and how high it jumps is the client's (arkinox's ruling, 2026-11-24).
 
 ### 2.2 Chunks
 
