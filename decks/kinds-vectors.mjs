@@ -123,26 +123,54 @@ const audioX = hex(sha(audioCipher))
 const audioItem = rumorOf({ pubkey: hider, created_at: T, kind: 1063, content: 'Listen by the altar.', tags: [
   ['C', C], ['title', 'Temple bell'], ['url', `https://blossom.example/${audioX}`], ['m', 'audio/wav'], ['x', audioX], ['ox', hex(sha(audioFile))],
   ['size', String(audioCipher.length)], ['encryption-algorithm', 'aes-gcm'], ['decryption-key', hex(audioKey)], ['decryption-nonce', hex(audioNonce)],
-  ['autoplay'], ['retrigger', 'once'], ['fade', '6'], ['walk'], ['-'],
+  ['autoplay'], ['retrigger', 'once'], ['fade', '6'], ['fade-end', '14'], ['walk'], ['-'],
 ] })
-// DECK-0007 §4.2: how loud, at a few listeners, in a height-5 region (32 gibsons a side).
-function exitDistance(from, dir, side) {
-  let t = Infinity
-  for (let i = 0; i < 3; i++) { if (dir[i] > 0) t = Math.min(t, (side - from[i]) / dir[i]); else if (dir[i] < 0) t = Math.min(t, -from[i] / dir[i]) }
-  return t
-}
-function gain(src, lis, side, r) {
-  if (!lis.every((v) => v >= 0 && v <= side)) return 0
-  const dir = lis.map((v, i) => v - src[i]); const d = Math.hypot(...dir)
+// DECK-0007 §4.2: how loud, at a few listeners, about a source in a height-5
+// region (32 gibsons a side). Only the distance counts: full inside the inner
+// sphere r, silent from the outer sphere R out, the region's walls included.
+function gain(src, lis, r, R) {
+  const d = Math.hypot(...lis.map((v, i) => v - src[i]))
   if (d <= r) return 1
-  const e = exitDistance(src, dir.map((v) => v / d), side)
-  const t = Math.min(1, Math.max(0, (d - r) / (e - r)))
-  return 1 - t * t * (3 - 2 * t)
+  if (!(R > r) || d >= R) return 0
+  const t = (d - r) / (R - r)
+  return (1 - t * t * (3 - 2 * t)) ** (5 / 3)
 }
 const audioSource = [10.5, 16.5, 16.5]
 const audioRadius = Math.min(6, ...audioSource.map((v) => Math.min(v, 32 - v)))
-const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [21.25, 16.5, 16.5], [26.75, 16.5, 16.5], [32, 16.5, 16.5], [0, 16.5, 16.5], [10.5, 26.5, 26.5], [33, 16.5, 16.5]]
-  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, 32, audioRadius).toFixed(12)) }))
+// The item's fade-end, 14; and an item without one, placed on an exact gibson (one step is 1): 6 + 1.
+const audioOuter = 14
+const audioOuterDefault = audioRadius + 1
+const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [20.5, 16.5, 16.5], [22.5, 16.5, 16.5], [24.5, 16.5, 16.5], [0, 16.5, 16.5], [-1.5, 16.5, 16.5], [10.5, 26.5, 26.5], [33, 16.5, 16.5]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuter).toFixed(12)) }))
+const audioGainsDefault = [[16.5, 16.5, 16.5], [17, 16.5, 16.5], [17.5, 16.5, 16.5], [20.5, 16.5, 16.5]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuterDefault).toFixed(12)) }))
+// DECK-0007 §4.1: the step, read back from a coordinate. k is the largest
+// integer from 1 to H with the coordinate, on every axis, a multiple of 2^k
+// plus 2^(k-1); 0 when there is none. Coordinates are decimal strings (they
+// pass 2^53), each a few gibsons past 2^70, which is aligned at every height here.
+function placedStep(c, H) {
+  for (let k = H; k >= 1; k--) {
+    const side = 1n << BigInt(k)
+    if (c.every((v) => v % side === side / 2n)) return k
+  }
+  return 0
+}
+const B = 1n << 70n
+const stepCase = (name, offsets, H, placed) => {
+  const c = offsets.map((o) => B + BigInt(o))
+  const k = placedStep(c, H)
+  return { name, coordinate: c.map(String), height: H, k, step: 2 ** k, ...(placed !== undefined ? { placed_k: placed } : {}) }
+}
+const audioSteps = [
+  stepCase('an exact gibson: step 1', [10, 16, 16], 5),
+  stepCase('snapped to cells of 8: step 8', [44, 20, 4], 6),
+  stepCase('mixed axes, the centre of a cell of 8 on x and of 4 on y: step 1', [4, 2, 4], 6),
+  stepCase('placed on an exact gibson that is also the centre of a cell of 4 on every axis: reads 4, larger than placed', [6, 2, 10], 6, 0),
+  stepCase('the centre of a cell of 64, at height 3: never past the height, step 1', [32, 32, 32], 3),
+  stepCase('the same coordinate at height 6: step 64', [32, 32, 32], 6),
+]
+// The source of the gain vectors as an item would name it: 10, 16, 16 into a height-5 region, an exact gibson.
+const audioSourceCoordinate = [10, 16, 16].map((o) => String(B + BigInt(o)))
 
 // CYBERSPACE_V2.md §7.6 (Sealed entries): bag entries carried by reference
 // as kind 33335 events. Each payload is exactly the entry the bag would
@@ -315,7 +343,8 @@ console.log(JSON.stringify({
   comment: { plaintext: commentText, aes_nonce: hex(nonce12('comment')), event: comment },
   audio: {
     file_hex: audioFile.toString('hex'), file_key: hex(audioKey), file_nonce: hex(audioNonce), ciphertext_hex: audioCipher.toString('hex'), item: audioItem,
-    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, samples: audioGains },
+    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { coordinate: audioSourceCoordinate, step: 2 ** placedStep(audioSourceCoordinate.map(BigInt), 5), outer: audioOuterDefault, samples: audioGainsDefault } },
+    steps: audioSteps,
   },
   sealed_entries: {
     note: 'CYBERSPACE_V2.md §7.6, Sealed entries. Each payload is exactly the entry the bag would otherwise hold inline. The fixed d values stand in for the random d a real writer draws for every placement.',
