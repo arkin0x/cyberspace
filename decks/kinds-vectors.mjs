@@ -123,26 +123,27 @@ const audioX = hex(sha(audioCipher))
 const audioItem = rumorOf({ pubkey: hider, created_at: T, kind: 1063, content: 'Listen by the altar.', tags: [
   ['C', C], ['title', 'Temple bell'], ['url', `https://blossom.example/${audioX}`], ['m', 'audio/wav'], ['x', audioX], ['ox', hex(sha(audioFile))],
   ['size', String(audioCipher.length)], ['encryption-algorithm', 'aes-gcm'], ['decryption-key', hex(audioKey)], ['decryption-nonce', hex(audioNonce)],
-  ['autoplay'], ['retrigger', 'once'], ['fade', '6'], ['walk'], ['-'],
+  ['autoplay'], ['retrigger', 'once'], ['fade', '6'], ['fade-end', '14'], ['walk'], ['-'],
 ] })
-// DECK-0007 §4.2: how loud, at a few listeners, in a height-5 region (32 gibsons a side).
-function exitDistance(from, dir, side) {
-  let t = Infinity
-  for (let i = 0; i < 3; i++) { if (dir[i] > 0) t = Math.min(t, (side - from[i]) / dir[i]); else if (dir[i] < 0) t = Math.min(t, -from[i] / dir[i]) }
-  return t
-}
-function gain(src, lis, side, r) {
-  if (!lis.every((v) => v >= 0 && v <= side)) return 0
-  const dir = lis.map((v, i) => v - src[i]); const d = Math.hypot(...dir)
+// DECK-0007 §4.2: how loud, at a few listeners, about a source in a height-5
+// region (32 gibsons a side). Only the distance counts: full inside the inner
+// sphere r, silent from the outer sphere R out, the region's walls included.
+function gain(src, lis, r, R) {
+  const d = Math.hypot(...lis.map((v, i) => v - src[i]))
   if (d <= r) return 1
-  const e = exitDistance(src, dir.map((v) => v / d), side)
-  const t = Math.min(1, Math.max(0, (d - r) / (e - r)))
-  return 1 - t * t * (3 - 2 * t)
+  if (!(R > r) || d >= R) return 0
+  const t = (d - r) / (R - r)
+  return (1 - t * t * (3 - 2 * t)) ** (5 / 3)
 }
 const audioSource = [10.5, 16.5, 16.5]
 const audioRadius = Math.min(6, ...audioSource.map((v) => Math.min(v, 32 - v)))
-const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [21.25, 16.5, 16.5], [26.75, 16.5, 16.5], [32, 16.5, 16.5], [0, 16.5, 16.5], [10.5, 26.5, 26.5], [33, 16.5, 16.5]]
-  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, 32, audioRadius).toFixed(12)) }))
+// The item's fade-end, 14; and an item without one, placed on an exact gibson (one step is 1): 6 + 1.
+const audioOuter = 14
+const audioOuterDefault = audioRadius + 1
+const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [20.5, 16.5, 16.5], [22.5, 16.5, 16.5], [24.5, 16.5, 16.5], [0, 16.5, 16.5], [-1.5, 16.5, 16.5], [10.5, 26.5, 26.5], [33, 16.5, 16.5]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuter).toFixed(12)) }))
+const audioGainsDefault = [[16.5, 16.5, 16.5], [17, 16.5, 16.5], [17.5, 16.5, 16.5], [20.5, 16.5, 16.5]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuterDefault).toFixed(12)) }))
 
 // CYBERSPACE_V2.md §7.6 (Sealed entries): bag entries carried by reference
 // as kind 33335 events. Each payload is exactly the entry the bag would
@@ -315,7 +316,7 @@ console.log(JSON.stringify({
   comment: { plaintext: commentText, aes_nonce: hex(nonce12('comment')), event: comment },
   audio: {
     file_hex: audioFile.toString('hex'), file_key: hex(audioKey), file_nonce: hex(audioNonce), ciphertext_hex: audioCipher.toString('hex'), item: audioItem,
-    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, samples: audioGains },
+    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { step: 1, outer: audioOuterDefault, samples: audioGainsDefault } },
   },
   sealed_entries: {
     note: 'CYBERSPACE_V2.md §7.6, Sealed entries. Each payload is exactly the entry the bag would otherwise hold inline. The fixed d values stand in for the random d a real writer draws for every placement.',
