@@ -411,6 +411,11 @@
         }
       ],
       "no_fade_end": {
+        "coordinate": [
+          "1180591620717411303434",
+          "1180591620717411303440",
+          "1180591620717411303440"
+        ],
         "step": 1,
         "outer": 7,
         "samples": [
@@ -448,7 +453,76 @@
           }
         ]
       }
-    }
+    },
+    "steps": [
+      {
+        "name": "an exact gibson: step 1",
+        "coordinate": [
+          "1180591620717411303434",
+          "1180591620717411303440",
+          "1180591620717411303440"
+        ],
+        "height": 5,
+        "k": 0,
+        "step": 1
+      },
+      {
+        "name": "snapped to cells of 8: step 8",
+        "coordinate": [
+          "1180591620717411303468",
+          "1180591620717411303444",
+          "1180591620717411303428"
+        ],
+        "height": 6,
+        "k": 3,
+        "step": 8
+      },
+      {
+        "name": "mixed axes, the centre of a cell of 8 on x and of 4 on y: step 1",
+        "coordinate": [
+          "1180591620717411303428",
+          "1180591620717411303426",
+          "1180591620717411303428"
+        ],
+        "height": 6,
+        "k": 0,
+        "step": 1
+      },
+      {
+        "name": "placed on an exact gibson that is also the centre of a cell of 4 on every axis: reads 4, larger than placed",
+        "coordinate": [
+          "1180591620717411303430",
+          "1180591620717411303426",
+          "1180591620717411303434"
+        ],
+        "height": 6,
+        "k": 2,
+        "step": 4,
+        "placed_k": 0
+      },
+      {
+        "name": "the centre of a cell of 64, at height 3: never past the height, step 1",
+        "coordinate": [
+          "1180591620717411303456",
+          "1180591620717411303456",
+          "1180591620717411303456"
+        ],
+        "height": 3,
+        "k": 0,
+        "step": 1
+      },
+      {
+        "name": "the same coordinate at height 6: step 64",
+        "coordinate": [
+          "1180591620717411303456",
+          "1180591620717411303456",
+          "1180591620717411303456"
+        ],
+        "height": 6,
+        "k": 6,
+        "step": 64
+      }
+    ]
   },
   "sealed_entries": {
     "note": "CYBERSPACE_V2.md §7.6, Sealed entries. Each payload is exactly the entry the bag would otherwise hold inline. The fixed d values stand in for the random d a real writer draws for every placement.",

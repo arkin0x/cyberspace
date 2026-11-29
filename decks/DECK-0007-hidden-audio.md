@@ -25,7 +25,7 @@ This DECK writes down the item format of ONOSENDAI's hidden audio, the first of 
 - **Listener:** the point a client hears from (§4.3).
 - **Sphere:** the sphere about the source inside which the sound is at full volume, also called the inner sphere. Its radius is the item's `fade`, never past the region's nearest wall (§4.1).
 - **Outer sphere:** the sphere about the source at which the sound reaches silence. Its radius is the item's `fade-end`, always larger than the sphere's, and it may reach past the region's walls (§4.1).
-- **Step:** the cell the item's coordinate was snapped to when it was placed, read back from the coordinate itself (§4.1).
+- **Step:** the side of the largest cell, up to the region's height, whose centre is the item's coordinate, read back from the coordinate itself (§4.1). For an item snapped to cells of some side when it was placed, that is usually the side it was snapped to; it can be larger than placed (§4.1).
 - **One-shot:** an item without the `loop` tag. It plays once through each time it is started.
 - **Trigger:** what starts a one-shot by itself: the listener entering the sphere (§5.2).
 
@@ -95,7 +95,7 @@ A reader MUST skip, as an item it cannot read (`CYBERSPACE_V2.md` §7.6), a `kin
 
 A `kind 1063` without the encryption tags is not hidden audio. This DECK defines no unencrypted form, and a reader that knows only this DECK skips one.
 
-A reader reads a `fade` or a `fade-end` that is not a decimal integer as absent, a `retrigger` of any value but `auto` as `once`, and a `retrigger` on an item that loops as nothing. A missing `title` reads as "audio".
+A reader reads a `fade` or a `fade-end` that is not a decimal integer as absent, and MAY read one larger than 2^53 as absent, a `retrigger` of any value but `auto` as `once`, and a `retrigger` on an item that loops as nothing. A missing `title` reads as "audio".
 
 ### 2.4 Fetching the file
 
@@ -132,7 +132,7 @@ That is the same reasoning that made messages rumors on 2026-10-20 (`CYBERSPACE_
 - Distances in this section are in gibsons. A reader measures them in the region's own frame: the region's aligned base (`CYBERSPACE_V2.md` §7.2) is the origin, so every number is small however far out in cyberspace the region is.
 - The sphere's radius `r` is the item's `fade`, but never more than the distance from the source to the region's nearest wall: `r = min(fade, w)`, where `w` is that distance. Without `fade`, `r = w / 2`, half the way to the nearest wall.
 - A writer SHOULD NOT write a `fade` larger than `w` for the place it hides the item. A reader clamps one that is.
-- The step is `2^k` gibsons, where `k` is the largest integer from 1 to `H` such that the item's coordinate, on every axis, is a multiple of `2^k` plus `2^(k-1)` (the centre of a cell of side `2^k`, which is where a placement snapped to cells of that side lands); `k = 0`, a step of 1 gibson, when there is none. For a placement snapped to cells of side `2^k`, the step is exactly that side, since such a centre is the centre of no other cell size.
+- The step is `2^k` gibsons, where `k` is the largest integer from 1 to `H` such that the item's coordinate, on every axis, is a multiple of `2^k` plus `2^(k-1)` (the centre of a cell of side `2^k`, which is where a placement snapped to cells of that side lands); `k = 0`, a step of 1 gibson, when there is none. A placement snapped to cells of side `2^k`, `k` at least 1, reads back exactly that side, since such a centre is the centre of no other cell size. A placement on an exact gibson can read back larger: its coordinate may happen to be the centre of a cell on every axis. A writer that wants the default for such a placement writes `fade-end` itself (ONOSENDAI writes the sphere's radius plus one, rounded up, for every placement on an exact gibson that does not choose one).
 - The outer sphere's radius `R` is the item's `fade-end` when it is larger than `r`, and otherwise `r` plus one step. So an item written before `fade-end` existed, or a writer's `fade-end` that is not past `r`, fades over one step past its sphere. `R` is never clamped to the region: the outer sphere may reach past the region's walls.
 
 ### 4.2 Loudness
@@ -206,7 +206,7 @@ A bag that publishes its contents (`CYBERSPACE_V2.md` §7.7) counts hidden audio
 
 ## 8. Vectors
 
-`kinds-vectors.json`, beside this DECK, holds under `audio` a generated test tone (a 40-sample sine, never a recording), the key and nonce it is sealed with, the ciphertext as it would sit on a server, and the item that names it, written as a rumor by the vectors' hider with `autoplay`, `retrigger` `once`, `fade` `6`, `fade-end` `14`, `walk` and `-`. Under `audio.gain` it gives the loudness of §4.2 at nine listeners about a source at `[10.5, 16.5, 16.5]` in a height-5 region (32 gibsons a side), with a sphere of radius 6 and an outer sphere of radius 14, two of them past or on the region's low x wall; under `audio.gain.no_fade_end`, four listeners for the same source without `fade-end`, on an exact gibson (a step of 1), so the outer sphere is 7. `kinds-vectors.mjs` produces both.
+`kinds-vectors.json`, beside this DECK, holds under `audio` a generated test tone (a 40-sample sine, never a recording), the key and nonce it is sealed with, the ciphertext as it would sit on a server, and the item that names it, written as a rumor by the vectors' hider with `autoplay`, `retrigger` `once`, `fade` `6`, `fade-end` `14`, `walk` and `-`. Under `audio.gain` it gives the loudness of §4.2 at nine listeners about a source at `[10.5, 16.5, 16.5]` in a height-5 region (32 gibsons a side), with a sphere of radius 6 and an outer sphere of radius 14, two of them past or on the region's low x wall; under `audio.gain.no_fade_end`, four listeners for the same source without `fade-end`, on an exact gibson (a step of 1), so the outer sphere is 7, with the coordinate that source would carry; and under `audio.steps`, the step of §4.1 read back from six coordinates: an exact gibson, a snap to cells of 8, mixed axes, an exact placement that reads back larger than placed, and one coordinate at two heights. `kinds-vectors.mjs` produces both.
 
 ## 9. Implementations (non-normative)
 

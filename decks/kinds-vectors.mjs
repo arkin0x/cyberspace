@@ -144,6 +144,33 @@ const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [20.5, 16.5, 16.5], 
   .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuter).toFixed(12)) }))
 const audioGainsDefault = [[16.5, 16.5, 16.5], [17, 16.5, 16.5], [17.5, 16.5, 16.5], [20.5, 16.5, 16.5]]
   .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuterDefault).toFixed(12)) }))
+// DECK-0007 §4.1: the step, read back from a coordinate. k is the largest
+// integer from 1 to H with the coordinate, on every axis, a multiple of 2^k
+// plus 2^(k-1); 0 when there is none. Coordinates are decimal strings (they
+// pass 2^53), each a few gibsons past 2^70, which is aligned at every height here.
+function placedStep(c, H) {
+  for (let k = H; k >= 1; k--) {
+    const side = 1n << BigInt(k)
+    if (c.every((v) => v % side === side / 2n)) return k
+  }
+  return 0
+}
+const B = 1n << 70n
+const stepCase = (name, offsets, H, placed) => {
+  const c = offsets.map((o) => B + BigInt(o))
+  const k = placedStep(c, H)
+  return { name, coordinate: c.map(String), height: H, k, step: 2 ** k, ...(placed !== undefined ? { placed_k: placed } : {}) }
+}
+const audioSteps = [
+  stepCase('an exact gibson: step 1', [10, 16, 16], 5),
+  stepCase('snapped to cells of 8: step 8', [44, 20, 4], 6),
+  stepCase('mixed axes, the centre of a cell of 8 on x and of 4 on y: step 1', [4, 2, 4], 6),
+  stepCase('placed on an exact gibson that is also the centre of a cell of 4 on every axis: reads 4, larger than placed', [6, 2, 10], 6, 0),
+  stepCase('the centre of a cell of 64, at height 3: never past the height, step 1', [32, 32, 32], 3),
+  stepCase('the same coordinate at height 6: step 64', [32, 32, 32], 6),
+]
+// The source of the gain vectors as an item would name it: 10, 16, 16 into a height-5 region, an exact gibson.
+const audioSourceCoordinate = [10, 16, 16].map((o) => String(B + BigInt(o)))
 
 // CYBERSPACE_V2.md §7.6 (Sealed entries): bag entries carried by reference
 // as kind 33335 events. Each payload is exactly the entry the bag would
@@ -316,7 +343,8 @@ console.log(JSON.stringify({
   comment: { plaintext: commentText, aes_nonce: hex(nonce12('comment')), event: comment },
   audio: {
     file_hex: audioFile.toString('hex'), file_key: hex(audioKey), file_nonce: hex(audioNonce), ciphertext_hex: audioCipher.toString('hex'), item: audioItem,
-    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { step: 1, outer: audioOuterDefault, samples: audioGainsDefault } },
+    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { coordinate: audioSourceCoordinate, step: 2 ** placedStep(audioSourceCoordinate.map(BigInt), 5), outer: audioOuterDefault, samples: audioGainsDefault } },
+    steps: audioSteps,
   },
   sealed_entries: {
     note: 'CYBERSPACE_V2.md §7.6, Sealed entries. Each payload is exactly the entry the bag would otherwise hold inline. The fixed d values stand in for the random d a real writer draws for every placement.',
