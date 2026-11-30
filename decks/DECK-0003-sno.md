@@ -1110,7 +1110,7 @@ Two viewers who have turned the world differently see the same upright avatar tu
 
 **A portal surface never stops a walker.** A reader MUST read the faces of a portal object as stopping nothing, whatever its `constrain` (§1.12) says: a window that held its walker could never be entered. The frame around it keeps its own `constrain`.
 
-**The box.** A portal's box is the box, along the axes of the space, that bounds the portal object's own vertices where it is drawn: through every placement above it (§1.10), after `up` and `spin` (§1.7), and at the object's rest pose (§1.14), or where its motion has taken it for a reader that moves walls with motion. The box is then grown by one base unit, one gibson in Cyberspace, each way along its thinnest axis, so that a flat surface has room to be entered. A walker on a flat pad, one gibson above its face, is inside its box. A walker who walks past the edge of the pad is not.
+**The box.** A portal's box is the box, along the axes of the space, that bounds the portal object's own vertices where it is drawn: through every placement above it (§1.10), after `up` and `spin` (§1.7), and at the object's rest pose (§1.14), or where its motion has taken it for a reader that moves walls with motion. The box is then grown by one base unit, one gibson in Cyberspace, each way along its thinnest axis, so that a flat surface has room to be entered. Where two or three axes are equally thin, the first of X, Y and Z among them is the one grown. A walker on a flat pad, one gibson above its face, is inside its box. A walker who walks past the edge of the pad is not.
 
 **Entering.** A walker (§1.12), or a viewer that moves by other means, enters a portal when the point at which a client draws it comes inside the portal's box, or passes through the box between two consecutive places at which it is drawn. What entering does is the placement's to say (§3.6). A client that shows someone else's chain, or its own viewer's history, never enters a portal for anyone.
 
@@ -1276,7 +1276,7 @@ That item's portals lead to that coordinate, and the place is called "Upper deck
 |---|---|
 | `"portal"` | the tag's name |
 | destination | a Cyberspace coordinate (`CYBERSPACE_V2.md` §2): 64 lowercase hex characters, whose lowest bit names the plane. A reader MAY accept uppercase hex |
-| label | OPTIONAL. What a client calls the destination, at most 32 characters, which a reader truncates. Absent or empty means none |
+| label | OPTIONAL. What a client calls the destination, at most 32 Unicode code points, which a reader truncates to its first 32 (never inside a code point). Absent or empty means none |
 
 **It covers the whole build.** The tag is on the item, and the item places one object: the tag applies to every portal in that object's build, the object itself or any object it places, at any depth (§1.10). A frame that places a portal surface is hidden as one item with one tag, and its window leads there.
 
@@ -1291,7 +1291,11 @@ That item's portals lead to that coordinate, and the place is called "Upper deck
 
 **Where the tag lives.** The item is sealed in its bag with everything else (`CYBERSPACE_V2.md` §7.6), so only someone who opens the bag learns where its portals lead. An object hidden by reference (§3.4) is a `kind 33331` event whose tags anyone can read, so it has no sealed place for the tag. A client SHOULD hide a portal's placement inline, and MUST NOT write a `portal` tag where anyone can read it unless the destination is meant for everyone.
 
-**Read, never a reason to reject.** A `portal` tag whose destination is not a coordinate is read as absent: the portals are windows that lead nowhere. Where an item carries more than one, a reader uses the first. A reader that does not know the tag sees an ordinary object.
+**Only the hidden item says.** A reader takes the `portal` tag only from the hidden item, the `kind 3330` that places the object at its place (§3.2), sealed in its bag or sealed entry. It never takes one from a public `kind 33331` (§3.1), from an object hidden by reference (§3.4), or from the author's own object that a live link places: those tags are the object's, anyone can read them, and the object is placed in many places. A portal placed any of those ways leads nowhere.
+
+**Read, never a reason to reject.** A `portal` tag whose destination is not a coordinate is read as absent: the portals are windows that lead nowhere. Where an item carries more than one, a reader reads the first and only the first, even when the first is malformed and a later one is not: the item then leads nowhere. A reader that does not know the tag sees an ordinary object.
+
+(Non-normative: `decks/sno-reference.py` reads the tag as `read_portal_tag`, and its self-test carries a read case for each rule above.)
 
 **Why nothing is drawn at the destination (non-normative).** A client could draw the far end of every portal at its destination, so that a walker who arrives sees a way back. It does not, for two reasons. What it drew would be no event: no one hid it, no one can find it, and other clients would not draw it. And it would draw into someone else's place, a window hung in a space whose owner never chose it. A client MAY mark the moment of arrival, for its own walker only, for example with a faint ring that fades, and draw nothing that lasts.
 
