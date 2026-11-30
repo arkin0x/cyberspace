@@ -688,8 +688,9 @@ def read_groups(payload: dict) -> list[tuple[str, list[int], list[int], list[int
     the counts, is not an array whose first three elements are integers equal
     to the lengths of `vertices`, `faces` and `parts` (0 when there are no
     parts) and whose fourth is the topology check (group_check). Elements
-    after the fourth are ignored, so a later revision can add checks. Each
-    later entry that is not a group of the right shape, whose indices do not
+    after the fourth are ignored, so a later revision can add checks. A group
+    is an array of at least four elements, and any after the fourth are
+    ignored too. Each later entry that is not a group of the right shape, whose indices do not
     ascend or reach past their list, or that holds nothing, is ignored, and
     the rest are read, until the members read pass 16 times the length of
     the three lists together: the group that passes is ignored, and so is
@@ -708,7 +709,7 @@ def read_groups(payload: dict) -> list[tuple[str, list[int], list[int], list[int
     total = 0
     out = []
     for g in raw[1:]:
-        if not (isinstance(g, list) and len(g) == 4 and isinstance(g[0], str)):
+        if not (isinstance(g, list) and len(g) >= 4 and isinstance(g[0], str)):
             continue
         lists = [_group_list(g[k + 1], lengths[k]) for k in range(3)]
         if any(l is None for l in lists) or not any(lists):
@@ -1786,7 +1787,8 @@ def _self_test() -> None:
         ([C, ["g", [True], [], []]], [], "a boolean index"),
         ([C, ["g", ["0"], [], []]], [], "a string index"),
         ([C, ["g", [0], []]], [], "three elements"),
-        ([C, ["g", [0], [], [], []]], [], "five elements"),
+        ([C, ["g", [0], [], [], []]], [("g", [0], [], [])], "a fifth element is ignored"),
+        ([C, ["g", [0], [], [], {"later": 1}]], [("g", [0], [], [])], "a fifth element of another shape is ignored"),
         ([C, [1, [0], [], []]], [], "a name that is not a string"),
         ([C, ["g", 0, [], []]], [], "a list that is not an array"),
         ([C, ["g", None, [], []]], [], "a null list"),
