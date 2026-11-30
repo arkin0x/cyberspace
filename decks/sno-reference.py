@@ -645,6 +645,18 @@ def placed_point(payload: dict, gibson: tuple[int, int, int], p: tuple[Fraction,
     return (ox + p[0] * k, oy + p[1] * k, oz - p[2] * k)
 
 
+def part_point(parent: dict, gibson: tuple[int, int, int], offset: tuple[int, int, int], part: dict, p: tuple[Fraction, Fraction, Fraction]) -> tuple[Fraction, Fraction, Fraction]:
+    """§1.10 and §1.20: where the model point `p` of a part lands, for a parent hidden at `gibson`.
+
+    For a placement with no turn and a scale step of 0, at `offset` ticks in
+    the parent's frame. Only the parent's `origin` counts: a placed object
+    ignores its own (§1.20), so `part` is read for its unit and nothing else.
+    Validate both first.
+    """
+    k = Fraction(2) ** (part["unit"] - parent["unit"])
+    q = tuple(Fraction(offset[a], TICKS_PER_UNIT) + p[a] * k for a in range(3))
+    return placed_point(parent, gibson, q)
+
 def region_cut(payload: dict, base: int, height: int) -> tuple[Fraction, Fraction]:
     """§1.12 and §1.20: the region cut on one axis, in gibsons, for a region of height `height` with base `base`.
 
@@ -1852,7 +1864,20 @@ def _self_test() -> None:
     if not (max(a) == min(b) == hi_a == lo_b == 128 and min(a) >= lo_a and max(b) <= hi_b):
         print(f"  ORIGIN CUT: corner cubes across the wall at 128 drew {min(a)}..{max(a)} and {min(b)}..{max(b)}")
         failures += 1
-    print(f"{len(origins)} origin read cases, {len(spans)} placement cases and {len(cuts) + 1} cut cases (rule 23 never rejects)")
+    # A part follows its parent's origin and ignores its own (§1.20): a corner parent placing the cube one unit along X
+    # puts it in the gibson at (6, 7, 9), whatever the cube says; a parent drawn from the center puts it half a gibson off.
+    parts_cases = [
+        ({**cube, "origin": "corner"}, {**cube, "origin": "corner"}, [(F(6), F(7)), (F(7), F(8)), (F(9), F(10))], "corner parent, corner part"),
+        ({**cube, "origin": "corner"}, cube, [(F(6), F(7)), (F(7), F(8)), (F(9), F(10))], "corner parent, part without the field: the same"),
+        (cube, {**cube, "origin": "corner"}, [(F(13, 2), F(15, 2)), (F(15, 2), F(17, 2)), (F(17, 2), F(19, 2))], "parent without the field, corner part: the center"),
+    ]
+    for parent, part, want, why in parts_cases:
+        pts = [part_point(validate(parent), G, (120, 0, 0), validate(part), q) for q in positions(validate(part))]
+        got = [(min(r[a] for r in pts), max(r[a] for r in pts)) for a in range(3)]
+        if got != want:
+            print(f"  ORIGIN PART: {why}: spans {got}, expected {want}")
+            failures += 1
+    print(f"{len(origins)} origin read cases, {len(spans)} placement cases, {len(parts_cases)} part cases and {len(cuts) + 1} cut cases (rule 23 never rejects)")
 
     # §1.19 and rule 22: groups are read, never a rejection. Every payload
     # here must validate; the Appendix A tetrahedron has 4 vertices, 4 faces
