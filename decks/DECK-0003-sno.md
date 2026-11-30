@@ -1289,7 +1289,7 @@ That item's portals lead to that coordinate, and the place is called "Upper deck
 - A walker who arrives through a pair is inside the box of the portal at the far end. A client MUST NOT offer that portal until the walker has left its box, or the two would offer each other forever.
 - A portal can only be entered in the walker's own plane. Its destination may be in either plane: the move lands in the plane the destination names.
 
-**Where the tag lives.** The item is sealed in its bag with everything else (`CYBERSPACE_V2.md` §7.6), so only someone who opens the bag learns where its portals lead. An object hidden by reference (§3.4) is a `kind 33331` event whose tags anyone can read, so it has no sealed place for the tag. A client SHOULD hide a portal's placement inline, and MUST NOT write a `portal` tag where anyone can read it unless the destination is meant for everyone.
+**Where the tag lives.** The item is sealed in its bag with everything else (`CYBERSPACE_V2.md` §7.6), so only someone who opens the bag learns where its portals lead. An object hidden by reference (§3.4) is a `kind 33331` event whose tags anyone can read, so it has no sealed place for the tag. A client SHOULD hide a portal's placement inline, and MUST NOT write a `portal` tag where anyone can read it.
 
 **Only the hidden item says.** A reader takes the `portal` tag only from the hidden item, the `kind 3330` that places the object at its place (§3.2), sealed in its bag or sealed entry. It never takes one from a public `kind 33331` (§3.1), from an object hidden by reference (§3.4), or from the author's own object that a live link places: those tags are the object's, anyone can read them, and the object is placed in many places. A portal placed any of those ways leads nowhere.
 
