@@ -5,7 +5,7 @@ Title: Blocks
 Status: Draft
 Mandatory: no
 Created: 2026-11-24
-Last updated: 2026-11-28
+Last updated: 2026-11-30
 Requires: `CYBERSPACE_V2.md` §2 (coordinates), §3.1 (the spawn coordinate), §4.6 and §4.7 (Cantor roots and region integers), §5.2 (terrain `K`), §5.5 (integer encoding), §7.2 (region keys and lookup ids), §7.6 (the bag cipher), §8.2 (event ids), §8.8 (the tags the chain rules read) and §8.13 (a tag the chain rules never read, as precedent); NIP-01, NIP-02 (`kind 3` follows), NIP-31, NIP-51 (`kind 10000` mutes); RFC 8439 (ChaCha20)
 
 ## Abstract
@@ -68,7 +68,7 @@ Nothing here changes the movement chain's validity. The builder tags ride on act
 
 ### 2.1 One block per gibson
 
-A block is exactly one gibson (`CYBERSPACE_V2.md` §2.1): the cell at integer coordinates `(x, y, z)` in one plane. Blocks are aligned to the coordinate grid. There are no half blocks and no blocks between gibsons. How fast a builder walks and how high it jumps is the client's (arkinox's ruling, 2026-11-24).
+A block is exactly one gibson (`CYBERSPACE_V2.md` §2.1): the cell at integer coordinates `(x, y, z)` in one plane. Blocks are aligned to the coordinate grid. There are no half blocks and no blocks between gibsons. A shard hidden at a coordinate with `"origin": "corner"` (DECK-0003 §1.20) is drawn with its origin at a corner of that coordinate's gibson, so its lattice points at whole units lie on the corners of blocks, and a shape built on whole units fills whole blocks' cells. A shard without the field is drawn from the center of its gibson, half a gibson off the blocks, as every shard was before the field existed. How fast a builder walks and how high it jumps is the client's (arkinox's ruling, 2026-11-24).
 
 ### 2.2 Chunks
 

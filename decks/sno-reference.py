@@ -301,6 +301,11 @@ def validate(payload: Any, fetched_palette: Any = None) -> dict:
     # groups an editor reads, and group_counts() what a writer writes first.
     # They change nothing drawn, so nothing here rejects, and a malformed
     # group is ignored on its own.
+
+    # 23. origin is read, never validated (§1.20): drawn_origin() says which
+    # point of its gibson a hidden object is drawn from. Only the exact word
+    # "corner" counts; anything else is the center, as every object was drawn
+    # before the field existed, so nothing here rejects.
     return payload
 
 
@@ -599,6 +604,70 @@ def drawn_face(payload: dict) -> str:
     return face if isinstance(face, str) and face in FACE_MODES else "path"
 
 
+
+#: §1.20: the one word `origin` has. Anything else, absent included, is the center.
+ORIGIN_CORNER = "corner"
+
+
+def drawn_origin(payload: dict) -> str:
+    """§1.20: "corner" or "center", the point of its gibson a hidden object is drawn from.
+
+    Exactly the lowercase word "corner", else "center": absent, null, another
+    case, "centre", a word a later revision may add, a number, a boolean, an
+    array or an object. Never a rejection. A placed object, an avatar and an
+    item's model ignore the field; that is the caller's to apply.
+    """
+    return ORIGIN_CORNER if payload.get("origin") == ORIGIN_CORNER else "center"
+
+
+def origin_point(payload: dict, gibson: tuple[int, int, int]) -> tuple[Fraction, Fraction, Fraction]:
+    """§1.20: where in Cyberspace's axes the origin of an object hidden at `gibson` is drawn, in gibsons.
+
+    The center is (x + 1/2, y + 1/2, z + 1/2), every object before the field.
+    The corner is the low corner in the object's own frame: placing an
+    object into Cyberspace flips its Z (§2), so it is (x, y, z + 1).
+    """
+    x, y, z = (Fraction(c) for c in gibson)
+    if drawn_origin(payload) == ORIGIN_CORNER:
+        return (x, y, z + 1)
+    half = Fraction(1, 2)
+    return (x + half, y + half, z + half)
+
+
+def placed_point(payload: dict, gibson: tuple[int, int, int], p: tuple[Fraction, Fraction, Fraction]) -> tuple[Fraction, Fraction, Fraction]:
+    """§1.20 and §2: where the model point `p` (model units, from positions()) of an object hidden at `gibson` lands, in gibsons.
+
+    One model unit is 2^unit gibsons (§1.6), and the object's +Z is
+    Cyberspace's -Z (§2). Without `up` (§1.7); validate first.
+    """
+    ox, oy, oz = origin_point(payload, gibson)
+    k = Fraction(2) ** payload["unit"]
+    return (ox + p[0] * k, oy + p[1] * k, oz - p[2] * k)
+
+
+def part_point(parent: dict, gibson: tuple[int, int, int], offset: tuple[int, int, int], part: dict, p: tuple[Fraction, Fraction, Fraction]) -> tuple[Fraction, Fraction, Fraction]:
+    """§1.10 and §1.20: where the model point `p` of a part lands, for a parent hidden at `gibson`.
+
+    For a placement with no turn and a scale step of 0, at `offset` ticks in
+    the parent's frame. Only the parent's `origin` counts: a placed object
+    ignores its own (§1.20), so `part` is read for its unit and nothing else.
+    Validate both first.
+    """
+    k = Fraction(2) ** (part["unit"] - parent["unit"])
+    q = tuple(Fraction(offset[a], TICKS_PER_UNIT) + p[a] * k for a in range(3))
+    return placed_point(parent, gibson, q)
+
+def region_cut(payload: dict, base: int, height: int) -> tuple[Fraction, Fraction]:
+    """§1.12 and §1.20: the region cut on one axis, in gibsons, for a region of height `height` with base `base`.
+
+    Half a gibson outside the region's walls for an object drawn from the
+    center; the walls themselves for a "corner" object.
+    """
+    lo, hi = Fraction(base), Fraction(base + 2 ** height)
+    if drawn_origin(payload) == ORIGIN_CORNER:
+        return (lo, hi)
+    half = Fraction(1, 2)
+    return (lo - half, hi + half)
 
 #: §1.19: the longest group name a reader shows, in characters (Unicode code points).
 MAX_GROUP_NAME = 64
@@ -1729,6 +1798,86 @@ def _self_test() -> None:
             print(f"  FACE: {given!r} read {got!r}, expected {want!r} ({why})")
             failures += 1
     print(f"{len(faces)} face read cases (rule 21 never rejects)")
+
+    # §1.20 and rule 23: origin is read, never a rejection. Only the exact
+    # word is "corner"; everything else is the center, as before the field.
+    origins = [
+        (absent, "center", "absent: every object hidden before the field"),
+        ("corner", "corner", "the word"),
+        ("Corner", "center", "another case"),
+        ("CORNER", "center", "upper case"),
+        (" corner", "center", "a space"),
+        ("", "center", "empty"),
+        ("center", "center", "a word the field does not have"),
+        ("centre", "center", "nor this spelling"),
+        ("low-corner", "center", "a word a later revision may add"),
+        (1, "center", "a number"),
+        (True, "center", "a boolean"),
+        (["corner"], "center", "an array"),
+        ({"origin": "corner"}, "center", "an object"),
+        (None, "center", "null"),
+    ]
+    for given, want, why in origins:
+        payload = dict(APPENDIX_A) if given is absent else {**APPENDIX_A, "origin": given}
+        got = drawn_origin(validate(payload))
+        if got != want:
+            print(f"  ORIGIN: {given!r} read {got!r}, expected {want!r} ({why})")
+            failures += 1
+    # The cube of §1.20, corners [0, 0, 0] and [1, 1, 1], hidden at (5, 7, 9).
+    cube = {"v": 2, "name": "cube", "unit": 0, "mode": "solid",
+            "vertices": [[i & 1, (i >> 1) & 1, (i >> 2) & 1] for i in range(8)], "colors": [225] * 8, "faces": []}
+    G = (5, 7, 9)
+    F = Fraction
+    def span(payload: dict) -> list[tuple[Fraction, Fraction]]:
+        pts = [placed_point(payload, G, p) for p in positions(validate(payload))]
+        return [(min(q[a] for q in pts), max(q[a] for q in pts)) for a in range(3)]
+    spans = [
+        ({**cube, "origin": "corner"}, (F(5), F(7), F(10)), [(F(5), F(6)), (F(7), F(8)), (F(9), F(10))], "corner: fills the gibson at (5, 7, 9)"),
+        (cube, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(13, 2)), (F(15, 2), F(17, 2)), (F(17, 2), F(19, 2))], "absent: half a gibson off every block, as before"),
+        ({**cube, "origin": "Corner"}, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(13, 2)), (F(15, 2), F(17, 2)), (F(17, 2), F(19, 2))], "another case: the center"),
+        ({**cube, "unit": 1, "origin": "corner"}, (F(5), F(7), F(10)), [(F(5), F(7)), (F(7), F(9)), (F(8), F(10))], "corner at unit 1: two gibsons each way"),
+        ({**cube, "unit": 1}, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(15, 2)), (F(15, 2), F(19, 2)), (F(15, 2), F(19, 2))], "absent at unit 1"),
+        # A version 1 payload: its Z is negated on read (§2), and its corner is the same point.
+        ({**cube, "v": 1, "colors": [[1, 1, 1]] * 8, "vertices": [[x, y, -z] for x, y, z in cube["vertices"]], "origin": "corner"},
+         (F(5), F(7), F(10)), [(F(5), F(6)), (F(7), F(8)), (F(9), F(10))], "a v1 payload, Z negated on read: the same cell"),
+    ]
+    for payload, at, want, why in spans:
+        if origin_point(validate(payload), G) != at or span(payload) != want:
+            print(f"  ORIGIN: {why}: drawn from {origin_point(payload, G)}, spans {span(payload)}")
+            failures += 1
+    # The cut, on one axis of a region of height 4 with base 112: 111.5 to 128.5 from the center, 112 to 128 at the walls.
+    cuts = [
+        (cube, (F(223, 2), F(257, 2)), "absent: half a gibson outside the walls"),
+        ({**cube, "origin": "corner"}, (F(112), F(128)), "corner: the walls themselves"),
+        ({**cube, "origin": "centre"}, (F(223, 2), F(257, 2)), "an unknown word: as absent"),
+    ]
+    for payload, want, why in cuts:
+        if region_cut(validate(payload), 112, 4) != want:
+            print(f"  ORIGIN CUT: {why}: {region_cut(payload, 112, 4)}, expected {want}")
+            failures += 1
+    # Both sides of a wall: a corner cube in the top gibson of one region and one in the bottom gibson of the next meet on the wall, each whole.
+    top, bottom = {**cube, "origin": "corner"}, {**cube, "origin": "corner"}
+    a = [placed_point(top, (127, 0, 0), p)[0] for p in positions(validate(top))]
+    b = [placed_point(bottom, (128, 0, 0), p)[0] for p in positions(validate(bottom))]
+    lo_a, hi_a = region_cut(top, 112, 4)
+    lo_b, hi_b = region_cut(bottom, 128, 4)
+    if not (max(a) == min(b) == hi_a == lo_b == 128 and min(a) >= lo_a and max(b) <= hi_b):
+        print(f"  ORIGIN CUT: corner cubes across the wall at 128 drew {min(a)}..{max(a)} and {min(b)}..{max(b)}")
+        failures += 1
+    # A part follows its parent's origin and ignores its own (§1.20): a corner parent placing the cube one unit along X
+    # puts it in the gibson at (6, 7, 9), whatever the cube says; a parent drawn from the center puts it half a gibson off.
+    parts_cases = [
+        ({**cube, "origin": "corner"}, {**cube, "origin": "corner"}, [(F(6), F(7)), (F(7), F(8)), (F(9), F(10))], "corner parent, corner part"),
+        ({**cube, "origin": "corner"}, cube, [(F(6), F(7)), (F(7), F(8)), (F(9), F(10))], "corner parent, part without the field: the same"),
+        (cube, {**cube, "origin": "corner"}, [(F(13, 2), F(15, 2)), (F(15, 2), F(17, 2)), (F(17, 2), F(19, 2))], "parent without the field, corner part: the center"),
+    ]
+    for parent, part, want, why in parts_cases:
+        pts = [part_point(validate(parent), G, (120, 0, 0), validate(part), q) for q in positions(validate(part))]
+        got = [(min(r[a] for r in pts), max(r[a] for r in pts)) for a in range(3)]
+        if got != want:
+            print(f"  ORIGIN PART: {why}: spans {got}, expected {want}")
+            failures += 1
+    print(f"{len(origins)} origin read cases, {len(spans)} placement cases, {len(parts_cases)} part cases and {len(cuts) + 1} cut cases (rule 23 never rejects)")
 
     # §1.19 and rule 22: groups are read, never a rejection. Every payload
     # here must validate; the Appendix A tetrahedron has 4 vertices, 4 faces
