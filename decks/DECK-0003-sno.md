@@ -5,7 +5,7 @@ Title: SNO (Simple Nostr Objects)
 Status: Draft
 Mandatory: no
 Created: 2026-09-14
-Last updated: 2026-11-23
+Last updated: 2026-11-30
 Requires: `CYBERSPACE_V2.md` (spec version `2026-03-16-h34-corrected`)
 
 ## Abstract
@@ -30,6 +30,7 @@ The design goal is not to compete with glTF or USD. It is to be the three-dimens
 | Point size and glow | `pointsize` and `glow`: how wide an object's points are drawn, and a light or a fog around each, in `points` mode (§1.15, §1.16) |
 | Eye | `eye`: where a viewer looks from when it wears the object as an avatar and sees in first person (§1.17) |
 | Facing | `face`: how an avatar turns as it moves, along its path or upright to the one who sees it (§1.18) |
+| Portal | `portal`: an object whose own faces are a window (§1.19); where it leads, the `portal` tag on the item that hides it (§3.6) |
 | Credit for a copy | the NIP-18 `q` tag naming the original's address; a `p` naming its author on a public remix only (§3.5) |
 | Reference implementation | `decks/sno-reference.py`, which is §1.9 written as code |
 
@@ -56,6 +57,7 @@ The design goal is not to compete with glTF or USD. It is to be the three-dimens
 - **Eye (`eye`):** where a viewer's eyes are on an avatar, for a client that shows its viewer the world in first person from inside it, in ticks of the object's own lattice. Absent means the automatic eye, one eighth of the avatar's height below its top (§1.17).
 - **Front:** the side of an avatar that a client points along its move, or toward where its viewer looks in first person: its `-Z` in the frame of §2. Its top is its `+Y` (§1.18).
 - **Facing (`face`):** the name of the way an avatar turns as it moves: `"path"`, along the way it moved, tilting with the move, or `"upright"`, turning only about the up of the one who sees it. Absent means `"path"` (§1.18).
+- **Portal (`portal`):** an object whose own faces are a window that can lead somewhere: `true` makes it one. Absent means it is not one. Where it leads is not in the payload: it is the `portal` tag of the item that places it, a Cyberspace coordinate and a label (§1.19, §3.6).
 - **Viewer's up:** the up of the world as the viewer has chosen to see it, which is the up the client's camera turns and orbits about: in ONOSENDAI, the up of the 3D compass. It is the viewer's, not an axis of Cyberspace (§1.18).
 - **Extent:** the half-width of the grid the object was built on, in model units. A bound, not a size (§1.8).
 - **Address:** the name of an addressable nostr event, written the way a nostr `a` tag writes it: the event's kind, its author's pubkey as 64 lowercase hex characters, and its `d` tag, joined by colons. An object's address is `33331:<pubkey hex>:<d>`, for example `33331:79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798:5e0a3c91d27f4b68` (§1.10, §3.1).
@@ -94,6 +96,7 @@ An object is a JSON object. Fields marked required MUST be present; a reader MUS
 | `eye` | array | no | Where a viewer looks from when it wears the object as an avatar and sees in first person: three whole numbers of ticks of the object's lattice, `-491520` to `491520` each, in the payload's own frame (§1.17). Read rather than validated: absent or malformed means the automatic eye, one eighth of the avatar's height below its top. Kept, not used, by an object that is not worn. Never a rejection. |
 | `face` | string | no | How the object turns as it moves when it is worn as an avatar: `"path"` or `"upright"` (§1.18). Read rather than validated: absent, malformed or a name this document does not define means `"path"`. Kept, not used, by an object that is not worn. Never a rejection. |
 | `constrain` | string | no | Whether the object's faces stop a walker: `"all"`, `"opaque"` or `"off"` (§1.12). `"off"` and absent mean they stop nothing; a malformed value is repaired to mean the same, never rejected. An authoring tool writes `"opaque"`, and never omits it, unless its author chooses otherwise. |
+| `portal` | boolean | no | `true` makes the object's own faces a portal surface, a window that leads where the item placing it says (§1.19, §3.6). Read rather than validated: anything but exactly `true` means not a portal. Never a rejection. |
 | `anim` | array | no | Up to four motions that move the object in a loop, timed in seconds by the reader's clock (§1.14). Read rather than validated: absent or malformed means the object is still, and a malformed motion is ignored while the rest apply. Never a rejection. |
 | `palette` | string or array | no | Which 256 colors the indices name (§1.3a). Absent means the built-in. |
 | `up` | boolean | no | `true` means the object stands on the Earth's surface where it is placed (§1.7). `false` means the same as absent. |
@@ -397,6 +400,7 @@ A reader MUST perform all of the following before rendering, and MUST reject the
 19. `glow`, if present, is read rather than validated (§1.16): a value that is not a JSON array of exactly three elements, the word `"light"` or `"fog"`, a JSON integer in `1..491520` and a JSON integer in `1..100`, null included, means no glow. It is never a reason to reject.
 20. `eye`, if present, is read rather than validated (§1.17): a value that is not a JSON array of exactly three JSON integers, each in `-491520..491520`, null included, means the automatic eye. It is never a reason to reject.
 21. `face`, if present, is read rather than validated (§1.18): a value that is not exactly the JSON string `"path"` or `"upright"`, null included, and a name a later revision may add, means `"path"`. It is never a reason to reject.
+22. `portal`, if present, is read rather than validated (§1.19): a value that is not exactly the JSON `true`, null included, means the object is not a portal. It is never a reason to reject.
 
 ---
 
@@ -1086,6 +1090,42 @@ Two viewers who have turned the world differently see the same upright avatar tu
 
 (Non-normative: `decks/sno-reference.py` implements the table above as `drawn_face`, and its self-test carries a read case for each kind of value in it; there is no rejection case, because nothing in this section rejects. As with `opacity`, a reader that edits objects should keep fields it does not recognize when it writes an object back, or the first person to open an upright avatar in an older editor and publish it again would tip it back onto its path.)
 
+### 1.19 Portal
+
+`portal` marks an object as a portal surface: a window that can lead somewhere. Its own faces are the window. A builder usually makes the surface on its own, marks it, and places it inside a frame of its own making (§1.10), so that the frame is drawn as it was built and the opening is the window.
+
+```json
+"portal": true
+```
+
+| `portal` | The object |
+|---|---|
+| absent | is not a portal |
+| `true` | is a portal surface: its own faces are a window |
+| anything else: `false`, `1`, `"true"`, an array, an object, null | is not a portal, exactly as if it were absent |
+
+**The surface says what it is, and the placement says where it goes.** Where a portal leads is not written in the payload. It is written on the event that places the object at a place: in Cyberspace, the hidden item's `portal` tag (§3.6). One surface is placed many times, and each placement can lead somewhere different, or nowhere. A portal whose placement names no destination is a window that leads nowhere: it is drawn as a window and never offers a move.
+
+**How a portal is drawn.** A reader that supports this section draws the portal object's own faces as a window, never in their own colors: through it, a view of the place its placement leads to, seen from that place, when the reader has that place at hand; otherwise an animated surface that says "a portal" at a glance, such as a shimmer. A window that leads nowhere is drawn with the shimmer. The objects a portal places (§1.10) are drawn as any objects are; only the portal's own faces are the window. A reader that does not support this section draws the object as any other, which is why the field needs no new `v` (§5).
+
+**A portal surface never stops a walker.** A reader MUST read the faces of a portal object as stopping nothing, whatever its `constrain` (§1.12) says: a window that held its walker could never be entered. The frame around it keeps its own `constrain`.
+
+**The box.** A portal's box is the box, along the axes of the space, that bounds the portal object's own vertices where it is drawn: through every placement above it (§1.10), after `up` and `spin` (§1.7), and at the object's rest pose (§1.14), or where its motion has taken it for a reader that moves walls with motion. The box is then grown by one base unit, one gibson in Cyberspace, each way along its thinnest axis, so that a flat surface has room to be entered. A walker on a flat pad, one gibson above its face, is inside its box. A walker who walks past the edge of the pad is not.
+
+**Entering.** A walker (§1.12), or a viewer that moves by other means, enters a portal when the point at which a client draws it comes inside the portal's box, or passes through the box between two consecutive places at which it is drawn. What entering does is the placement's to say (§3.6). A client that shows someone else's chain, or its own viewer's history, never enters a portal for anyone.
+
+**An avatar is never a portal.** A reader MUST ignore `portal` in an avatar's payload and in every object the avatar places, for the reason an avatar never stops a walker (§1.12): a portal worn as an avatar would carry its window, and its offer, about with it.
+
+**Read, never a reason to reject** (§1.9 rule 22). A `portal` that is not exactly `true` means the object is not a portal. It is never a reason to reject.
+
+**The view through the window (non-normative).** A view from the far end is a second picture of the world, and it costs what a second picture costs. A client on a phone keeps it cheap: a small picture, updated a few times a second rather than every frame, drawn only while the portal is near and on screen, and for one or two portals at a time; the other windows shimmer. The view shows only what the reader already has at the far end: a destination whose shapes it has not loaded, or cannot open, shows the shimmer. A view that keeps the viewer's own offset from the near end, applied at the far end, lines up with the world beyond the far end the way a doorway does.
+
+**What it costs.** Fourteen bytes for `,"portal":true`.
+
+**Versioning.** The field is optional, and its absence has a meaning, so its addition does not bump `v` (§5). A reader written before this section draws a portal as the object it is.
+
+(Non-normative: `decks/sno-reference.py` implements the table above as `drawn_portal`, and its self-test carries a read case for each kind of value in it; there is no rejection case, because nothing in this section rejects.)
+
 ## 2. Model space (normative)
 
 An object is built in a right-handed frame with Y up, which is the glTF and three.js convention:
@@ -1222,6 +1262,43 @@ That is what makes the author's clients tell them their object was remixed. "Pub
 
 **A large copy carried as its own hidden event carries no credit in plain view.** A copy too large to carry inline goes out as a hidden object of its own (§3.4), and every tag on that event is public. A `q` there would tell anyone which object is hidden somewhere, which is as much a spoiler as a hint, so it is left off. A rule for carrying the credit inside the seal is open (§8).
 
+### 3.6 Where a portal leads: the `portal` tag
+
+A portal (§1.19) leads where the event that places it says. In Cyberspace that event is the hidden item, the `kind 3330` of §3.2, and it says so with one tag:
+
+```json
+["portal", "d3a41f0c9b27e6584c1a0f9e3b72d6c85e1f4a09b3c27d6e8f150a4c9e2b7d61", "Upper deck"]
+```
+
+That item's portals lead to that coordinate, and the place is called "Upper deck".
+
+| Element | Meaning |
+|---|---|
+| `"portal"` | the tag's name |
+| destination | a Cyberspace coordinate (`CYBERSPACE_V2.md` §2): 64 lowercase hex characters, whose lowest bit names the plane. A reader MAY accept uppercase hex |
+| label | OPTIONAL. What a client calls the destination, at most 32 characters, which a reader truncates. Absent or empty means none |
+
+**It covers the whole build.** The tag is on the item, and the item places one object: the tag applies to every portal in that object's build, the object itself or any object it places, at any depth (§1.10). A frame that places a portal surface is hidden as one item with one tag, and its window leads there.
+
+**One way.** A portal leads one way: from where it is to its destination. Nothing at the destination answers it. A walker who comes out at a destination with no portal there has arrived, and that is all. To come back, a builder places a second portal at the destination whose `portal` tag names the first one's place. Two portals that each name the other's coordinate are a pair. They name each other by coordinate and never by event id, since neither event can name the other's id: each id covers the other's tag. A return portal is found the way any hidden object is found, by reaching its place.
+
+**Entering.** A walker that enters a portal (§1.19) whose item has a `portal` tag is offered a move to the destination.
+
+- The move is an ordinary hop, or a route of hops and sidesteps, proved and signed like any other (`CYBERSPACE_V2.md` §4, §6). There is no shortcut and no teleport: a portal saves the walker the aiming, never the work. A client MUST NOT move a walker to a destination without that work, and nothing in a chain says that a move began at a portal.
+- A client SHOULD ask before it starts the move, saying where it leads and roughly how long the work will take, since the work costs the walker time and power.
+- A walker who arrives through a pair is inside the box of the portal at the far end. A client MUST NOT offer that portal until the walker has left its box, or the two would offer each other forever.
+- A portal can only be entered in the walker's own plane. Its destination may be in either plane: the move lands in the plane the destination names.
+
+**Where the tag lives.** The item is sealed in its bag with everything else (`CYBERSPACE_V2.md` §7.6), so only someone who opens the bag learns where its portals lead. An object hidden by reference (§3.4) is a `kind 33331` event whose tags anyone can read, so it has no sealed place for the tag. A client SHOULD hide a portal's placement inline, and MUST NOT write a `portal` tag where anyone can read it unless the destination is meant for everyone.
+
+**Read, never a reason to reject.** A `portal` tag whose destination is not a coordinate is read as absent: the portals are windows that lead nowhere. Where an item carries more than one, a reader uses the first. A reader that does not know the tag sees an ordinary object.
+
+**Why nothing is drawn at the destination (non-normative).** A client could draw the far end of every portal at its destination, so that a walker who arrives sees a way back. It does not, for two reasons. What it drew would be no event: no one hid it, no one can find it, and other clients would not draw it. And it would draw into someone else's place, a window hung in a space whose owner never chose it. A client MAY mark the moment of arrival, for its own walker only, for example with a faint ring that fades, and draw nothing that lasts.
+
+**Why the tag is on the item and not in the payload (non-normative).** A payload goes wherever a copy of it goes: into a workshop, onto the clipboard, into another bag. A destination written in it would follow every copy, and a builder who copied a portal surface for a new course would find it leading to the old one. On the item, the destination belongs to the one placement that was hidden there, which is what it describes.
+
+**What it costs.** About ninety bytes for a tag with a short label, sealed in the bag.
+
 ---
 
 ## 4. Rendering (normative where it says MUST)
@@ -1267,7 +1344,7 @@ A client MUST perform welding, deduplication and any equality test on the intege
 
 `v` is `1` or `2`, and a reader MUST support both and reject anything else. A version bump means the meaning of an existing field has changed, which is exactly what happened between the two: `v: 2` reads its Z as written and `v: 1` has it negated (§2). Nothing else differs, and nothing else should ever differ by so little: two versions are a cost, and this one buys a format that every other tool can read without a special case.
 
-A reader MUST ignore fields it does not recognize rather than rejecting them. This is what allows an optional field to be added without a version bump, and it is how `extent`, `ticks`, `up`, `spin`, `palette`, `facecolors`, `refs`, `parts`, `opacity`, `constrain`, `objects`, `anim`, `pointsize`, `glow`, `eye` and `face` were each added to a format already in use: an older reader sees an object with whole-unit positions on a grid of 8, unoriented, in the built-in colors, every face interpolating its corners, placing nothing, fully opaque, stopping no walker, carrying no other objects, standing still, with its points at the reader's own size, with no glow, and, when worn, with its eye at its origin and turned the way that reader always turned avatars, and draws something correct rather than nothing.
+A reader MUST ignore fields it does not recognize rather than rejecting them. This is what allows an optional field to be added without a version bump, and it is how `extent`, `ticks`, `up`, `spin`, `palette`, `facecolors`, `refs`, `parts`, `opacity`, `constrain`, `objects`, `anim`, `pointsize`, `glow`, `eye`, `face` and `portal` were each added to a format already in use: an older reader sees an object with whole-unit positions on a grid of 8, unoriented, in the built-in colors, every face interpolating its corners, placing nothing, fully opaque, stopping no walker, carrying no other objects, at rest, with its points at the reader's own size, with no glow, and, when worn, with its eye at its origin and turned the way that reader always turned avatars, with no window, and draws something correct rather than nothing.
 
 An extension that changes how an existing field is interpreted MUST bump `v`. An extension that adds a field whose absence has a well-defined meaning MUST NOT.
 

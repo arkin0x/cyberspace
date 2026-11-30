@@ -591,6 +591,17 @@ def drawn_face(payload: dict) -> str:
 
 
 
+def drawn_portal(payload: dict) -> bool:
+    """§1.19: whether the object's own faces are a portal surface.
+
+    Only the JSON `true`; anything else, absent, null, false, 1, "true", is
+    not a portal. Never a rejection (rule 22). Where a portal leads is the
+    placing item's `portal` tag (§3.6), never the payload.
+    """
+    return payload.get("portal") is True
+
+
+
 # §1.14: motion. A motion's phase is a pure function of the time t in Unix
 # seconds, as the reader's clock reads it, so readers whose clocks agree draw
 # the same pose at the same moment. Nothing is fetched to animate.
@@ -1598,6 +1609,19 @@ def _self_test() -> None:
             print(f"  FACE: {given!r} read {got!r}, expected {want!r} ({why})")
             failures += 1
     print(f"{len(faces)} face read cases (rule 21 never rejects)")
+
+    # §1.19 and rule 22: portal is read, never a rejection.
+    portals = [
+        (absent, False), (True, True), (False, False), (1, False),
+        ("true", False), (None, False), ([True], False), ({}, False),
+    ]
+    for given, want in portals:
+        payload = dict(APPENDIX_A) if given is absent else {**APPENDIX_A, "portal": given}
+        got = drawn_portal(validate(payload))
+        if got != want:
+            print(f"  PORTAL: {given!r} read {got!r}, expected {want!r}")
+            failures += 1
+    print(f"{len(portals)} portal read cases (rule 22 never rejects)")
 
     if failures:
         raise SystemExit(1)
