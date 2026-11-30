@@ -21,7 +21,9 @@ payloads of the objects those addresses name (§1.10). Rule 16 therefore
 carries cases of where each placement's object comes from instead: from the
 table, as a placeholder, or fetched from relays. Rule 17 (`anim`) never
 rejects either: it carries read cases, and the vector table of §1.14, the
-pose of each motion at a given Unix time.
+pose of each motion at a given Unix time. Rule 22 (`groups`) never rejects:
+it carries read cases, the run-length expansion of §1.19, and a case for
+each kind of group a reader ignores.
 """
 
 from __future__ import annotations
@@ -292,6 +294,10 @@ def validate(payload: Any, fetched_palette: Any = None) -> dict:
     # 18 and 19. pointsize and glow are read, never validated (§1.15, §1.16):
     # drawn_pointsize() and drawn_glow() say what a reader draws, and nothing
     # here rejects.
+
+    # 22. groups is read, never validated (§1.19): read_groups() says which
+    # groups an editor reads. They change nothing drawn, so nothing here
+    # rejects, and a malformed group is ignored on its own.
     return payload
 
 
@@ -589,6 +595,73 @@ def drawn_face(payload: dict) -> str:
     face = payload.get("face")
     return face if isinstance(face, str) and face in FACE_MODES else "path"
 
+
+
+#: §1.19: the longest group name a reader shows, in Unicode code points.
+MAX_GROUP_NAME = 64
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def _group_list(entries: Any, length: int) -> list[int] | None:
+    """§1.19: one index list of a group, expanded, or None when it is malformed.
+
+    An entry is an index, a non-negative integer, or a run -N meaning the
+    N indices after the index before it, so [40, -11] is 40 to 51. The indices
+    ascend strictly, the first entry is an index, and every index is below
+    `length`. Each run is checked against `length` before it is expanded, so
+    [0, -1000000000] costs nothing.
+    """
+    if not isinstance(entries, list):
+        return None
+    out: list[int] = []
+    for e in entries:
+        if not _is_int(e):
+            return None
+        if e < 0:
+            if not out:
+                return None
+            end = out[-1] + -e
+            if end >= length:
+                return None
+            out.extend(range(out[-1] + 1, end + 1))
+        else:
+            if (out and e <= out[-1]) or e >= length:
+                return None
+            out.append(e)
+    return out
+
+
+def read_groups(payload: dict) -> list[tuple[str, list[int], list[int], list[int]]]:
+    """§1.19: the groups a reader reads, each a name and three index lists. Validate first.
+
+    No groups at all when the field is not an array, or when its first entry
+    is not exactly three integers equal to the lengths of `vertices`, `faces`
+    and `parts` (0 when there are no parts): the counts are how a reader
+    tells that an editor that does not know groups changed the lists after
+    the groups were written. Each later entry that is not a group of the
+    right shape, whose indices do not ascend or reach past their list, or
+    that holds nothing, is ignored, and the rest are read. A name is shown to
+    at most 64 code points, each control character as a space; a blank name
+    is read as written and the reader gives it a name of its own. Never a
+    rejection.
+    """
+    raw = payload.get("groups")
+    if not isinstance(raw, list) or not raw:
+        return []
+    lengths = (len(payload["vertices"]), len(payload["faces"]), len(payload.get("parts") or []))
+    counts = raw[0]
+    if not (isinstance(counts, list) and len(counts) == 3 and all(_is_int(c) for c in counts) and tuple(counts) == lengths):
+        return []
+    out = []
+    for g in raw[1:]:
+        if not (isinstance(g, list) and len(g) == 4 and isinstance(g[0], str)):
+            continue
+        lists = [_group_list(g[k + 1], lengths[k]) for k in range(3)]
+        if any(l is None for l in lists) or not any(lists):
+            continue
+        name = _CONTROL.sub(" ", g[0][:MAX_GROUP_NAME])
+        out.append((name, lists[0], lists[1], lists[2]))
+    return out
 
 
 # §1.14: motion. A motion's phase is a pure function of the time t in Unix
@@ -1598,6 +1671,78 @@ def _self_test() -> None:
             print(f"  FACE: {given!r} read {got!r}, expected {want!r} ({why})")
             failures += 1
     print(f"{len(faces)} face read cases (rule 21 never rejects)")
+
+    # §1.19 and rule 22: groups are read, never a rejection. Every payload
+    # here must validate; the Appendix A tetrahedron has 4 vertices, 4 faces
+    # and no placements, so its counts are [4, 4, 0].
+    C = [4, 4, 0]
+    long_name = "x" * 70
+    groups = [
+        (absent, [], "absent: no groups"),
+        ([C, ["apex", [3], [], []]], [("apex", [3], [], [])], "one group, one vertex"),
+        ([C, ["base", [0, -2], [0], []], ["sides", [], [1, -2], []]],
+         [("base", [0, 1, 2], [0], []), ("sides", [], [1, 2, 3], [])], "runs: [0, -2] is 0 to 2"),
+        ([C, ["g", [0, 2, -1], [], []]], [("g", [0, 2, 3], [], [])], "an index, then a run from the next one"),
+        ([C, ["g", [0, -1, -1], [], []]], [("g", [0, 1, 2], [], [])], "two runs in a row: not canonical, read"),
+        ([C, ["g", [0, 1], [], []]], [("g", [0, 1], [], [])], "consecutive indices written out: not canonical, read"),
+        ([C, ["a", [0], [], []], ["a", [1], [], []]], [("a", [0], [], []), ("a", [1], [], [])], "two groups may share a name"),
+        ([C, ["", [0], [], []]], [("", [0], [], [])], "a blank name is read; the reader names it"),
+        ([C, [long_name, [0], [], []]], [("x" * 64, [0], [], [])], "a name past 64 code points is cut"),
+        ([C, ["a\nb", [0], [], []]], [("a b", [0], [], [])], "a control character shows as a space"),
+        ([C, ["g", [0, -3], [0, -3], []]], [("g", [0, 1, 2, 3], [0, 1, 2, 3], [])], "the whole object"),
+        ([C], [], "the counts and no group"),
+        ([], [], "empty"),
+        ([[4, 5, 0], ["g", [0], [], []]], [], "counts that do not match: no groups at all"),
+        ([[5, 4, 0], ["g", [0], [], []]], [], "a vertex count that does not match"),
+        ([[4, 4], ["g", [0], [], []]], [], "two counts"),
+        ([[4, 4, 0.0], ["g", [0], [], []]], [], "a count that is a float"),
+        ([["g", [0], [], []]], [], "no counts"),
+        ([C, ["g", [0, -4], [], []]], [], "a run past the end: that group ignored"),
+        ([C, ["g", [0, -1000000000], [], []]], [], "a huge run, ignored before it is expanded"),
+        ([C, ["g", [4], [], []]], [], "an index past the end"),
+        ([C, ["g", [], [4], []]], [], "a face past the end"),
+        ([C, ["g", [], [], [0]]], [], "a placement in an object with none"),
+        ([C, ["g", [2, 1], [], []]], [], "not ascending"),
+        ([C, ["g", [1, 1], [], []]], [], "a repeat"),
+        ([C, ["g", [2, -1, 3], [], []]], [], "a run then the index it already holds"),
+        ([C, ["g", [-1], [], []]], [], "a run with nothing before it"),
+        ([C, ["g", [], [], []]], [], "a group that holds nothing"),
+        ([C, ["g", [0.0], [], []]], [], "a float index"),
+        ([C, ["g", [True], [], []]], [], "a boolean index"),
+        ([C, ["g", ["0"], [], []]], [], "a string index"),
+        ([C, ["g", [0], []]], [], "three elements"),
+        ([C, ["g", [0], [], [], []]], [], "five elements"),
+        ([C, [1, [0], [], []]], [], "a name that is not a string"),
+        ([C, ["g", 0, [], []]], [], "a list that is not an array"),
+        ([C, ["g", None, [], []]], [], "a null list"),
+        ([C, {"name": "g", "vertices": [0]}], [], "an object, not an array"),
+        ([C, "g", ["h", [1], [], []]], [("h", [1], [], [])], "a malformed entry is ignored, the rest read"),
+        ({"g": [0]}, [], "an object"),
+        ("g", [], "a string"),
+        (None, [], "null"),
+    ]
+    for given, want, why in groups:
+        payload = dict(APPENDIX_A) if given is absent else {**APPENDIX_A, "groups": given}
+        got = read_groups(validate(payload))
+        if got != want:
+            print(f"  GROUPS: {given!r} read {got}, expected {want} ({why})")
+            failures += 1
+    # Placements: the carried example places one object twice; a group may hold both.
+    placed = read_groups(validate({**APPENDIX_A_CARRIED, "groups": [[0, 0, 2], ["both", [], [], [0, -1]]]}))
+    if placed != [("both", [], [], [0, 1])]:
+        print(f"  GROUPS: a group of placements read {placed}")
+        failures += 1
+    # A version 1 payload reads its groups the same way: indices do not turn with Z.
+    v1g = {**APPENDIX_A, "v": 1, "colors": [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1]], "groups": [C, ["apex", [3], [], []]]}
+    if read_groups(validate(v1g)) != [("apex", [3], [], [])]:
+        print("  GROUPS: a v1 payload reads its groups differently")
+        failures += 1
+    # Appendix A: the tetrahedron with two groups, as §1.19 writes it.
+    grouped = {**APPENDIX_A, "groups": [C, ["base", [0, -2], [0], []], ["apex", [3], [], []]]}
+    plain_bytes = len(json.dumps(APPENDIX_A, separators=(",", ":")).encode())
+    grouped_bytes = len(json.dumps(validate(grouped), separators=(",", ":")).encode())
+    print(f"Appendix A, grouped: validates, {grouped_bytes} bytes compact, {grouped_bytes - plain_bytes} for the groups")
+    print(f"{len(groups) + 2} groups read cases (rule 22 never rejects)")
 
     if failures:
         raise SystemExit(1)
