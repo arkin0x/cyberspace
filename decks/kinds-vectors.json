@@ -312,13 +312,17 @@
           "6"
         ],
         [
+          "fade-end",
+          "14"
+        ],
+        [
           "walk"
         ],
         [
           "-"
         ]
       ],
-      "id": "52b2eac824edbb5d7e37ca0bf24d5d022a3f9ee526bc3f3485f07aa54d7a67c9"
+      "id": "29d33e43d02f52bfb41f34818e9333e074c0decd748fb72bc914cd2d5e0edc47"
     },
     "gain": {
       "region_height": 5,
@@ -330,6 +334,8 @@
       ],
       "fade": 6,
       "radius": 6,
+      "fade_end": 14,
+      "outer": 14,
       "samples": [
         {
           "listener": [
@@ -349,23 +355,23 @@
         },
         {
           "listener": [
-            21.25,
+            20.5,
             16.5,
             16.5
           ],
-          "gain": 0.775821556846
+          "gain": 0.314980262474
         },
         {
           "listener": [
-            26.75,
+            22.5,
             16.5,
             16.5
           ],
-          "gain": 0.266456312309
+          "gain": 0.045328015953
         },
         {
           "listener": [
-            32,
+            24.5,
             16.5,
             16.5
           ],
@@ -377,7 +383,15 @@
             16.5,
             16.5
           ],
-          "gain": 0
+          "gain": 0.223284417214
+        },
+        {
+          "listener": [
+            -1.5,
+            16.5,
+            16.5
+          ],
+          "gain": 0.045328015953
         },
         {
           "listener": [
@@ -385,7 +399,7 @@
             26.5,
             26.5
           ],
-          "gain": 0.48285691587
+          "gain": 0
         },
         {
           "listener": [
@@ -395,8 +409,120 @@
           ],
           "gain": 0
         }
-      ]
-    }
+      ],
+      "no_fade_end": {
+        "coordinate": [
+          "1180591620717411303434",
+          "1180591620717411303440",
+          "1180591620717411303440"
+        ],
+        "step": 1,
+        "outer": 7,
+        "samples": [
+          {
+            "listener": [
+              16.5,
+              16.5,
+              16.5
+            ],
+            "gain": 1
+          },
+          {
+            "listener": [
+              17,
+              16.5,
+              16.5
+            ],
+            "gain": 0.314980262474
+          },
+          {
+            "listener": [
+              17.5,
+              16.5,
+              16.5
+            ],
+            "gain": 0
+          },
+          {
+            "listener": [
+              20.5,
+              16.5,
+              16.5
+            ],
+            "gain": 0
+          }
+        ]
+      }
+    },
+    "steps": [
+      {
+        "name": "an exact gibson: step 1",
+        "coordinate": [
+          "1180591620717411303434",
+          "1180591620717411303440",
+          "1180591620717411303440"
+        ],
+        "height": 5,
+        "k": 0,
+        "step": 1
+      },
+      {
+        "name": "snapped to cells of 8: step 8",
+        "coordinate": [
+          "1180591620717411303468",
+          "1180591620717411303444",
+          "1180591620717411303428"
+        ],
+        "height": 6,
+        "k": 3,
+        "step": 8
+      },
+      {
+        "name": "mixed axes, the centre of a cell of 8 on x and of 4 on y: step 1",
+        "coordinate": [
+          "1180591620717411303428",
+          "1180591620717411303426",
+          "1180591620717411303428"
+        ],
+        "height": 6,
+        "k": 0,
+        "step": 1
+      },
+      {
+        "name": "placed on an exact gibson that is also the centre of a cell of 4 on every axis: reads 4, larger than placed",
+        "coordinate": [
+          "1180591620717411303430",
+          "1180591620717411303426",
+          "1180591620717411303434"
+        ],
+        "height": 6,
+        "k": 2,
+        "step": 4,
+        "placed_k": 0
+      },
+      {
+        "name": "the centre of a cell of 64, at height 3: never past the height, step 1",
+        "coordinate": [
+          "1180591620717411303456",
+          "1180591620717411303456",
+          "1180591620717411303456"
+        ],
+        "height": 3,
+        "k": 0,
+        "step": 1
+      },
+      {
+        "name": "the same coordinate at height 6: step 64",
+        "coordinate": [
+          "1180591620717411303456",
+          "1180591620717411303456",
+          "1180591620717411303456"
+        ],
+        "height": 6,
+        "k": 6,
+        "step": 64
+      }
+    ]
   },
   "sealed_entries": {
     "note": "CYBERSPACE_V2.md §7.6, Sealed entries. Each payload is exactly the entry the bag would otherwise hold inline. The fixed d values stand in for the random d a real writer draws for every placement.",
