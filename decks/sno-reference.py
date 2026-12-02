@@ -722,6 +722,39 @@ def read_groups(payload: dict) -> list[tuple[str, list[int], list[int], list[int
     return out
 
 
+def drawn_portal(payload: dict) -> bool:
+    """§1.20: whether the object's own faces are a portal surface.
+
+    Only the JSON `true`; anything else, absent, null, false, 1, "true", is
+    not a portal. Never a rejection (rule 23). Where a portal leads is the
+    placing item's `portal` tag (§3.6), never the payload.
+    """
+    return payload.get("portal") is True
+
+
+
+#: §3.6: the longest label kept, in Unicode code points.
+PORTAL_LABEL_MAX = 32
+
+
+def read_portal_tag(tags: list) -> tuple[str, str] | None:
+    """§3.6: where a hidden item's portals lead, from its tags, or None.
+
+    The first tag named "portal" only, even when it is malformed and a later
+    one is not. Its destination is a Cyberspace coordinate, 64 hex characters,
+    read in lowercase; its label, if present and a string, is cut to its first
+    32 code points (a Python str is code points). Anything else is no tag.
+    """
+    first = next((t for t in tags if isinstance(t, list) and t and t[0] == "portal"), None)
+    if first is None or len(first) < 2 or not isinstance(first[1], str):
+        return None
+    dest = first[1].lower()
+    if len(dest) != 64 or any(c not in "0123456789abcdef" for c in dest):
+        return None
+    label = first[2] if len(first) > 2 and isinstance(first[2], str) else ""
+    return dest, label[:PORTAL_LABEL_MAX]
+
+
 # §1.14: motion. A motion's phase is a pure function of the time t in Unix
 # seconds, as the reader's clock reads it, so readers whose clocks agree draw
 # the same pose at the same moment. Nothing is fetched to animate.
@@ -1836,6 +1869,44 @@ def _self_test() -> None:
     grouped_bytes = len(json.dumps(validate(grouped), separators=(",", ":")).encode())
     print(f"Appendix A, grouped: validates, {grouped_bytes} bytes compact, {grouped_bytes - plain_bytes} for the groups")
     print(f"{len(groups) + 3} groups read cases and {len(checks) + 2} topology check cases (rule 22 never rejects)")
+
+
+    # §1.20 and rule 23: portal is read, never a rejection.
+    portals = [
+        (absent, False), (True, True), (False, False), (1, False),
+        ("true", False), (None, False), ([True], False), ({}, False),
+    ]
+    for given, want in portals:
+        payload = dict(APPENDIX_A) if given is absent else {**APPENDIX_A, "portal": given}
+        got = drawn_portal(validate(payload))
+        if got != want:
+            print(f"  PORTAL: {given!r} read {got!r}, expected {want!r}")
+            failures += 1
+    print(f"{len(portals)} portal read cases (rule 23 never rejects)")
+
+    # §3.6: the hidden item's `portal` tag, read, never a rejection.
+    coord = "d3a41f0c9b27e6584c1a0f9e3b72d6c85e1f4a09b3c27d6e8f150a4c9e2b7d61"
+    tag_cases = [
+        ([["C", "x"], ["portal", coord, "Upper deck"], ["-"]], (coord, "Upper deck"), "a coordinate and a label"),
+        ([["portal", coord]], (coord, ""), "no label"),
+        ([["portal", coord.upper()]], (coord, ""), "uppercase hex, read lowercase"),
+        ([["portal", coord[:63]]], None, "63 hex characters"),
+        ([["portal", coord[:63] + "g"]], None, "not hex"),
+        ([["portal", 5]], None, "a destination that is not a string"),
+        ([["portal"]], None, "no destination"),
+        ([["portal", coord, 7]], (coord, ""), "a label that is not a string is no label"),
+        ([["portal", coord, "\U0001F300" * 40]], (coord, "\U0001F300" * 32), "a long label, cut to 32 code points"),
+        ([["portal", "nope"], ["portal", coord, "later"]], None, "the first tag wins, even malformed"),
+        ([["portal", coord, "first"], ["portal", coord[::-1], "second"]], (coord, "first"), "the first of two good tags"),
+        ([["C", "x"], ["-"]], None, "no tag"),
+    ]
+    for tags, want, why in tag_cases:
+        got = read_portal_tag(tags)
+        if got != want:
+            print(f"  PORTAL TAG: {tags!r} read {got!r}, expected {want!r} ({why})")
+            failures += 1
+    print(f"{len(tag_cases)} portal tag read cases (§3.6 never rejects)")
+
 
     if failures:
         raise SystemExit(1)
