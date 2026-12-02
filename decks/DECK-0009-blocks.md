@@ -5,7 +5,7 @@ Title: Blocks
 Status: Draft
 Mandatory: no
 Created: 2026-11-24
-Last updated: 2026-11-28
+Last updated: 2026-12-02
 Requires: `CYBERSPACE_V2.md` §2 (coordinates), §3.1 (the spawn coordinate), §4.6 and §4.7 (Cantor roots and region integers), §5.2 (terrain `K`), §5.5 (integer encoding), §7.2 (region keys and lookup ids), §7.6 (the bag cipher), §8.2 (event ids), §8.8 (the tags the chain rules read) and §8.13 (a tag the chain rules never read, as precedent); NIP-01, NIP-02 (`kind 3` follows), NIP-31, NIP-51 (`kind 10000` mutes); RFC 8439 (ChaCha20)
 
 ## Abstract
@@ -53,7 +53,7 @@ This DECK defines the block ids and their first registry (§2), the generated gr
 | Kind or tag | Name | Published? | Signed by |
 |---|---|---|---|
 | `33339` | block layer | yes, addressable, one per builder key per chunk | the builder key |
-| `["builder", "<hex>"]` on `kind 3333` | names a builder key | on any movement action | the player |
+| `["builder", "<hex>"]` and `["R", "<hex>"]` on `kind 3333` | names a builder key | on any movement action | the player |
 | `["builder-retire", "<hex>"]` and `["R", "<hex>"]` on `kind 3333` | retires a key, and every layer it signed | on any movement action | the player |
 
 The life of a block change, in the client this DECK was written for: a player in TERRAIN mode mines a block; the change goes into a log on the device at once, and the world redraws. A few seconds later, or when the player leaves the chunk, the device folds the log into its layer for that chunk and publishes a new version of the layer, signed by its builder key. No prompt appears, whatever signer the player uses for their identity, because the identity signed only once: the movement action that named this builder key.
@@ -776,6 +776,7 @@ An author names a builder key with a tag on a movement action (`kind 3333`, `CYB
 - A writer MAY add one or more `builder` tags to any movement action: a spawn, a hop, a sidestep, a hyperspace action of DECK-0001, a bracket action or an action inside a bracket (`CYBERSPACE_V2.md` §8.11). It SHOULD add the tag to the next action its user signs anyway, so that naming a key costs no signature of its own. A writer MAY also sign a movement action only to name a key, when its user wants to build before moving.
 - A tag whose second element is not exactly 64 lowercase hex characters names nothing, and a reader ignores it. It does not make the event invalid (§4.5).
 - A device whose key is not yet named holds its layers on the device and publishes them after the action that names its key.
+- **Finding namings (normative for writers):** beside every `builder` tag a writer MUST add `["R", "<the same builder pubkey>"]`, so that a reader finds a key's namings with one relay query instead of reading through the author's movement actions (§4.6).
 
 ### 4.3 Retiring a builder key
 
@@ -788,7 +789,7 @@ An author retires a builder key with a tag on a movement action, and every layer
 
 - **One key:** `["builder-retire", k]` voids `k` for good. Every layer `k` signed, before or after the retirement, is void (§4.4), and naming `k` again does not revive it. There are no heights and no "from here on": a retired key is simply no longer the author's.
 - **All:** `["builder-retire", "all"]` voids every key the author named before it: every key whose newest naming has a `created_at` no later than the retirement's. A key named later, by an action with a greater `created_at`, is valid. This is for an author who lost track of their devices, or suspects a copy of one. A writer that writes `all` dates it after every naming it knows of, so that a naming it dated ahead by mistake does not outlive the retirement.
-- **Finding retirements (normative for writers):** relays index only single-letter tags (NIP-01), so beside every `builder-retire` tag a writer MUST add `["R", "<the same second element>"]`: `["R", k]` or `["R", "all"]`. A reader then finds an author's retirements of `k` with two filters, `{"kinds": [3333], "authors": [A], "#R": [k]}` and `{"kinds": [3333], "authors": [A], "#R": ["all"]}`, and reads the `builder-retire` tags of what comes back. A reader SHOULD send the key and `all` in separate filters, which may go in one request: some relays refuse a filter that mixes those two tag values (relay.onosendai.tech answered such a filter with "could not query events" on 2026-11-25, and accepts each value asked alone). An `R` tag by itself retires nothing.
+- **Finding retirements (normative for writers):** relays index only single-letter tags (NIP-01), so beside every `builder-retire` tag a writer MUST add `["R", "<the same second element>"]`: `["R", k]` or `["R", "all"]`. The same `R` tag marks a naming (§4.2), so the one filter that finds a key's retirements finds its namings too. §4.6 says how a reader asks, and what the answer means.
 - A `builder-retire` tag whose second element is neither 64 lowercase hex characters nor `all` retires nothing.
 - **What a writer does (normative for writers):** a writer that retires a key it used publishes again, under its current key, the layers that key held, so that its blocks stand under a valid key (§5.6).
 
@@ -800,7 +801,7 @@ A builder key `k` is **valid** for an author `A` when, among the authentic `kind
 2. no event carries `["builder-retire", k]`;
 3. no event that carries `["builder-retire", "all"]` has a `created_at` at or after the newest `created_at` among the events that carry `["builder", k]`.
 
-A layer is signed by a valid key, or it is void (§6). Validity depends only on the author's own signed events, never on where they stood or when a layer was made, so every reader holding the same events agrees. A reader that has not fetched the author's movement events cannot establish rule 1 and does not count the layer until it has.
+A layer is signed by a valid key, or it is void (§6). Validity depends only on the author's own signed events, never on where they stood or when a layer was made, so every reader holding the same events agrees. A reader that has not fetched the author's movement events cannot establish rule 1 and does not count the layer until it has. §4.6 says how a reader finds the events that name or retire one key without reading the author's whole history.
 
 **Why created_at is enough here (non-normative):** only the author can sign a `kind 3333` event, so only the author orders their namings and their `all` retirements. A thief with a builder key cannot sign one, and so cannot name a key, retire one, or move a naming past a retirement.
 
@@ -809,6 +810,47 @@ A layer is signed by a valid key, or it is void (§6). Validity depends only on 
 `builder`, `builder-retire` and `R` are not tags the chain rules read (`CYBERSPACE_V2.md` §8.8). They never affect whether an event or a chain is valid, where an identity stands, how a chain is resolved (§8.7.3), how a fork is found, or what any proof commits to. A verifier MUST treat an action that carries them exactly as the same action without them, and MUST NOT reject an action for a malformed one. This is the rule of §8.13 for the no-broadcast tag, applied to these three.
 
 **The hop math is unchanged (non-normative):** a hop proof commits to the two coordinates, the terrain and the previous event's id (`CYBERSPACE_V2.md` §5.3 to §5.10), never to the event's own tags. Adding a builder tag changes only the event's own id, as any tag would, and the next action reads that id as its previous id exactly as it always does.
+
+### 4.6 Finding a key's namings and retirements: the `R` tag (normative)
+
+Relays index only single-letter tags (NIP-01), so neither `builder` nor `builder-retire` can be asked for by its value. The `R` tag is their index: it carries the same second element, and a relay answers a filter on it.
+
+```
+["builder", k]           ["R", k]
+["builder-retire", k]    ["R", k]
+["builder-retire", "all"] ["R", "all"]
+```
+
+**What a writer writes (normative for writers):**
+
+- A writer MUST add `["R", k]` beside every `["builder", k]`, and `["R", <the same second element>]` beside every `builder-retire` tag (§4.2, §4.3). An action that carries several such tags carries one `R` tag for each distinct value; a writer need not repeat an `R` tag it already wrote on that action.
+- A writer SHOULD name each builder key it holds once more, with its `R` tag, on the next movement action its user signs after the writer begins to follow this section, so that the key's naming is found by the index (below) and readers stop searching for it. This costs no signature of its own, as a first naming costs none (§4.2). A writer names a key again only when it has checked, by §4.4, that the key is still valid: naming again a key that an `all` retirement has voided would make it valid once more (§4.3), against a retirement the author may have made from another device. A key found void stays void, and the device makes a new key and names that (§4.1).
+
+**How a reader asks (normative for readers that use the index):** to learn whether a key `k` is valid for an author `A`, a reader sends two filters:
+
+```
+{"kinds": [3333], "authors": [A], "#R": [k]}
+{"kinds": [3333], "authors": [A], "#R": ["all"]}
+```
+
+The first returns every action of `A` that names `k` or retires `k`; the second returns every action of `A` that retires all keys. A reader that checks several keys of one author MAY list them together in the first filter, and asks `all` once. A reader SHOULD send the keys and `all` in separate filters, which may go in one request: some relays refuse a filter that mixes those values (relay.onosendai.tech answered such a filter with "could not query events" on 2026-11-25, and accepts each value asked alone). Each filter carries one tag condition, well inside the limit of the canonical relay, which accepts at most three tag filters in a query. The reader then applies §4.4 to what comes back, reading the `builder` and `builder-retire` tags of those events and never the `R` tags.
+
+**What the answer means:**
+
+- Retirements have carried `R` since the first draft of this DECK, so the answer holds every retirement of `k` and every `all` retirement of `A` that the relay holds. Rule 2 and the `all` side of rule 3 of §4.4 need nothing more.
+- A naming made before this section (2026-12-02) may carry no `R` tag, and the index does not find it. A naming the reader does not find can only make `k` look unnamed (rule 1), or make its newest naming look older than it is (rule 3). A missing naming never makes a void key look valid. So:
+  1. If the answer shows `k` valid, it is valid, and the reader is done.
+  2. If the answer holds `["builder-retire", k]`, `k` is void, and the reader is done.
+  3. If the answer holds no naming of `k`, the reader SHOULD fall back to reading the author's movement actions as it did before this section (an implementation MAY read them in pages, newest first, and MAY stop once it finds a naming of `k`), and applies §4.4 to everything it found. A reader that cannot finish that reading leaves `k` unknown, not void, and asks again later (§4.4: a reader that has not fetched the author's movement events cannot establish rule 1).
+  4. If the answer holds a naming of `k` but an `all` retirement at or after the newest naming found, `k` is void by what the reader holds. A writer that follows this section tags every naming it writes, so a newer naming without `R` can come only from a writer that does not. A reader MAY fall back as in step 3 here too, and SHOULD when its user expects the key to be valid (for example, the user's own key).
+- **Validity is unchanged.** §4.4 still decides, from the same events, in the same way. The index changes how a reader finds those events, never what they mean. A reader that ignores `R` and reads the author's whole history reaches the same verdict.
+- **An `R` tag by itself names nothing and retires nothing.** An `R` tag with no `builder` or `builder-retire` tag of the same value beside it is ignored, and a `builder` or `builder-retire` tag without its `R` tag still names or retires (§4.2, §4.3): a writer that leaves `R` out has broken this section, but its tag still counts for any reader that finds it.
+
+**Why one letter for both, and why `R` (non-normative):** §4.4 always needs a key's namings and its retirements together, so one letter for both returns them with one filter, and the reader asks only one more, for `all`. A second letter for namings would add a third filter on every check and take one more of the few letters left. `R` was already this DECK's index for retirements, and readers that ask `#R` today read only the `builder-retire` tags of the answer, so the namings that now come back with it change nothing for them. The single-letter tags already used on `kind 3333` (`A`, `C`, `c`, `e`, `S`, `X`, `Y`, `Z`, `B` on a hyperspace ride of DECK-0001 and `p` on the game actions of DECK-0002), on the other kinds of cyberspace (`a`, `B`, `C`, `d`, `e`, `H`, `K`, `k`, `M`, `m`, `N`, `P`, `p`, `q`, `x`, the older `h`, and the protected tag `-`) and on the other events ONOSENDAI publishes (`f`, `i`, `t`) do not include `R`, as they did not when `R` was chosen.
+
+**Size and cost (non-normative):** an `R` tag is 73 bytes in an event's JSON (`["R","` and 64 hex characters and `"]` and a comma). A device names its key once, so this is one tag per device, plus the one naming again of the writer rule above. The answer to the two filters is a few events per key, where the search it replaces read the author's movement actions back to the naming: for one key of ONOSENDAI's owner, 441 actions back, in pages.
+
+**Privacy (non-normative):** the `R` tag carries nothing new. The key is already public in the `builder` tag beside it, and every layer the key signs already names its author in its `p` (§5.1). The index makes a naming quicker to find; anyone could already find it by reading the author's actions, or link a key to its author from any one of its layers.
 
 ## 5. The block layer: `kind 33339` (normative)
 
@@ -1037,7 +1079,7 @@ The Python listing of §3.11 reproduces every ground in the file, and ONOSENDAI'
 - **Stolen builder keys.** A device's key can be lost with the device, and a thief who holds it writes as the author. Retiring the key voids every layer it signed, honest or forged, with no heights to argue about (§4.3); the author's other key publishes the honest blocks again. A thief can also replace the honest layer at the key's address with an empty version until the key is retired.
 - **Oversized and malformed layers** are dropped by every reader (§5.5, §6), alone.
 - **Too many layers.** A reader counts at most 64 authors in a chunk (§7.1).
-- **Privacy.** A layer's `p` names its author in public, its `d` names its chunk's lookup id, and the `builder` tags on movement actions link builder keys to identities. Anyone who can guess a place, the author's home or somewhere near their movements, can compute its lookup id at height 5 in a fraction of a millisecond and see whether the author built there, then open the layer with the same key. The region key keeps a layer from relays and from readers who never look at that place, as it does for every bag; it does not hide a build from someone who goes looking near a known author. Builder tags also show how many devices an author builds from. An author who wants a build kept secret hides it as objects in a bag at a height that is expensive to derive.
+- **Privacy.** A layer's `p` names its author in public, its `d` names its chunk's lookup id, and the `builder` tags on movement actions link builder keys to identities. Anyone who can guess a place, the author's home or somewhere near their movements, can compute its lookup id at height 5 in a fraction of a millisecond and see whether the author built there, then open the layer with the same key. The region key keeps a layer from relays and from readers who never look at that place, as it does for every bag; it does not hide a build from someone who goes looking near a known author. Builder tags also show how many devices an author builds from. The `R` tag beside each (§4.6) carries the same key, which every layer it signs already links to its author, so it exposes nothing new; it only makes the naming quicker to find. An author who wants a build kept secret hides it as objects in a bag at a height that is expensive to derive.
 - **Determinism.** Every value of the ground is an integer computed exactly as §3 says. A reader MUST NOT replace any step with floating point, a different noise, or a different order of interpolation: one floor in a different place changes the ground, and two readers then disagree about which cells a layer changed.
 
 ## 13. Out of scope (non-normative)
@@ -1053,7 +1095,7 @@ Resolved on 2026-11-25 by arkinox, and recorded for the history of the draft: th
 
 Open, each made by Claude on delegation and the owner's to change:
 
-1. **The `R` tag** (§4.3), the single-letter companion of `builder-retire` that lets readers find retirements with one filter.
+1. **The `R` tag** (§4.3, §4.6), the single-letter companion of `builder-retire` that lets readers find retirements with one filter. arkinox's ruling of 2026-12-02 (decision A) put an indexed single-letter tag on namings too; using `R` for both, rather than a second letter, and the fallback of §4.6 for namings written before it, are Claude's on delegation.
 2. **`all` ordered by `created_at`** (§4.3, §4.4): a key named after an `all` retirement is valid, so an author can retire every device and start again.
 3. **The 600-second future slack** (§7.1).
 4. **Surveys inside a home** count only for a home owner (§7.5), so that surveying around an owner's open build cannot fill it with rock.
