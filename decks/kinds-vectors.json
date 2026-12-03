@@ -453,56 +453,56 @@
           }
         ]
       },
-      "fade_end_cap": {
+      "capped": {
+        "fade": 100,
         "fade_end": 100,
-        "wall": 10.5,
-        "cap": 26.5,
-        "outer": 26.5,
+        "radius": 27,
+        "outer": 29,
         "samples": [
           {
             "listener": [
-              0,
+              37.5,
               16.5,
               16.5
             ],
-            "gain": 0.802910856442,
-            "unclamped_gain": 0.988931531258
+            "gain": 1,
+            "unclamped_gain": 1
           },
           {
             "listener": [
-              -5.5,
+              38,
               16.5,
               16.5
             ],
-            "gain": 0.334415755443,
-            "unclamped_gain": 0.94798130137
+            "gain": 0.753395421149,
+            "unclamped_gain": 1
           },
           {
             "listener": [
-              -12,
+              39,
               16.5,
               16.5
             ],
-            "gain": 0.021315080108,
-            "unclamped_gain": 0.867706016185
+            "gain": 0.045328015953,
+            "unclamped_gain": 1
           },
           {
             "listener": [
-              -15.5,
-              16.5,
-              16.5
-            ],
-            "gain": 0.000025549927,
-            "unclamped_gain": 0.813406793077
-          },
-          {
-            "listener": [
-              -16,
+              39.5,
               16.5,
               16.5
             ],
             "gain": 0,
-            "unclamped_gain": 0.805146315343
+            "unclamped_gain": 1
+          },
+          {
+            "listener": [
+              -16.5,
+              16.5,
+              16.5
+            ],
+            "gain": 1,
+            "unclamped_gain": 1
           },
           {
             "listener": [
@@ -511,20 +511,72 @@
               16.5
             ],
             "gain": 0,
-            "unclamped_gain": 0.735422325441
+            "unclamped_gain": 1
           },
           {
             "listener": [
               10.5,
               16.5,
-              43
+              46
             ],
             "gain": 0,
-            "unclamped_gain": 0.805146315343
+            "unclamped_gain": 1
           }
         ]
       }
     },
+    "caps": [
+      {
+        "height": 0,
+        "fade_cap": "0",
+        "fade_end_cap": "1"
+      },
+      {
+        "height": 1,
+        "fade_cap": "1",
+        "fade_end_cap": "2"
+      },
+      {
+        "height": 2,
+        "fade_cap": "3",
+        "fade_end_cap": "4"
+      },
+      {
+        "height": 3,
+        "fade_cap": "6",
+        "fade_end_cap": "7"
+      },
+      {
+        "height": 4,
+        "fade_cap": "13",
+        "fade_end_cap": "14"
+      },
+      {
+        "height": 5,
+        "fade_cap": "27",
+        "fade_end_cap": "29"
+      },
+      {
+        "height": 6,
+        "fade_cap": "55",
+        "fade_end_cap": "60"
+      },
+      {
+        "height": 9,
+        "fade_cap": "443",
+        "fade_end_cap": "487"
+      },
+      {
+        "height": 34,
+        "fade_cap": "14878203147",
+        "fade_end_cap": "16366023461"
+      },
+      {
+        "height": 85,
+        "fade_cap": "33502735074470165430294338",
+        "fade_end_cap": "36853008581917181973323771"
+      }
+    ],
     "steps": [
       {
         "name": "an exact gibson: step 1",

@@ -820,7 +820,7 @@ Outside it the sound fades to silence at the outer sphere. **Wire:** the `fade` 
 
 `spec` The sphere around a source where its sound reaches silence.
 
-It may reach past the walls of its region, but never more than half the region's side past them (the cap): a reader clamps any larger one. **Wire:** the `fade-end` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
+Like the sphere, it may reach past the walls of its region, up to a cap that depends only on the region's size: a tenth more than the distance from the region's centre to a corner, which is the sphere's cap. A reader clamps any larger one. **Wire:** the `fade-end` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
 
 #### One-shot
 
