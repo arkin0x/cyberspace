@@ -452,6 +452,77 @@
             "gain": 0
           }
         ]
+      },
+      "fade_end_cap": {
+        "fade_end": 100,
+        "wall": 10.5,
+        "cap": 26.5,
+        "outer": 26.5,
+        "samples": [
+          {
+            "listener": [
+              0,
+              16.5,
+              16.5
+            ],
+            "gain": 0.802910856442,
+            "unclamped_gain": 0.988931531258
+          },
+          {
+            "listener": [
+              -5.5,
+              16.5,
+              16.5
+            ],
+            "gain": 0.334415755443,
+            "unclamped_gain": 0.94798130137
+          },
+          {
+            "listener": [
+              -12,
+              16.5,
+              16.5
+            ],
+            "gain": 0.021315080108,
+            "unclamped_gain": 0.867706016185
+          },
+          {
+            "listener": [
+              -15.5,
+              16.5,
+              16.5
+            ],
+            "gain": 0.000025549927,
+            "unclamped_gain": 0.813406793077
+          },
+          {
+            "listener": [
+              -16,
+              16.5,
+              16.5
+            ],
+            "gain": 0,
+            "unclamped_gain": 0.805146315343
+          },
+          {
+            "listener": [
+              -20,
+              16.5,
+              16.5
+            ],
+            "gain": 0,
+            "unclamped_gain": 0.735422325441
+          },
+          {
+            "listener": [
+              10.5,
+              16.5,
+              43
+            ],
+            "gain": 0,
+            "unclamped_gain": 0.805146315343
+          }
+        ]
       }
     },
     "steps": [

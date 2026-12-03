@@ -808,13 +808,19 @@ Readers also listen to the 26 rooms around their own. [DECK-0005 §4](../decks/D
 
 `spec` The point a hidden sound is heard from: the center of the gibson its `C` tag names.
 
-[DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-sphere)
+[DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
 
 #### Sphere
 
 `spec` The space around a source where the sound plays at full volume.
 
-Outside it the sound fades to silence at the walls of its region. **Wire:** the `fade` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-sphere)
+Outside it the sound fades to silence at the outer sphere. **Wire:** the `fade` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
+
+#### Outer sphere
+
+`spec` The sphere around a source where its sound reaches silence.
+
+It may reach past the walls of its region, but never more than half the region's side past them (the cap): a reader clamps any larger one. **Wire:** the `fade-end` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
 
 #### One-shot
 

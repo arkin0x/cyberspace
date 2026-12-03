@@ -144,6 +144,16 @@ const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [20.5, 16.5, 16.5], 
   .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuter).toFixed(12)) }))
 const audioGainsDefault = [[16.5, 16.5, 16.5], [17, 16.5, 16.5], [17.5, 16.5, 16.5], [20.5, 16.5, 16.5]]
   .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuterDefault).toFixed(12)) }))
+// DECK-0007 §4.1: the cap on the outer sphere. The same source with a
+// fade-end of 100, more than the cap: the distance to the nearest wall (10.5,
+// the low x wall) plus half the side (16), so R = 26.5, and the outer sphere
+// ends exactly half a side past that wall. A listener at -20 is silent; it
+// would hear the sound if the fade-end were not clamped.
+const audioWall = Math.min(...audioSource.map((v) => Math.min(v, 32 - v)))
+const audioCap = audioWall + 32 / 2
+const audioOuterCapped = Math.min(100, audioCap)
+const audioGainsCapped = [[0, 16.5, 16.5], [-5.5, 16.5, 16.5], [-12, 16.5, 16.5], [-15.5, 16.5, 16.5], [-16, 16.5, 16.5], [-20, 16.5, 16.5], [10.5, 16.5, 43]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuterCapped).toFixed(12)), unclamped_gain: Number(gain(audioSource, listener, audioRadius, 100).toFixed(12)) }))
 // DECK-0007 §4.1: the step, read back from a coordinate. k is the largest
 // integer from 1 to H with the coordinate, on every axis, a multiple of 2^k
 // plus 2^(k-1); 0 when there is none. Coordinates are decimal strings (they
@@ -343,7 +353,7 @@ console.log(JSON.stringify({
   comment: { plaintext: commentText, aes_nonce: hex(nonce12('comment')), event: comment },
   audio: {
     file_hex: audioFile.toString('hex'), file_key: hex(audioKey), file_nonce: hex(audioNonce), ciphertext_hex: audioCipher.toString('hex'), item: audioItem,
-    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { coordinate: audioSourceCoordinate, step: 2 ** placedStep(audioSourceCoordinate.map(BigInt), 5), outer: audioOuterDefault, samples: audioGainsDefault } },
+    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { coordinate: audioSourceCoordinate, step: 2 ** placedStep(audioSourceCoordinate.map(BigInt), 5), outer: audioOuterDefault, samples: audioGainsDefault }, fade_end_cap: { fade_end: 100, wall: audioWall, cap: audioCap, outer: audioOuterCapped, samples: audioGainsCapped } },
     steps: audioSteps,
   },
   sealed_entries: {
