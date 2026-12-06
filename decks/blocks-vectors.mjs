@@ -505,7 +505,7 @@ const develop = {
     },
   },
   ties: developTies,
-  writer_checks: { note: 'mayDevelop (§3.10a): the writer\'s own view has no counted survey or develop of the plane, and its author\'s own layers claim nothing there. first_claim_ground: what a first claim names (§3.10): the base of the writer\'s view when a counted layer claims the plane, otherwise the newest revision to survey or 0 to develop; null where the author already claims the plane. In the author\'s own home (in_own_home) other identities\' claims are ignored for both.', cases: writerChecks },
+  writer_checks: { note: 'mayDevelop (§3.10a): the writer\'s own view has no counted survey or develop of the plane, and its author\'s own layers claim nothing there. first_claim_ground: what a first claim names (§3.10): the base of the writer\'s view when a counted layer claims the plane, otherwise the newest revision to survey or 0 to develop; null where the author already claims the plane (here the newest this DECK defines, 4). A writer that reads a new revision a release before writing it (§3.10) expects its own write revision there instead, the revision before, for that one release. In the author\'s own home (in_own_home) other identities\' claims are ignored for both.', cases: writerChecks },
 }
 
 const out = {
