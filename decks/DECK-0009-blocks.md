@@ -5,7 +5,7 @@ Title: Blocks
 Status: Draft
 Mandatory: no
 Created: 2026-11-24
-Last updated: 2026-11-28
+Last updated: 2026-12-06
 Requires: `CYBERSPACE_V2.md` §2 (coordinates), §3.1 (the spawn coordinate), §4.6 and §4.7 (Cantor roots and region integers), §5.2 (terrain `K`), §5.5 (integer encoding), §7.2 (region keys and lookup ids), §7.6 (the bag cipher), §8.2 (event ids), §8.8 (the tags the chain rules read) and §8.13 (a tag the chain rules never read, as precedent); NIP-01, NIP-02 (`kind 3` follows), NIP-31, NIP-51 (`kind 10000` mutes); RFC 8439 (ChaCha20)
 
 ## Abstract
@@ -16,7 +16,7 @@ Space is cut into **chunks**, the aligned regions of height 5, 32 gibsons on a s
 
 Blocks are built the way shards are placed: anyone may build anywhere, and nothing in the protocol regulates contested space. Where layers disagree about a cell, every reader decides what it shows by one rule, the **Stack**: the owner of a **home** (the 27 chunks around their spawn) first inside it, then the reader's own blocks, then the people the reader follows, then everyone else, the newest first; mutes hide an author entirely. A builder can list **co-builders**, whose changes count at the builder's rank in the cells the builder placed. Blocks are worth what a build is worth to the people who see it; nothing here makes a block scarce or provable, and an inventory is the client's (§9).
 
-This DECK defines the block ids and their first registry (§2), the generated ground completely enough for two implementations to agree on every cell (§3), builder keys (§4), `kind 33339`, the block layer (§5), what makes a layer valid (§6), the Stack (§7), co-builders (§8) and what relays do (§10). It writes down arkinox's rulings of 2026-11-21 (no compression), 2026-11-24 (block size, chunk size, builder keys) and 2026-11-25 (kind 33339; a right-sized design: the Stack, the home cube, retirement without heights, co-builders, no presence requirement and no witness). The ground has two revisions: revision 2, frozen, which ONOSENDAI's TERRAIN mode drew first (ONOSENDAI #916), and revision 3 (arkinox's ruling of 2026-11-27), which changes only how often Glowcore and Cinderrock appear, so that the two meet without seams. A chunk keeps the revision it was first surveyed at (§7.5). Its tables are tunable: a change to any of them is a new revision, which layers name (§3.10). Open ground (arkinox's ruling of 2026-11-28) is a third value a layer can name in place of a revision, and a develop is a first claim on a plane that the same rule as a survey decides (§3.10a).
+This DECK defines the block ids and their first registry (§2), the generated ground completely enough for two implementations to agree on every cell (§3), builder keys (§4), `kind 33339`, the block layer (§5), what makes a layer valid (§6), the Stack (§7), co-builders (§8) and what relays do (§10). It writes down arkinox's rulings of 2026-11-21 (no compression), 2026-11-24 (block size, chunk size, builder keys) and 2026-11-25 (kind 33339; a right-sized design: the Stack, the home cube, retirement without heights, co-builders, no presence requirement and no witness). The ground has three revisions: revision 2, frozen, which ONOSENDAI's TERRAIN mode drew first (ONOSENDAI #916); revision 3 (arkinox's ruling of 2026-11-27), also frozen, which changes only how often Glowcore and Cinderrock appear; and revision 4 (arkinox's rulings of 2026-12-06), which changes only the rare band: its rates follow a doubling curve of hours of play, and it is gated on and placed in the chunk's most extreme cube, the one whose **hardness**, `|K − 8|`, is greatest, at either end of K. Each revision meets the one before it without seams. A chunk keeps the revision it was first surveyed at (§7.5). Its tables are tunable: a change to any of them is a new revision, which layers name (§3.10). Open ground (arkinox's ruling of 2026-11-28) is a third value a layer can name in place of a revision, and a develop is a first claim on a plane that the same rule as a survey decides (§3.10a).
 
 **Defined here:**
 
@@ -26,7 +26,7 @@ This DECK defines the block ids and their first registry (§2), the generated gr
 | A chunk | an aligned region of height 5, 32 by 32 by 32 cells, in one plane (§2.2) |
 | A block id | a 16-bit global id. 0 empty; 1 to 63 natural; 64 to 191 made; 192 to 254 special; 255 reserved for extension; 256 to 65535 the extension space (§2.3) |
 | Open ground | `ground: 0` on a plane whose `survey` is true: the plane is **developed**, and its base is every cell empty. A first claim on the plane, decided with surveys by one rule: own rank, then the earliest `surveyed` (§3.10a, §7.5) |
-| The generated ground | a pure function of the chunk: terrain digests of `CYBERSPACE_V2.md` §5.2, smooth integer noise, and a ChaCha20 stream seeded by `CYBERSPACE_BLOCKS_SURVEY_V1` and the chunk's Cantor root; rock from weighted strata, then features drawn from the same stream in a fixed order. Revisions 2 and 3 (§3) |
+| The generated ground | a pure function of the chunk: terrain digests of `CYBERSPACE_V2.md` §5.2, smooth integer noise, and a ChaCha20 stream seeded by `CYBERSPACE_BLOCKS_SURVEY_V1` and the chunk's Cantor root; rock from weighted strata, then features drawn from the same stream in a fixed order. Revisions 2, 3 and 4 (§3) |
 | A builder key | a device-local keypair, named by `["builder", "<hex>"]` on a `kind 3333` event and retired, with every layer it signed, by `["builder-retire", "<hex>"]` (§4) |
 | A block layer | `kind 33339`, addressable, signed by a builder key, `d` = the chunk's lookup id, `p` = the author, content sealed with the chunk's region key; plain JSON runs, as a diff from the ground or as the whole chunk, the shorter of the forms that can express its changes (§5) |
 | The home | the 3 by 3 by 3 chunks centred on the chunk that holds an identity's spawn coordinate, in its plane (§7.2) |
@@ -47,6 +47,7 @@ This DECK defines the block ids and their first registry (§2), the generated gr
 - **Home:** the 27 chunks around an identity's spawn chunk (§7.2). Its **home owner** is that identity.
 - **Develop:** the act of starting a chunk's plane as open ground instead of surveying it: a first claim on the plane, with every cell of its base empty (§3.10a). For §7.5 a develop is a survey whose ground is open ground.
 - **Claim:** a survey or a develop of a plane, by a plane object whose `survey` is true (§5.4).
+- **Hardness:** of a cube of 8, `|K − 8|`, the distance of its terrain K from 8, from 0 to 8 (§3.9, revision 4). It decides only where revision 4's rare band may appear; a hop still pays the cube's K.
 
 ## 1. Overview (non-normative)
 
@@ -262,7 +263,7 @@ A cell that is not solid is empty, global id 0. Row `y = 32` is computed only to
 
 `EMPTY_THR[k]` was set so that, over 600 chunks drawn at random, a share of `0.60 − 0.30 k/16` of cells falls under it: 60% empty where the smoothed K is 0, 30% where it is 16. The calibration is not part of the rule: the integers are. Revision 2 keeps them, so the open space, the caves and the tunnels of revision 1 are unchanged.
 
-### 3.9 Materials (revisions 2 and 3, tunable)
+### 3.9 Materials (revisions 2, 3 and 4, tunable)
 
 The materials are made in two passes. **Rock** fills every solid cell from its family's strata. **Features** then change some cells, each placed by draws from the feature stream (§3.3) in a fixed order: Magmaflow, Tidewater, trees, veins, and last the rare band.
 
@@ -346,23 +347,48 @@ A cell that is not solid stays 0. The strata bands run along Y, and the `mod 2^2
 
 Each threshold is `floor(2^32 × target ÷ share)`, where the share is the measured share of chunks whose costliest cube reaches that K (over 200,000 random chunks: 0.383905 for K 11, 0.192085 for 12, 0.0728 for 13, 0.019475 for 14), so that the chance per surveyed chunk is the target. The integers are the rule; the derivation is how they were chosen.
 
-**What it makes (non-normative)**, measured by ONOSENDAI's calibration over 12,000 random chunks (and 200,000 for the rare band): open space 46.8%, as in revision 1. Rock in each family keeps the owner's ratios (Gridstone about 25, Umberslate 18, Rustband 9, Driftsilt 11, Frostshale 15, Cinderrock 20, Basaltine 6, Rimeglass 5): temperate is Gridstone 47%, Umberslate 36%, Rustband 17%. Mossveil tops 99.9% of temperate and karst chunks. Lumenwood trees stand in 35% of the chunks that have a tree site, Tidewater pools in 24% of all chunks (36% at a mean K under 7, 13% at 9 and up), Magmaflow in 12% of volcanic chunks of K 11 and up. Ferrovein is in 90% of chunks, Cobaltine in half of those of K 6 and up, Prismite veins in a quarter of those of K 9 and up, Glowcore in a tenth of those of K 10 and up (revision 2: 5.8% of all chunks). In revision 2 Cinderrock is only a strata rock and the top of volcanic ground, so a whole 2^11 cube either has it everywhere or never (17% of chunks), and a fifth of spawns have no chunk of K 10 among their 27, which leaves Glowcore effectively unfindable for them. Revision 3, measured over 3,000 random chunks and 150 spawns' 27 chunks each: Glowcore in 9.9% of chunks, found within a spawn's 27 chunks by 92% of spawns (revision 2: 59%), with 1.3% of spawns left with no eligible chunk nearby (revision 2: 19%); Cinderrock in 50.6% of chunks and within every spawn's 27 (revision 2: 22% of spawns); every other block unchanged within sampling noise. The rare band hits its targets, from Voidpearl in 1 chunk of 500 to Genesis shard in 1 of 10,000. The rarest blocks sit where every hop costs the most temporal work: the good rock is where the going is hard.
+**Revision 4** changes the rare band, and no other rule of this section (arkinox's rulings of 2026-12-06). Rock, caves, Magmaflow, Tidewater, trees, the cinder vent and every vein, Glowcore included, are revision 3's, drawn from the same bytes, so every draw the rare band reads before its first row is revision 3's too. Revision 4 changes three things in the rare band: what gates it, where it places, and its thresholds.
+
+- **Hardness.** The **hardness** of a cube is `|K − 8|`, the distance of its K from 8, from 0 to 8. K is the popcount of 16 hash bits (`CYBERSPACE_V2.md` §5.2), so it is binomial and symmetric around 8: a K of `8 + h` and a K of `8 − h` are exactly as rare as each other, for every `h`. Hardness folds the two tails of K into one scale, so that a cube that is unusually cheap counts as much as a cube that is unusually costly. It decides only the rare band of revision 4; a hop into a cube still pays the cube's K, and every other rule of this section still reads K.
+- **The most extreme cube** `ec` is, of the 64 cubes, the one with the greatest hardness; among cubes of equal hardness, the one with the higher K; among cubes of equal K, the first in the order `cx + 4 (cz + 4 cy)`. `maxH` is its hardness. Its base is `(8 (ec & 3), 8 (ec >> 4), 8 ((ec >> 2) & 3))` in `(x, y, z)`, as the costliest cube's is. `rockInExtreme()` is `rockInCostliest()` with the most extreme cube in place of the costliest: it reads the same two bytes and walks the same cells in the same order.
+- **The rare band, revision 4.** For each row of the table below, in order: if `maxH` is at least its least hardness and `chance(threshold)`, then `o = rockInExtreme()`, and if `o ≥ 0` that cell becomes the row's block. One block, never a vein.
+
+| Block | Id | Least hardness of the most extreme cube | That is, its K | Threshold | Hours to hold one | Target per surveyed chunk |
+|---|---|---|---|---|---|---|
+| Voidpearl | 193 | 3 | 11 or more, or 5 or less | 215037240 | 2 | 1 in 26 |
+| Auroric | 194 | 3 | 11 or more, or 5 or less | 93182804 | 4 | 1 in 60 |
+| Chronite | 195 | 4 | 12 or more, or 4 or less | 87424612 | 8 | 1 in 128 |
+| Gibsonite | 43 | 4 | 12 or more, or 4 or less | 42387690 | 16 | 1 in 264 |
+| Singularity core | 196 | 5 | 13 or more, or 3 or less | 55541974 | 32 | 1 in 536 |
+| Relic shard | 192 | 5 | 13 or more, or 3 or less | 27565276 | 64 | 1 in 1,080 |
+| Genesis shard | 197 | 6 | 14 or more, or 2 or less | 52056572 | 128 | 1 in 2,168 |
+
+Each least hardness is revision 3's least K less 8, so a chunk that revision 3 makes eligible for a row is eligible for it under revision 4, and as many chunks again are eligible at the cheap end of K.
+
+**Why at either end (non-normative).** Twelve of the sixteen bits of a cube's K come from the 2^7, 2^9 and 2^11 digests, which every cube of a chunk shares, because a chunk lies inside one cell of 2^7; only the four bits of the cube's own 2^3 digest vary inside the chunk. So the K of a chunk's cubes spans at most 4, and most of a chunk's chance at the rare band is decided by the large cells it lies in: under revision 3, a 2^11 cell whose own nibble has no bit set, or one, can never hold a Genesis shard, nor (with no bit) a Singularity core or a Relic shard, and that is 31% of 2^11 cells, each 262,144 chunks. Under revision 4 those cells are rich at the cheap end exactly as the cells whose nibble has four bits or three are rich at the costly end, no 2^11 cell is barren, and the lean cells are those in the middle, whose nibble has two bits set. Because a chunk's K spans at most 4, a chunk whose `maxH` is 3 or more has its most extreme cubes at one end of K only; the two ends can tie only at a hardness of 2 or less, below every row, which is why the tie-break toward the higher K never decides a rare block, and why, wherever the costly end is the more extreme, the most extreme cube is the costliest cube.
+
+**How the thresholds were set (non-normative).** The hours are arkinox's **doubling curve**: the average hours of active play, surveying chunks and then hunting inside the one that holds the block, until a player holds one. Glowcore, about an hour, keeps revision 3's roll. A player surveys about 17 chunks an hour, and a hunt inside a chunk takes about 30 minutes, both measured from play between 2026-11-25 and 2026-12-06, so the target is 1 in `N` surveyed chunks with `N = 17 × (hours − 0.5)`, rounded up. Both figures will be measured again; new figures give new thresholds, and so a new revision, never a change to this one. Each threshold is `floor(2^32 × (1 ÷ N) ÷ share)`, where the share is the share of chunks whose most extreme cube reaches the row's least hardness, so that the chance per surveyed chunk is the target. The shares are computed exactly, not sampled: with `S` the popcount of the twelve shared bits (binomial over 12) and `n` each cube's own popcount (binomial over 4, independently for the 64 cubes), the share for hardness `h` is the sum over `S` of `P(S) × (1 − q(S, h)^64)`, where `q(S, h)` is the chance that one cube's `|S + n − 8|` is below `h`. That gives 0.768197 for hardness 3, 0.383810 for 4, 0.144269 for 5 and 0.038056 for 6, each exactly twice the share of chunks whose costliest cube reaches K 11, 12, 13 and 14 (the two ends never meet in one chunk from hardness 3), and within sampling error of 200,000 random chunks. Every threshold is far below `2^32`. `blocks-reference.mjs` computes the shares and the thresholds in exact integer arithmetic. The integers are the rule; the derivation is how they were chosen.
+
+**What revision 4 keeps of revision 3 (non-normative).** A chunk that revision 3 makes eligible for any row has a costliest cube of K 11 or more, so no cube under K 7: its most extreme cube is its costliest cube, and every row's eligibility is the same under both revisions. Every revision 4 threshold is higher than revision 3's. So in such a chunk the rare band reads the same draws under both revisions up to the first row that fires under revision 4 and not under revision 3; that row reads two more bytes for `rockInExtreme()`, and every later row then reads other draws. A rare block that revision 3 places is therefore kept, in the same cell, unless an earlier row fires first under revision 4: the Voidpearl always; an Auroric in about 95 chunks of 100, a Chronite in 94, a Gibsonite in 92, a Singularity core in 91, a Relic shard in 90 and a Genesis shard in 90. Where an earlier row does fire, the later draws are new, and the later block may move, change or go. Since a chunk keeps the revision it was first surveyed at (§3.10), this decides nothing for a surveyed chunk; it only says how alike the two revisions are for a chunk nobody has surveyed.
+
+**What it makes (non-normative)**, measured by ONOSENDAI's calibration over 12,000 random chunks (and 200,000 for the rare band): open space 46.8%, as in revision 1. Rock in each family keeps the owner's ratios (Gridstone about 25, Umberslate 18, Rustband 9, Driftsilt 11, Frostshale 15, Cinderrock 20, Basaltine 6, Rimeglass 5): temperate is Gridstone 47%, Umberslate 36%, Rustband 17%. Mossveil tops 99.9% of temperate and karst chunks. Lumenwood trees stand in 35% of the chunks that have a tree site, Tidewater pools in 24% of all chunks (36% at a mean K under 7, 13% at 9 and up), Magmaflow in 12% of volcanic chunks of K 11 and up. Ferrovein is in 90% of chunks, Cobaltine in half of those of K 6 and up, Prismite veins in a quarter of those of K 9 and up, Glowcore in a tenth of those of K 10 and up (revision 2: 5.8% of all chunks). In revision 2 Cinderrock is only a strata rock and the top of volcanic ground, so a whole 2^11 cube either has it everywhere or never (17% of chunks), and a fifth of spawns have no chunk of K 10 among their 27, which leaves Glowcore effectively unfindable for them. Revision 3, measured over 3,000 random chunks and 150 spawns' 27 chunks each: Glowcore in 9.9% of chunks, found within a spawn's 27 chunks by 92% of spawns (revision 2: 59%), with 1.3% of spawns left with no eligible chunk nearby (revision 2: 19%); Cinderrock in 50.6% of chunks and within every spawn's 27 (revision 2: 22% of spawns); every other block unchanged within sampling noise. The rare band hits its targets, from Voidpearl in 1 chunk of 500 to Genesis shard in 1 of 10,000. The rarest blocks sit where every hop costs the most temporal work: the good rock is where the going is hard. Revision 4, measured over 200,000 random chunks for the shares and 3,000 with the full generator: every block outside the rare band as revision 3; the measured shares of hardness 3 to 6 within sampling error of the exact ones, so the rare band lands on its targets, from Voidpearl in 1 chunk of 26 to Genesis shard in 1 of 2,168; with every rare chance raised to 1, each row places its block in 99.5% or more of the chunks eligible for it. Half the eligible chunks have their most extreme cube at the cheap end of K. Because §3.8 leaves more open space where K is low, such a cube is more open: 50.9% of its cells are empty, against 43.5% for a most extreme cube at the costly end, and a rare block placed in it touches open space 64% of the time, against 56%. So the hunt in a cheap extreme cube is somewhat easier, and the hops to reach it cost less work. Under revision 4 the rarest blocks sit where K is farthest from the middle, at either end: the good rock is where the ground is strange.
 
 ### 3.10 Revisions (normative)
 
-A **revision** of the ground is a whole definition of §3.2 to §3.9, named by an integer. A layer names the revision it was written against in each plane's `ground` (§5.4), or names open ground, `ground: 0`, which is not a revision but takes part wherever a revision does (§3.10a). This DECK defines **revision 2** and **revision 3**, and a reader implements both.
+A **revision** of the ground is a whole definition of §3.2 to §3.9, named by an integer. A layer names the revision it was written against in each plane's `ground` (§5.4), or names open ground, `ground: 0`, which is not a revision but takes part wherever a revision does (§3.10a). This DECK defines **revision 2**, **revision 3** and **revision 4**, and a reader implements all three.
 
 - Revision 2 keeps revision 1's seed, its stream, its lattices and its open space, so its domain string is still `CYBERSPACE_BLOCKS_SURVEY_V1`: the domain names the seed's construction, and a revision that changes the seed changes it too. Revision 2 changes what fills the rock and adds the features.
 - **Revision 3** is revision 2 with the veins of §3.9's revision 3 paragraph: the cinder vent and the wider Glowcore roll. Its seed, stream, lattices, open space, rock and every other feature are revision 2's, so its domain string is the same, and the two grounds of one chunk differ only in the cells those draws touch. Revision 2 is **frozen**: layers written against it are on relays, and it never changes.
+- **Revision 4** is revision 3 with the rare band of §3.9's revision 4 paragraph: gated on and placed in the most extreme cube, by hardness, at the doubling curve's thresholds. Its seed, stream, lattices, open space, rock, the cinder vent, every vein and every other feature are revision 3's, so its domain string is the same, and the two grounds of one chunk differ only in rare band cells: a cell that differs holds a rare block under one of them. Revision 3 is **frozen** too: layers written against it are on relays, and it never changes.
 - Revision 1 was a draft of 2026-11-24 that no published layer used. It is withdrawn, and a reader treats `ground: 1` as a revision it does not implement.
 - A reader MUST compute a plane's base by the revision it names, and a surveyed plane that names open ground has a base of every cell empty (§3.10a). A plane whose `survey` is false has an empty base whatever revision it names, so a reader decodes it under any revision. A surveyed plane in `diff` form that names a revision the reader does not implement is set aside, unread, and the layer's other plane goes on (§6, check 6), because its `null` cells and its changed cells are defined against a ground the reader cannot compute. The reader SHOULD say that something is built here that a newer client can show.
 - A surveyed plane in `whole` form names every cell's value, so a reader can **load it under any revision**: it MAY show those values to the layer's author, in the author's own client. Until the reader implements the plane's revision, the plane takes no part in the Stack: it is never a candidate (§7.4) and its survey does not count (§7.5). The layer's other plane, and its `cobuilders`, still count.
-- **Which revision a writer writes (normative for writers).** When a writer first surveys a plane (its plane object goes from no survey to `survey: true`), it writes the plane's base revision as its own view gives it (§7.5) when the plane is already surveyed by a counted layer (in its author's own home, only its author's claims are taken into account, §3.10a rule 1), and otherwise the newest revision this DECK defines that it implements. The base a view gives may be open ground: a writer whose user builds on a plane they see developed develops it in its own layer too (§3.10a, rule 2). Where no counted layer claims the plane and its user develops it, the writer writes open ground. From then on it MUST carry that revision forward in every version, and this rule wins over the first: a surveyed plane never changes its revision, whatever the base later is. A claim never changes at all: a surveyed plane is never developed or withdrawn, and a developed plane is never surveyed or withdrawn (§3.10a, rule 3). A plane whose `survey` is false has no revision that matters (§5.4), and carrying it forward means nothing. So a chunk keeps the revision it was first surveyed at, and a newer client never swaps the ground under an older build.
+- **Which revision a writer writes (normative for writers).** When a writer first surveys a plane (its plane object goes from no survey to `survey: true`), it writes the plane's base revision as its own view gives it (§7.5) when the plane is already surveyed by a counted layer (in its author's own home, only its author's claims are taken into account, §3.10a rule 1), and otherwise the newest revision this DECK defines that it implements, or, in a release that reads a revision a release before writing it (Shipping a revision, below), the revision before that one. The base a view gives may be open ground: a writer whose user builds on a plane they see developed develops it in its own layer too (§3.10a, rule 2). Where no counted layer claims the plane and its user develops it, the writer writes open ground. From then on it MUST carry that revision forward in every version, and this rule wins over the first: a surveyed plane never changes its revision, whatever the base later is. A claim never changes at all: a surveyed plane is never developed or withdrawn, and a developed plane is never surveyed or withdrawn (§3.10a, rule 3). A plane whose `survey` is false has no revision that matters (§5.4), and carrying it forward means nothing. So a chunk keeps the revision it was first surveyed at, and a newer client never swaps the ground under an older build.
 - **A plane is its own revision's ground plus its changes (normative for writers).** A writer encodes a surveyed plane against the ground of the revision the plane names, never against the base the reader displays: a cell its user did not change is `null` in a `diff`, and its user's changes are explicit. A writer that encoded the displayed base instead would claim, as changes, every cell where the base and its own revision differ.
 - **A plane a writer cannot read (normative for writers).** A writer MUST NOT publish a new version of a plane of its author's own layers at a chunk, under any of the author's keys, while it sets that plane aside or reads it for its values only, because it would write the plane against a ground other than the one it names and change what every other reader shows. It carries such a plane unchanged (§5.6), refuses its user's changes in that plane of that chunk, and SHOULD tell its user that a newer client is needed. A new key's layer (§5.6) holds until its writer can read every plane it starts from.
 - **Shipping a revision (non-normative).** A client SHOULD read a new revision before it writes it, one release apart, so that clients not yet updated do not set aside the first chunks surveyed at it. Open ground ships the same way (§3.10a).
 
-Revision 2 is fixed; revision 3 may still change while this DECK is a Draft, and is fixed when the DECK leaves Draft. Every change after that is a new revision. The tables of §3.8 and §3.9 are tunable, and tuning them is a revision.
+Revisions 2 and 3 are fixed. Revision 4 may still change while this DECK is a Draft and no writer has written it, and is fixed when a writer first writes it or when the DECK leaves Draft, whichever comes first. Every change after that is a new revision. The tables of §3.8 and §3.9 are tunable, and tuning them, the rare band's thresholds and the figures they come from included, is a revision.
 
 ### 3.10a Open ground: developing a chunk (normative)
 
@@ -399,7 +425,7 @@ Note (non-normative): ONOSENDAI keeps each chunk's survey, with its revision and
 
 ### 3.11 Reference code (normative where it agrees with the text)
 
-The Python below is revisions 2 and 3, the rule of §3.2 to §3.9, in one place: `generate_chunk(X, Y, Z, P, revision)`. It was run against `blocks-vectors.json` and reproduces every chunk in it under both revisions, features included. Its digest cache is an optimisation only. Where it and the prose disagree, the prose is right.
+The Python below is revisions 2, 3 and 4, the rule of §3.2 to §3.9, in one place: `generate_chunk(X, Y, Z, P, revision)`. It was run against `blocks-vectors.json` and reproduces every chunk in it under all three revisions, features included. Its digest cache is an optimisation only. Where it and the prose disagree, the prose is right.
 
 ```python
 import functools
@@ -423,11 +449,15 @@ FAMILIES = [  # (name, strata as (id, weight), top, speckle)
     ("karst", [(1, 25), (2, 18), (5, 9), (3, 11)], 4, 3),
 ]
 T_MAGMA, T_TREES, T_FERROVEIN, T_COBALTINE, T_PRISMITE = 536870912, 1460288880, 3865470566, 2233382993, 1395864371
-# Glowcore (threshold, least K, size modulus) by revision, and the cinder vent (revision 3 only).
-T_GLOWCORE = {2: (429496729, 10, 7), 3: (515396076, 8, 3)}
+# Glowcore (threshold, least K, size modulus) by revision, and the cinder vent (revision 3 and later).
+T_GLOWCORE = {2: (429496729, 10, 7), 3: (515396076, 8, 3), 4: (515396076, 8, 3)}
 T_CINDER, CINDERROCK = 1803886264, 7
+# The rare band. Revisions 2 and 3: (id, least K of the costliest cube, threshold).
 RARE = [(193, 11, 22375156), (194, 11, 11187578), (195, 12, 11179861), (43, 12, 7453240),
         (196, 13, 11799360), (192, 13, 7866240), (197, 14, 22053747)]
+# Revision 4: (id, least hardness of the most extreme cube, threshold).
+RARE_R4 = [(193, 3, 215037240), (194, 3, 93182804), (195, 4, 87424612), (43, 4, 42387690),
+           (196, 5, 55541974), (192, 5, 27565276), (197, 6, 52056572)]
 RARE_IDS = {r[0] for r in RARE}
 
 
@@ -542,8 +572,8 @@ def pick_stratum(strata, h):                            # §3.10
         r -= w
 
 
-def generate_chunk(X, Y, Z, P, revision=2):           # revision 2 (frozen) or 3
-    assert revision in (2, 3)
+def generate_chunk(X, Y, Z, P, revision=2):           # revision 2 or 3 (frozen), or 4
+    assert revision in (2, 3, 4)
     d3, K = [None] * 125, [0] * 125                     # §3.4, corner i + 5 (k + 5 j)
     for j in range(5):
         for k in range(5):
@@ -621,12 +651,16 @@ def generate_chunk(X, Y, Z, P, revision=2):           # revision 2 (frozen) or 3
     cubes = [K[cx + 5 * (cz + 5 * cy)] for cy in range(4) for cz in range(4) for cx in range(4)]
     max_k, sum_k = max(cubes), sum(cubes)
     max_cube = cubes.index(max_k)                       # the first costliest cube, index cx + 4 (cz + 4 cy)
+    # Revision 4: the most extreme cube, the greatest hardness |K - 8|, then the higher K, then the first in order.
+    ext_cube = max(range(64), key=lambda c: (abs(cubes[c] - 8), cubes[c], -c))
+    max_h = abs(cubes[ext_cube] - 8)
     k_of = lambda x, y, z: K[(x >> 3) + 5 * ((z >> 3) + 5 * (y >> 3))]
     def is_rock(o):
         g = out[o]
         return g != 0 and g not in (TIDEWATER, MAGMAFLOW, LUMENWOOD, CANOPY) and g not in RARE_IDS
-    def rock_in_costliest():
-        cx, cz, cy = 8 * (max_cube & 3), 8 * ((max_cube >> 2) & 3), 8 * (max_cube >> 4)
+    def rock_in_costliest(cube=None):                   # or in another cube: revision 4's most extreme
+        cube = max_cube if cube is None else cube
+        cx, cz, cy = 8 * (cube & 3), 8 * ((cube >> 2) & 3), 8 * (cube >> 4)
         start = ((u8() << 8) | u8()) & 511
         for i in range(512):
             c = (start + i) & 511
@@ -730,7 +764,7 @@ def generate_chunk(X, Y, Z, P, revision=2):           # revision 2 (frozen) or 3
                 else:
                     z = min(31, max(0, z + step))
             return
-    if revision == 3 and family != "volcanic" and chance(T_CINDER):   # revision 3: the cinder vent
+    if revision >= 3 and family != "volcanic" and chance(T_CINDER):   # revision 3 and later: the cinder vent
         vein(CINDERROCK, 3 + u8() % 6, 0, None)
     if chance(T_FERROVEIN):
         for _ in range(2 + u8() % 4):
@@ -743,13 +777,21 @@ def generate_chunk(X, Y, Z, P, revision=2):           # revision 2 (frozen) or 3
     t_glow, k_glow, m_glow = T_GLOWCORE[revision]
     if max_k >= k_glow and chance(t_glow):
         vein(GLOWCORE, 2 + u8() % m_glow, k_glow, max_cube)
-    # 5. The rare band: one block each, in the costliest cube.
-    for gid, min_k, t in RARE:
-        if max_k < min_k or not chance(t):
-            continue
-        o = rock_in_costliest()
-        if o >= 0:
-            out[o] = gid
+    # 5. The rare band: one block each, in the costliest cube (revisions 2 and 3) or the most extreme cube (revision 4).
+    if revision == 4:
+        for gid, min_h, t in RARE_R4:
+            if max_h < min_h or not chance(t):
+                continue
+            o = rock_in_costliest(ext_cube)
+            if o >= 0:
+                out[o] = gid
+    else:
+        for gid, min_k, t in RARE:
+            if max_k < min_k or not chance(t):
+                continue
+            o = rock_in_costliest()
+            if o >= 0:
+                out[o] = gid
     return bytes(out)
 ```
 
@@ -1012,6 +1054,7 @@ If materials ever need to be provable, so that a block placed is a block someone
 | `layer` | a worked layer in the origin chunk: a shaft dug down one column, a Rustband beam with one cell of Gibsonite, a cell set to extension id 300, a cell written explicitly at its base value (0 over empty ground, a change), and one co-builder; its plaintext, its 36 changed cells with their values and ground values, and its tags. Also the plaintext of a layer that only surveys |
 | `builder_keys` | eight sets of an author's movement-event tags with the verdict of §4.4 for one key: named, never named, retired, retired and named again, retired by `all`, named after `all`, named in the same second as `all`, and a malformed naming |
 | `home` | six chunks tested against a home (§7.2): the spawn chunk, a corner and a face of the cube, two chunks out, the twin plane, and a home that wraps below 0 |
+| `revision_4` | revision 4's rare table, the exact share of each hardness (index 0 to 8), the derivation of each threshold (its hours, its 1 in `N`, its least hardness, its share and the threshold computed again in exact integers), the 17 surveys an hour and the 30-minute hunt, and seven chunks under revision 4, each with every field of `chunks` plus `max_hardness` and `extreme_cube`, its revision 3 ground's SHA-256, whether its rock is the same, and every cell where its ground differs from revision 3's: `origin`, whose revision 3 Voidpearl stays in its cell (its ground is revision 2's and revision 3's, byte for byte); `home`; `rich`, of hardness 6; `kept-chronite`, a chunk of K 12 whose revision 3 Chronite stays in its cell; `low-relic`, whose most extreme cube is K 2 (hardness 6) and holds a Relic shard where revision 3 places nothing; `low-two`, a cheap extreme cube of K 4 with a Voidpearl and a Chronite; and `tie-ends`, where a K 6 cube comes first in order but a K 10 cube of equal hardness is the most extreme, and nothing is placed |
 | `revision_3` | revision 3's feature table, and five chunks under revision 3, each with every field of `chunks` plus its revision 2 ground's SHA-256 and whether its rock is the same: `origin` (volcanic, so no cinder vent, and a Glowcore draw that fails under both: its ground is revision 2's, byte for byte), `home`, `pools` (a cinder vent draw that fails but shifts every draw after it), `vent-5`, a frozen chunk with no Cinderrock under revision 2 and a vent of five cells under revision 3, and `vent-glowcore-k9`, a karst chunk whose costliest cube is K 9, with a cinder vent and a Glowcore vein that revision 2 could not place |
 | `base_revision` | six sets of counted surveys, each with its own rank and `surveyed`, and the base revision of §7.5 (rank first, then the earliest `surveyed`, then author), six examples of reading `surveyed` from a plane, and a mixed chunk: a revision 3 layer that mines one cell over a revision 2 base, with the cells where the two revisions differ and what is shown |
 | `develop` | open ground (§3.10a): the plaintext of a layer that only develops; a chunk in nobody's home where D develops plane P and surveys its twin at revision 3, and F surveys plane P after D (layout A) or before D (layout B), seen by D, by F, by readers who follow both, only D or nobody, and on the twin plane, each cell nobody changed showing empty or rock as the reader's base says; a check that every block D's view shows was placed by a layer; H's spawn chunk, where H's develop decides for a reader who is not H and surveyed earlier, and a face chunk of H's home developed by someone else, with and without H's survey; an older reader that implements revisions 2 and 3 only, which sets D's developed plane aside, shows F's ground in the plot's place (the rollout gap of §3.10a) and still counts the twin plane, and a developed plane in `whole` form, which it reads for its values only; six cases of rank and tie-breaks between a survey and a develop; and eleven writer checks: whether DEVELOP may be offered and what a first claim names, including a mute applied to the layers, and a home owner in a chunk of their own home that a stranger surveyed first |
@@ -1023,13 +1066,13 @@ Some single values, for a quick check:
 - `origin-twin`, (0, 0, 0) in plane 1: the same lookup id, survey seed `ec182af4594517efa3bd2ad5ae315db14f9e53da557a65c91a8c61d5667248ab`, ground SHA-256 `ff0f2b0c209425412b8ccd72d5da20000062b2cf2fdcbdf3ad3e2d48247c064d`.
 - `magma`: a volcanic chunk of K 12 whose features are Magmaflow, two Ferrovein veins and Glowcore; ground SHA-256 `dc1f0d0a512f2215e233216dd887d86fa4a7980e9fefb8c701edad8157bd6a75`.
 
-The Python listing of §3.11 reproduces every ground in the file, and ONOSENDAI's TERRAIN generator (`src/lib/terrain/generate.ts` at 2429f16c), run on the same twelve chunks, reproduces every one; its own tests pin the origin chunk.
+The Python listing of §3.11 reproduces every ground in the file, revision 4's included, and ONOSENDAI's TERRAIN generator (`src/lib/terrain/generate.ts` at 2429f16c), run on the same twelve chunks, reproduces every one; its own tests pin the origin chunk.
 
 ## 12. Security and privacy considerations
 
 - **Anyone can build anywhere.** Like a shard, a layer can be published by anyone, about any chunk, without being there. That is deliberate: blocks are not valuable, and the protocol does not regulate contested space. Each reader's Stack decides what it shows (§7).
 - **Griefing.** A stranger's blocks rank below the reader's own, below everyone the reader follows, and below the home owner inside a home. A griefer who builds junk is seen first only by readers who follow nobody who built there, and a reader mutes them to remove them entirely (§7.1). A layer speaks only for the cells it changed, so mining someone's build in your own layer changes only how those cells look to readers who rank you first. Because a `diff` can mark cells explicitly at their base value (§5.4), a stranger can also blank a chunk, every cell set to empty or to its ground, removing other strangers' builds and even the surveyed ground for every reader who ranks them all as strangers. That is the same power as building junk, and the same remedies answer it: the reader's own blocks, follows and the home owner rank above it, and a mute removes it.
-- **Forcing a revision.** A survey's `surveyed` is the author's to write, like `created_at`, so an author can date a survey early. The base revision is decided by rank before date (§7.5), so an early-dated stranger decides it only for readers who rank nobody above them in that chunk; a mute removes them. Inside a home only a home owner's surveys count. A swarm of strangers that fills the cap (§7.1) can still move the base for a reader who ranks only strangers in that chunk. The two revisions share their rock and caves, so the most a forced revision changes is where veins and rare blocks lie in that reader's view.
+- **Forcing a revision.** A survey's `surveyed` is the author's to write, like `created_at`, so an author can date a survey early. The base revision is decided by rank before date (§7.5), so an early-dated stranger decides it only for readers who rank nobody above them in that chunk; a mute removes them. Inside a home only a home owner's surveys count. A swarm of strangers that fills the cap (§7.1) can still move the base for a reader who ranks only strangers in that chunk. The revisions share their rock and caves, so the most a forced revision changes is where veins and rare blocks lie in that reader's view.
 - **Forcing open ground, or rock under a plot.** A develop's `surveyed` is the author's to write, as a survey's is, and rank decides before date (§7.5). A stranger who dates a develop early makes a plane open ground only for readers who rank nobody above them there, which is no more than blanking a chunk (above), with the same remedies. The other way, a stranger who dates a survey before a plot's develop puts generated ground under the plot only for readers who rank the developer no better than that stranger. The developer, every reader who follows the developer and neither follows the stranger nor has claimed the plane, and every reader of a chunk in the developer's home see the plot on open ground. A mute removes either.
 - **Older readers and plots.** A reader that predates §3.10a sets a developed plane aside and shows what it would show without the plot (§3.10a). Outside the developer's home, where another layer it counts surveys the plane, that is generated ground in the plot's place. This is a gap of rollout, not of the rule, and it closes when the reader updates.
 - **Dating ahead.** Within a rank the newest layer wins, and `created_at` is the author's to write. A layer dated more than 600 seconds ahead is not counted until then (§7.1), so the most a writer gains by dating ahead is ten minutes on top, after which a newer layer beats it. A writer that dates a layer ahead also locks itself out: relays keep the newest `created_at` per address, so its next honest version is refused until its clock passes the false date. Writers date layers by the clock.
@@ -1058,7 +1101,7 @@ Open, each made by Claude on delegation and the owner's to change:
 3. **The 600-second future slack** (§7.1).
 4. **Surveys inside a home** count only for a home owner (§7.5), so that surveying around an owner's open build cannot fill it with rock.
 5. **The order within a rank** (§7.3): newest first everywhere, with author, builder key and event id breaking exact ties. The ruling named newest-first for follows and everyone else; this draft uses it within ranks 1 and 2 too, which only matters when one author has several builder keys or two home owners share a chunk.
-6. **The ground's tables** (§3.8, §3.9): revision 2 is ONOSENDAI's first ground (#916), calibrated by its `scripts/terrain-calibrate.mjs`; revision 3 (option B, arkinox's ruling of 2026-11-27) changes only Glowcore and adds the cinder vent, after a rarity study found both effectively unfindable for many spawns. Further tuning is revision 4.
+6. **The ground's tables** (§3.8, §3.9): revision 2 is ONOSENDAI's first ground (#916), calibrated by its `scripts/terrain-calibrate.mjs`; revision 3 (option B, arkinox's ruling of 2026-11-27) changes only Glowcore and adds the cinder vent, after a rarity study found both effectively unfindable for many spawns; revision 4 (arkinox's rulings of 2026-12-06) changes only the rare band, after the owner found it unreachable in play: the doubling curve, and hardness at either end of K (arkinox's idea). Further tuning, the measured 17 surveys an hour and 30-minute hunt included, is revision 5.
 7. **The block set** (§2.3) is TERRAIN's 24 invented names. A later revision adds blocks with new invented names, never names borrowed from another game.
 8. **Explicit changes at the base value** (§5.4): in a `diff`, a non-`null` entry is a change even when it equals the base, so a layer can remove another's block or refill another's hole, for the readers who rank it first. Added after review, because without it a co-builder could not undo the builder's work.
 9. **A co-builder list from the newest layer only** (§8), so that removing someone takes effect at once.
@@ -1075,6 +1118,7 @@ Open, each made by Claude on delegation and the owner's to change:
 - The Python listing of §3.11, which reproduces the ground vectors independently of the JavaScript.
 - An implementation written by an independent reviewer from the prose of §3 alone, without the listing or the JavaScript, which reproduced every ground and every intermediate value in the vectors, revision 2 included, on its first run (2026-11-24).
 - The TERRAIN previews (2026-11-24, not published): a viewer of revision 1 in floating point, the source of the first block set, the families and the soft borders.
+- The rare band study of 2026-12-06 (not published): relay reads of every block layer and of the owner's movements, which measured the survey pace and the hunt, and the exact shares of hardness. ONOSENDAI's generator with revision 4 reproduces every revision 4 vector, and its calibration measured the rates of §3.9.
 - The rarity study of 2026-11-27 (not published): revision 2 and three candidate revision 3 generators measured over random chunks and spawns; option B, implemented as a patch of ONOSENDAI's `generate.ts` (`generate-r3b.ts`), reproduces every revision 3 vector.
 - ONOSENDAI's TERRAIN mode, #916 at 2429f16c (`src/lib/terrain/generate.ts`): WALK with block tools, survey, mine and place, its op log folded into §5.4 plane layers with `ground: 2`. Its generator is revision 2 and the source of §3's text; its tests pin the origin chunk's ground. Its calibration, `scripts/terrain-calibrate.mjs`, measured the tables of §3.9. ONOSENDAI #927 publishes layers; it was built against an earlier draft and follows this one in its next revision.
 - The benchmark of 2026-11-24 (not published): generation methods, storage encodings and event growth per chunk, which chose ChaCha20, the 8 and 4 lattices from terrain digests, palette runs without compression, and the smaller of a diff and a whole chunk.

@@ -44,7 +44,7 @@ function chunkVector(name, note, X, Y, Z, P, extraCells = [], revision = 2) {
     family: g.family, strata_thickness: g.T, band_offset: g.bandOff,
     d9_head: R.hex(g.L.d9.slice(0, 4)), d11_head: R.hex(g.L.d11.slice(0, 2)),
     cube_K: cubeK,
-    max_K: g.maxK, costliest_cube: g.maxCube, sum_K: g.sumK, tree_sites: g.sites,
+    max_K: g.maxK, costliest_cube: g.maxCube, ...(revision === 4 ? { max_hardness: g.maxH, extreme_cube: g.extremeCube } : {}), sum_K: g.sumK, tree_sites: g.sites,
     features: g.fired, feature_branches: g.branches, feature_bytes_read: g.drawBytes,
     feature_stream_head: R.hex(R.chacha20Keystream(R.surveySeed(X, Y, Z, P), R.CELLS + 32).slice(R.CELLS)),
     rock_sha256: R.hex(R.sha256(g.rock)),
@@ -232,6 +232,39 @@ for (const c of chunksR3) {
   const r2 = R.generateChunk(BigInt(c.X), BigInt(c.Y), BigInt(c.Z), c.plane, true, 2)
   c.revision_2_ground_sha256 = R.hex(R.sha256(r2.blocks))
   c.rock_same_as_revision_2 = R.hex(R.sha256(r2.rock)) === c.rock_sha256
+}
+
+// Revision 4 (§3.9, §3.10): the rare band only, on the doubling curve, gated on and placed in the most extreme cube.
+const RARE_SET = new Set(R.RARE_R4.map(([id]) => id))
+function r4Vector(name, note, X, Y, Z, P) {
+  const g = R.generateChunk(X, Y, Z, P, false, 4)
+  const extra = []
+  for (let o = 0; o < R.CELLS; o++) if (RARE_SET.has(g[o])) extra.push([o & 31, o >> 10, (o >> 5) & 31])
+  const c = chunkVector(name, note, X, Y, Z, P, extra, 4)
+  const r3 = R.generateChunk(X, Y, Z, P, true, 3)
+  c.revision_3_ground_sha256 = R.hex(R.sha256(r3.blocks))
+  c.rock_same_as_revision_3 = R.hex(R.sha256(r3.rock)) === c.rock_sha256
+  c.cells_differing_from_revision_3 = []
+  for (let o = 0; o < R.CELLS; o++) if (r3.blocks[o] !== g[o]) c.cells_differing_from_revision_3.push({ x: o & 31, y: o >> 10, z: (o >> 5) & 31, revision_3: r3.blocks[o], revision_4: g[o] })
+  return c
+}
+const rich = chunks.find((c) => c.name === 'rich')
+const chunksR4 = [
+  r4Vector('origin', 'The pinned chunk under revision 4. Its costliest cube, K 12, is its most extreme (hardness 4). Revision 3 places a Voidpearl there; the Voidpearl row reads the same draw under revision 4, at a higher threshold, so the Voidpearl stays in the same cell, and the later rows\' draws fail under both.', 0n, 0n, 0n, 0),
+  r4Vector('home', 'The home vector chunk (frozen) under revision 4.', home.X, home.Y, home.Z, home.P),
+  r4Vector('rich', 'The rich chunk (costliest cube K 14, hardness 6) under revision 4: eligible for the whole rare band.', BigInt(rich.X), BigInt(rich.Y), BigInt(rich.Z), rich.plane),
+  r4Vector('kept-chronite', 'A crystal chunk of K 12 whose Chronite revision 3 places: the Voidpearl and Auroric rows before it fail under both revisions, so every draw lines up and the Chronite stays in the same cell.', 9973727792700559177113056n, 10529869981991752642273216n, 25245532242121495813968320n, 0),
+  r4Vector('low-relic', 'A dune chunk whose costliest cube is K 6 and whose cheapest is K 2: its most extreme cube is the cheap one, hardness 6, and it holds a Relic shard there. Revision 3 could place nothing in it.', 11388077177648840668304992n, 32977211238871465939753152n, 13125907784533422374131136n, 0),
+  r4Vector('low-two', 'A crystal chunk whose costliest cube is K 8 and whose most extreme cube is K 4 (hardness 4): a Voidpearl and a Chronite, the second placed after the first one\'s two extra bytes.', 23040523700022292410542432n, 6930353718429521466095360n, 35334549200071174952141632n, 0),
+  r4Vector('tie-ends', 'A dune chunk of K 6 to 10: a K 6 cube and a K 10 cube both have hardness 2, and a K 6 cube comes first in order, but the most extreme cube is the first K 10 cube (at equal hardness the higher K). Hardness 2 is below every row, so revision 4 places nothing and its ground is revision 3\'s.', 8502834713556677993819072n, 3970319992958877945186528n, 33513413511755418946178560n, 0),
+]
+const revision4 = {
+  note: 'Revision 4 is revision 3 with the rare band of §3.9\'s revision 4 paragraph: hardness |K - 8|, the most extreme cube, and the doubling curve. Every cell other than the rare band\'s is revision 3\'s.',
+  RARE_R4: R.RARE_R4,
+  hardness_at_least: R.HARDNESS_AT_LEAST,
+  derivation: R.RARE_R4.map(([id, h, t]) => ({ id, name: R.REGISTRY[id][0], hours: R.RARE_HOURS_R4[id], one_in: R.rareOneInR4(id), least_hardness: h, eligible_share: R.HARDNESS_AT_LEAST[h], threshold: t, threshold_recomputed: R.hardnessThreshold(h, R.rareOneInR4(id)) })),
+  surveys_per_hour: R.SURVEYS_PER_HOUR, hunt_minutes: R.HUNT_MINUTES,
+  chunks: chunksR4,
 }
 
 // §7.5: the base revision of a chunk plane is the revision of its earliest counted survey.
@@ -486,6 +519,7 @@ const out = {
   chacha20_check: { key: chunks[0].survey_seed, nonce: '000000000000000000000000', counter: 0, keystream_head: chunks[0].stream_head },
   chunks, runs, layer, builder_keys: keyCases, home: homeCases, stack,
   revision_3: { features: R.FEATURES_R3, chunks: chunksR3 },
+  revision_4: revision4,
   base_revision: { cases: baseRevisionCases, mixed },
   develop,
 }
