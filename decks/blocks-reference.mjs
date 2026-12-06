@@ -1,4 +1,4 @@
-// DECK-0009 (Blocks) reference implementation, ground revision 2 (the generator of ONOSENDAI #916, src/lib/terrain/generate.ts at 2429f16c). Node 18 or later, no dependencies beyond node:crypto.
+// DECK-0009 (Blocks) reference implementation, ground revisions 2, 3 and 4 (revision 2 is the generator of ONOSENDAI #916, src/lib/terrain/generate.ts at 2429f16c). Node 18 or later, no dependencies beyond node:crypto.
 //
 // Not normative: where this file disagrees with DECK-0009-blocks.md, the DECK is right and this file is a bug.
 // Every value that decides a block is an integer, and every intermediate value is below 2^53, so JavaScript
@@ -34,13 +34,13 @@ export const EMPTY_THR = [1337, 1323, 1308, 1294, 1280, 1266, 1253, 1239, 1225, 
 
 /** §3.10 Revision 2, the revision this file's layer vectors are written against (`ground: 2`). */
 export const GROUND_REVISION = 2
-/** §3.10 Every revision this file computes: 2 (frozen) and 3. A writer surveys a fresh chunk at the newest. */
-export const GROUND_REVISIONS = [2, 3]
-export const NEWEST_GROUND_REVISION = 3
+/** §3.10 Every revision this file computes: 2 and 3 (frozen) and 4. A writer surveys a fresh chunk at the newest. */
+export const GROUND_REVISIONS = [2, 3, 4]
+export const NEWEST_GROUND_REVISION = 4
 /** §3.10a Open ground: the `ground` of a developed plane, a base with every cell empty. Not a revision of §3.2 to §3.9. */
 export const OPEN_GROUND = 0
-/** Every `ground` this file reads on a surveyed plane: open ground and the two revisions. */
-export const GROUND_VALUES = [OPEN_GROUND, 2, 3]
+/** Every `ground` this file reads on a surveyed plane: open ground and the three revisions. */
+export const GROUND_VALUES = [OPEN_GROUND, 2, 3, 4]
 
 // §2.3 Block ids.
 export const ID = {
@@ -78,6 +78,49 @@ export const RARE = [[193, 11, 22375156], [194, 11, 11187578], [195, 12, 1117986
 /** §3.9 How the rare thresholds were set (non-normative): the target per surveyed chunk, and the measured share of chunks whose costliest cube reaches each K. */
 export const RARE_TARGET = { 193: 1 / 500, 194: 1 / 1000, 195: 1 / 2000, 43: 1 / 3000, 196: 1 / 5000, 192: 1 / 7500, 197: 1 / 10000 }
 export const MAXK_AT_LEAST = [1, 1, 1, 1, 0.999995, 0.999705, 0.996205, 0.979775, 0.92474, 0.802875, 0.607995, 0.383905, 0.192085, 0.0728, 0.019475, 0.003215, 0.000215]
+
+/** §3.9 Hardness, revision 4: how far a cube's K is from the middle of its range, |K - 8|, 0 to 8. */
+export const hardness = (k) => Math.abs(k - 8)
+/**
+ * §3.9 The rare band, revision 4, in order: [id, least hardness of the most extreme cube, threshold]. The integers are
+ * the rule; RARE_HOURS_R4, SURVEYS_PER_HOUR, HUNT_MINUTES and hardnessThreshold below are how they were chosen.
+ */
+export const RARE_R4 = [[193, 3, 215037240], [194, 3, 93182804], [195, 4, 87424612], [43, 4, 42387690], [196, 5, 55541974], [192, 5, 27565276], [197, 6, 52056572]]
+/** §3.9 How the revision 4 thresholds were set (non-normative): the owner's doubling curve, average hours of active surveying and hunting to hold one. */
+export const RARE_HOURS_R4 = { 193: 2, 194: 4, 195: 8, 43: 16, 196: 32, 192: 64, 197: 128 }
+/**
+ * The pace the hours were turned into chunks with (non-normative, measured from the owner's own play of 2026-11-25 to
+ * 2026-12-06): chunks surveyed per hour of active play, and the minutes a hunt inside a chunk that holds the block takes.
+ * Both are re-measured later, once clients time play inside a chunk; new values give new thresholds, which is a new revision.
+ */
+export const SURVEYS_PER_HOUR = 17
+export const HUNT_MINUTES = 30
+/** The revision 4 target per surveyed chunk, as "1 in N": N = SURVEYS_PER_HOUR x (hours - the hunt), rounded up. */
+export const rareOneInR4 = (id) => Math.ceil(SURVEYS_PER_HOUR * (RARE_HOURS_R4[id] - HUNT_MINUTES / 60))
+export const RARE_TARGET_R4 = Object.fromEntries(Object.keys(RARE_HOURS_R4).map((id) => [id, 1 / rareOneInR4(Number(id))]))
+
+// The share of chunks whose most extreme cube reaches each hardness, computed exactly. A cube's K is the popcount of
+// 16 bits: 12 come from the 2^7, 2^9 and 2^11 digests, which every cube of a chunk shares (a chunk lies inside one cell
+// of 2^7), and 4 from the cube's own 2^3 digest. So K = S + n, S binomial(12) for the chunk and n binomial(4) for each
+// of its 64 cubes, independently. As exact fractions over 4096 x 16^64:
+const binom = (n, k) => { let r = 1n; for (let i = 0n; i < BigInt(k); i++) r = (r * BigInt(n - Number(i))) / (i + 1n); return r }
+function hardnessShareFraction(h) {
+  const all = 16n ** 64n
+  let num = 0n
+  for (let s = 0; s <= 12; s++) {
+    let below = 0n // the cube nibbles n (out of 16) whose K = s + n has a hardness under h
+    for (let n = 0; n <= 4; n++) if (Math.abs(s + n - 8) < h) below += binom(4, n)
+    num += binom(12, s) * (all - below ** 64n)
+  }
+  return [num, 4096n * all]
+}
+/** The share of chunks whose most extreme cube has a hardness of at least h (index h, 0..8), exact to double precision. */
+export const HARDNESS_AT_LEAST = Array.from({ length: 9 }, (_, h) => { const [n, d] = hardnessShareFraction(h); return Number((n * 10n ** 18n) / d) / 1e18 })
+/** floor(2^32 x (1 / oneIn) / share of hardness h), in exact integer arithmetic: the threshold that makes the chance per surveyed chunk 1 in oneIn. */
+export function hardnessThreshold(h, oneIn) {
+  const [n, d] = hardnessShareFraction(h)
+  return Number(((1n << 32n) * d) / (BigInt(oneIn) * n))
+}
 /** §3.3 Bytes of the feature stream after the fine stream. */
 export const FEATURE_BYTES = 8192
 
@@ -342,7 +385,7 @@ class Draws {
 
 const RARE_IDS = new Set([192, 193, 194, 195, 43, 196, 197])
 
-/** §3 The generated ground of one chunk, revision 2: a Uint8Array of 32,768 global ids (every generated id is below 256). */
+/** §3 The generated ground of one chunk, revision 2, 3 or 4: a Uint8Array of 32,768 global ids (every generated id is below 256). */
 export function generateChunk(X, Y, Z, P, detail = false, revision = 2) {
   if (!GROUND_REVISIONS.includes(revision)) throw new Error('ground: revision ' + revision + ' is not implemented')
   const L = lattices(X, Y, Z, P)
@@ -378,17 +421,21 @@ export function generateChunk(X, Y, Z, P, detail = false, revision = 2) {
   }
   const rock = out.slice() // the rock alone, before features (for the vectors)
   const fam0 = FAMILIES[L.d11[1] % FAMILIES.length]
-  // §3.9 Features: the costliest cube.
-  let maxK = -1, maxCube = 0, sumK = 0
+  // §3.9 Features: the costliest cube, and (revision 4's rare band) the most extreme cube.
+  let maxK = -1, maxCube = 0, sumK = 0, maxH = -1, extremeK = -1, extremeCube = 0
   for (let cy = 0; cy < 4; cy++) for (let cz = 0; cz < 4; cz++) for (let cx = 0; cx < 4; cx++) {
     const k = L.A.K[cx + 5 * (cz + 5 * cy)]
     sumK += k
     if (k > maxK) { maxK = k; maxCube = cx + 4 * (cz + 4 * cy) }
+    // The greatest hardness; at equal hardness the higher K; at equal K the first cube in order.
+    const h = hardness(k)
+    if (h > maxH || (h === maxH && k > extremeK)) { maxH = h; extremeK = k; extremeCube = cx + 4 * (cz + 4 * cy) }
   }
   const kOf = (x, y, z) => L.A.K[(x >> 3) + 5 * ((z >> 3) + 5 * (y >> 3))]
   const isRock = (o) => { const id = out[o]; return id !== 0 && id !== ID.TIDEWATER && id !== ID.MAGMAFLOW && id !== ID.LUMENWOOD && id !== ID.CANOPY && !RARE_IDS.has(id) }
-  const rockInCostliest = () => {
-    const cx = 8 * (maxCube & 3), cz = 8 * ((maxCube >> 2) & 3), cy = 8 * (maxCube >> 4)
+  // The first rock from a drawn cell of a cube (the costliest, or revision 4's most extreme), round the cube in index order.
+  const rockInCube = (cube) => {
+    const cx = 8 * (cube & 3), cz = 8 * ((cube >> 2) & 3), cy = 8 * (cube >> 4)
     const start = ((draws.u8() << 8) | draws.u8()) & 511
     for (let i = 0; i < 512; i++) {
       const c = (start + i) & 511
@@ -397,9 +444,10 @@ export function generateChunk(X, Y, Z, P, detail = false, revision = 2) {
     }
     return -1
   }
+  const rockInCostliest = () => rockInCube(maxCube)
   const fired = []
   const branches = []
-  const F = revision === 3 ? FEATURES_R3 : FEATURES
+  const F = revision >= 3 ? FEATURES_R3 : FEATURES
   // 1. Magmaflow.
   if (fam0.name === 'volcanic' && maxK >= F.magma.minK && draws.chance(F.magma.t)) {
     const at = rockInCostliest()
@@ -492,20 +540,29 @@ export function generateChunk(X, Y, Z, P, detail = false, revision = 2) {
       return
     }
   }
-  // Revision 3: the cinder vent, in chunks that are not volcanic, drawn just before Ferrovein, anywhere in the chunk.
-  if (revision === 3 && fam0.name !== 'volcanic' && draws.chance(F.cinder.t)) { fired.push('cinder'); vein(ID.CINDERROCK, 3 + (draws.u8() % 6), 0, null) }
+  // Revision 3 and later: the cinder vent, in chunks that are not volcanic, drawn just before Ferrovein, anywhere in the chunk.
+  if (revision >= 3 && fam0.name !== 'volcanic' && draws.chance(F.cinder.t)) { fired.push('cinder'); vein(ID.CINDERROCK, 3 + (draws.u8() % 6), 0, null) }
   if (draws.chance(F.ferrovein.t)) { const n = 2 + (draws.u8() % 4); fired.push('ferrovein:' + n); for (let i = 0; i < n; i++) vein(ID.FERROVEIN, 4 + (draws.u8() % 9), 0, null) }
   if (maxK >= F.cobaltine.minK && draws.chance(F.cobaltine.t)) { const n = 1 + (draws.u8() % 2); fired.push('cobaltine:' + n); for (let i = 0; i < n; i++) vein(ID.COBALTINE, 3 + (draws.u8() % 6), F.cobaltine.minK, null) }
   if (maxK >= F.prismite.minK && draws.chance(F.prismite.t)) { fired.push('prismite'); vein(ID.PRISMITE, 4 + (draws.u8() % 7), F.prismite.minK, null) }
-  if (maxK >= F.glowcore.minK && draws.chance(F.glowcore.t)) { fired.push('glowcore'); vein(ID.GLOWCORE, 2 + (draws.u8() % (revision === 3 ? 3 : 7)), F.glowcore.minK, maxCube) }
-  // 5. The rare band.
-  for (const [id, minK, t] of RARE) {
-    if (maxK < minK || !draws.chance(t)) continue
-    const o = rockInCostliest()
-    if (o >= 0) { out[o] = id; fired.push('rare:' + id) }
+  if (maxK >= F.glowcore.minK && draws.chance(F.glowcore.t)) { fired.push('glowcore'); vein(ID.GLOWCORE, 2 + (draws.u8() % (revision >= 3 ? 3 : 7)), F.glowcore.minK, maxCube) }
+  // 5. The rare band. Revisions 2 and 3: gated on the costliest cube's K and placed in it. Revision 4: gated on the most
+  // extreme cube's hardness and placed in it, at the doubling curve's thresholds.
+  if (revision === 4) {
+    for (const [id, minH, t] of RARE_R4) {
+      if (maxH < minH || !draws.chance(t)) continue
+      const o = rockInCube(extremeCube)
+      if (o >= 0) { out[o] = id; fired.push('rare:' + id) }
+    }
+  } else {
+    for (const [id, minK, t] of RARE) {
+      if (maxK < minK || !draws.chance(t)) continue
+      const o = rockInCostliest()
+      if (o >= 0) { out[o] = id; fired.push('rare:' + id) }
+    }
   }
   if (!detail) return out
-  return { blocks: out, rock, L, fine, family: fam0.name, T: 3 + (L.d9[2] % 8), bandOff: L.d9[3], solid, maxK, maxCube, sumK, sites: sites.length, fired, branches: [...new Set(branches)], drawBytes: draws.i }
+  return { blocks: out, rock, L, fine, family: fam0.name, T: 3 + (L.d9[2] % 8), bandOff: L.d9[3], solid, maxK, maxCube, sumK, maxH, extremeCube, sites: sites.length, fired, branches: [...new Set(branches)], drawBytes: draws.i }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
