@@ -987,15 +987,14 @@ def path_facing(points: tuple, c: int, b: int, face: str, u: Fraction) -> tuple 
     Each leg faces the way the object travels it (against the waypoints'
     order when c is negative). A leg with no heading takes the nearest one
     before it in the order of travel, round the loop. Each corner turns over
-    the half second around its waypoint, never more than half of either leg,
-    by the spherical blend at ease(τ).
+    min(¼ s, half the leg before, half the leg after) on each side of its
+    waypoint, the same on both sides, by the spherical blend at ease(τ); a
+    corner between exactly opposite legs turns left as the object travels.
     """
     n = len(points)
     sign = -1 if c < 0 else 1
-    heads = []
-    for i in range(n):
-        q, p = points[i - 1], points[i]
-        heads.append(_leg_heading(tuple(sign * (p[a] - q[a]) for a in range(3)), face))
+    dirs = [tuple(sign * (points[i][a] - points[i - 1][a]) for a in range(3)) for i in range(n)]
+    heads = [_leg_heading(d, face) for d in dirs]
     if all(h is None for h in heads):
         return None
     for i in range(n):
@@ -1003,8 +1002,31 @@ def path_facing(points: tuple, c: int, b: int, face: str, u: Fraction) -> tuple 
             for k in range(1, n):
                 j = (i + k) % n if c < 0 else (i - k) % n
                 if heads[j] is not None:
-                    heads[i] = heads[j]
+                    heads[i], dirs[i] = heads[j], dirs[j]
                     break
+
+    def opposite(a: tuple, b: tuple) -> bool:
+        """Exactly opposite, on whole ticks (under "upright", the parts across +Y)."""
+        if face == "upright":
+            a, b = (a[0], 0, a[2]), (b[0], 0, b[2])
+        cross = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+        return cross == (0, 0, 0) and a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0
+
+    def corner(i: int, k: float) -> tuple:
+        """Corner i, from leg i - 1's heading (k = 0) to leg i's (k = 1)."""
+        if not opposite(dirs[i - 1], dirs[i]):
+            return _slerp(heads[i - 1], heads[i], k)
+        # A half turn turns left as the object travels: about the top of the
+        # heading it arrives with, a positive turn, from that heading.
+        start, k = (heads[i], 1 - k) if c < 0 else (heads[i - 1], k)
+        x, y, z, w = start
+        top = (2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w))
+        sn, cs = math.sin(math.pi * k / 2), math.cos(math.pi * k / 2)
+        rx, ry, rz, rw = top[0] * sn, top[1] * sn, top[2] * sn, cs
+        q = (rw * x + rx * w + ry * z - rz * y, rw * y - rx * z + ry * w + rz * x,
+             rw * z + rx * y - ry * x + rz * w, rw * w - rx * x - ry * y - rz * z)
+        nq = math.sqrt(sum(v * v for v in q))
+        return tuple(v / nq for v in q)
     total = sum(p[3] for p in points)
     half_turn = PATH_TURN_SECONDS / 2 * abs(c) / b * total
     half = [min(half_turn, Fraction(points[i - 1][3], 2), Fraction(points[i][3], 2)) for i in range(n)]
@@ -1016,9 +1038,9 @@ def path_facing(points: tuple, c: int, b: int, face: str, u: Fraction) -> tuple 
             into = at - start
             nxt = (i + 1) % n
             if into < half[i]:
-                return _slerp(heads[i - 1], heads[i], float(ease((into + half[i]) / (2 * half[i]))))
+                return corner(i, float(ease((into + half[i]) / (2 * half[i]))))
             if p[3] - into < half[nxt]:
-                return _slerp(heads[i], heads[nxt], float(ease((into - (p[3] - half[nxt])) / (2 * half[nxt]))))
+                return corner(nxt, float(ease((into - (p[3] - half[nxt])) / (2 * half[nxt]))))
             return heads[i]
         start += p[3]
     raise AssertionError("unreachable")
@@ -1670,6 +1692,10 @@ def _self_test() -> None:
     back = ["path", -1, 20, 0, [1920, 0, 0, 1], [1920, 0, -1920, 1], [0, 0, -1920, 1], [0, 0, 0, 1]]
     ramp = ["path", 1, 20, 0, [1920, 960, 0, 1], [0, 0, 0, 1]]
     climb = ["path", 1, 20, 0, [1920, 0, 0, 1], [1920, 1920, 0, 1], [1920, 1920, 1920, 1], [0, 0, 0, 1]]
+    short = ["path", 1, 4, 0, [1200, 0, 0, 8], [1200, 0, -1200, 1], [0, 0, 0, 1]]
+    there_and_back = ["path", 1, 60, 0, [600, 0, 0, 1], [0, 0, 0, 1]]
+    back_and_there = ["path", -1, 60, 0, [600, 0, 0, 1], [0, 0, 0, 1]]
+    slope_and_back = ["path", 1, 60, 0, [600, 300, 0, 1], [0, 0, 0, 1]]
     poses = [
         # (motions, t, point in ticks, where it is drawn in ticks)
         ([["turn", "y", 1, 6, 0]], T0 + Fraction(3, 2), (120, 0, 0), (0, 0, -120)),
@@ -1701,6 +1727,12 @@ def _self_test() -> None:
         ([ramp, ["face", "path"]], T0 + 5, (0, 0, -120), (1067.331263, 533.665631, 0)),
         ([climb, ["face", "upright"]], T0 + Fraction(15, 2), (0, 0, -120), (2040, 960, 0)),
         ([climb, ["face", "path"]], T0 + Fraction(15, 2), (0, 120, 0), (1920, 960, 120)),
+        ([short, ["face", "upright"]], T0 + Fraction(25, 8), (0, 0, -120), (1283.998934, 0, -42.75773)),
+        ([there_and_back, ["face", "upright"]], T0 + 30, (0, 0, -120), (600, 0, -120)),
+        ([there_and_back, ["face", "upright"]], T0, (0, 0, -120), (0, 0, 120)),
+        ([there_and_back, ["face", "path"]], T0 + 30, (0, 0, -120), (600, 0, -120)),
+        ([back_and_there, ["face", "upright"]], T0 + 30, (0, 0, -120), (600, 0, -120)),
+        ([slope_and_back, ["face", "path"]], T0 + 30, (0, 0, -120), (600, 300, -120)),
     ]
     for anim, t, p, want in poses:
         got = animated_point(validate({**APPENDIX_A, "anim": anim}), Fraction(t), p)
