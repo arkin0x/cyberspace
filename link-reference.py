@@ -2,8 +2,9 @@
 """Links, cyberspace:<hex> and web+cyberspace:<hex> (CYBERSPACE_V2 section 2.6), as an executable statement (stdlib only).
 
 A link is the scheme `cyberspace` (or `web+cyberspace`, which means the same), a colon, and a body.
-The body ends at the first `?` or `#`, and a query or fragment after it is ignored. The body is read
-exactly as section 2.5 reads a string, so a link names the prefix region that the same string names
+The body ends at the first `?` or `#`, and a query or fragment after it is ignored. A body that holds
+raw (not percent-encoded) whitespace is invalid. Otherwise the body is read exactly as section 2.5
+reads a string, so a link names the prefix region that the same string names
 after `www.onosendai.tech/C/`. Every word of the `cyberspace:` namespace that is not a link (the
 key-derivation markers and hash domain prefixes the spec and the DECKs define) must contain a
 lower-case letter from g to z other than x, and neither `?` nor `#`, so that no word reads as a link.
@@ -122,6 +123,8 @@ def read_link(s):
     if parts is None:
         return None
     scheme, body = parts
+    if any(ord(c) in WHITESPACE for c in body):
+        return scheme, body, None  # step 3: raw whitespace, even right after the colon
     return scheme, body, read_string(body)
 
 
@@ -187,7 +190,6 @@ CASES = [
     ("percent-encoded", "cyberspace:%61%62%63", "The body is percent-decoded once: %61%62%63 is abc."),
     ("web-percent-encoded", "web+cyberspace:%61%62%63", "The same in the web+ scheme."),
     ("encoded-spaces", "cyberspace:%20abc%20", "Encoded whitespace around the body is trimmed after the decoding."),
-    ("space-after-colon", "cyberspace: abc", "A raw space after the colon is part of the body, and whitespace around the body is trimmed."),
     # Valid, with a query or a fragment, which a reader ignores (section 2.6, Anything else).
     ("query-ignored", "cyberspace:abc?mode=tv", "The body ends at ?. The query is ignored and the link names abc."),
     ("empty-query-ignored", "cyberspace:abc?", "An empty query is ignored."),
@@ -208,7 +210,13 @@ CASES = [
     ("invalid-0x-only", "cyberspace:0x", "Nothing is left after the 0x."),
     ("invalid-double-0x", "cyberspace:0x0xabc", "Only one 0x is dropped."),
     ("invalid-sign", "cyberspace:+abc", "A sign is not hex."),
-    ("invalid-inner-space", "cyberspace:ab cd", "Whitespace inside the body."),
+    ("invalid-inner-space", "cyberspace:ab cd", "Raw whitespace inside the body."),
+    ("invalid-raw-space-after-colon", "cyberspace: abc", "Raw whitespace right after the colon makes the link invalid, though %20abc is valid."),
+    ("invalid-web-raw-space-after-colon", "web+cyberspace: abc", "The same in the web+ scheme."),
+    ("invalid-raw-tab-after-colon", "cyberspace:\tabc", "A raw tab is raw whitespace too."),
+    ("invalid-raw-nbsp-after-colon", "cyberspace:\u00a0abc", "A raw no-break space (U+00A0) is raw whitespace too."),
+    ("invalid-raw-trailing-space", "cyberspace:abc ", "Raw whitespace at the end of the body."),
+    ("invalid-title-faded", "Cyberspace: Faded", "Prose, not a link: without the raw whitespace rule this would read as the hex faded."),
     ("invalid-leading-slash", "cyberspace:/abc", "A body that starts with / is invalid."),
     ("invalid-authority-form", "cyberspace://abc", "There is no authority form: the body //abc starts with /."),
     ("invalid-double-colon", "cyberspace::abc", "The body :abc is not hex."),
@@ -231,6 +239,7 @@ CASES = [
     ("not-a-link-web-no-colon", "web+cyberspace", "The scheme needs its colon."),
     ("not-a-link-web-dash", "web-cyberspace:abc", "Only web+ is the web scheme's prefix."),
     ("not-a-link-misspelled", "cyberspac:abc", "A misspelled scheme."),
+    ("not-a-link-leading-space", " cyberspace:abc", "A link starts with its scheme: a string that starts with whitespace is not a link."),
     ("not-a-link-https", "https://www.onosendai.tech/C/abc", "The https fallback names the same prefix region, but it is a /C/ address read by section 2.5, not a link of section 2.6."),
 ]
 
@@ -258,11 +267,11 @@ def vector(name, text, note):
 
 def build():
     return {
-        "description": "Links, cyberspace:<hex> and web+cyberspace:<hex> (CYBERSPACE_V2.md section 2.6, owner ruling 2026-12-10), and the words of the cyberspace: namespace that are not links. Written by link-reference.py, which checks every string of region-prefix-vectors.json as the body of a link in both schemes. This file is not normative: CYBERSPACE_V2.md section 2.6 defines a link and names this file its conformance test; where a value here disagrees with that text, the text is right and the file is a bug.",
+        "description": "Cyberspace links, cyberspace:<hex> and web+cyberspace:<hex> (CYBERSPACE_V2.md section 2.6, owner ruling 2026-12-10), and the words of the cyberspace: namespace that are not links. Written by link-reference.py, which checks every string of region-prefix-vectors.json as the body of a link in both schemes. This file is not normative: CYBERSPACE_V2.md section 2.6 defines a link and names this file its conformance test; where a value here disagrees with that text, the text is right and the file is a bug.",
         "format": [
             "input: a string as written. Reading it: when it starts with \"cyberspace:\" or \"web+cyberspace:\", matched without regard to ASCII case, it is a link (link: true, scheme: the scheme in lower case, without its colon); otherwise it is not a link (link: false, valid: false, and nothing else is given).",
-            "body: everything after the scheme's colon, up to the first \"?\" or \"#\", or to the end. What follows the body is a query or a fragment, and a reader ignores it.",
-            "valid: whether the body is valid when read as CYBERSPACE_V2.md section 2.5 reads a string (percent-decode once, trim whitespace, drop every trailing \"/\", drop one leading \"0x\" or \"0X\", lower-case ASCII letters; the result must be 1 to 64 hex characters). That is the reading of the text after \"/C/\" in www.onosendai.tech/C/<hex>, and region-prefix-vectors.json is its conformance test.",
+            "body: everything after the scheme's colon, up to the first \"?\" or \"#\", or to the end. What follows the body is a query or a fragment, and a reader ignores it. A body that holds raw whitespace (any code point that section 2.5 step 2 trims, written as itself rather than percent-encoded), anywhere in it, right after the colon included, is invalid.",
+            "valid: false for a body with raw whitespace; otherwise whether the body is valid when read as CYBERSPACE_V2.md section 2.5 reads a string (percent-decode once, trim whitespace, drop every trailing \"/\", drop one leading \"0x\" or \"0X\", lower-case ASCII letters; the result must be 1 to 64 hex characters). That is the reading of the text after \"/C/\" in www.onosendai.tech/C/<hex>, and region-prefix-vectors.json is its conformance test.",
             "For a valid link: hex is the body's canonical form; kind is \"prefix\" for 1 to 63 characters and \"full\" for 64; canonical is the link as a writer writes it, \"cyberspace:\" and hex; region is the box hex names, as in region-prefix-vectors.json: per axis min and max (inclusive, decimal), height and size = 2^height = max - min + 1, and plane 0 or 1 for a full coordinate or null for either plane.",
             "words: every word of the cyberspace: namespace that is not a link (section 2.6), with what it is and where it is defined. Each is also a vector, named word-..., and is not a valid link. meets_rule says that the word contains, after the colon, a lower-case letter from g to z other than x, and neither \"?\" nor \"#\".",
         ],

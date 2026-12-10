@@ -1,9 +1,9 @@
 {
- "description": "Links, cyberspace:<hex> and web+cyberspace:<hex> (CYBERSPACE_V2.md section 2.6, owner ruling 2026-12-10), and the words of the cyberspace: namespace that are not links. Written by link-reference.py, which checks every string of region-prefix-vectors.json as the body of a link in both schemes. This file is not normative: CYBERSPACE_V2.md section 2.6 defines a link and names this file its conformance test; where a value here disagrees with that text, the text is right and the file is a bug.",
+ "description": "Cyberspace links, cyberspace:<hex> and web+cyberspace:<hex> (CYBERSPACE_V2.md section 2.6, owner ruling 2026-12-10), and the words of the cyberspace: namespace that are not links. Written by link-reference.py, which checks every string of region-prefix-vectors.json as the body of a link in both schemes. This file is not normative: CYBERSPACE_V2.md section 2.6 defines a link and names this file its conformance test; where a value here disagrees with that text, the text is right and the file is a bug.",
  "format": [
   "input: a string as written. Reading it: when it starts with \"cyberspace:\" or \"web+cyberspace:\", matched without regard to ASCII case, it is a link (link: true, scheme: the scheme in lower case, without its colon); otherwise it is not a link (link: false, valid: false, and nothing else is given).",
-  "body: everything after the scheme's colon, up to the first \"?\" or \"#\", or to the end. What follows the body is a query or a fragment, and a reader ignores it.",
-  "valid: whether the body is valid when read as CYBERSPACE_V2.md section 2.5 reads a string (percent-decode once, trim whitespace, drop every trailing \"/\", drop one leading \"0x\" or \"0X\", lower-case ASCII letters; the result must be 1 to 64 hex characters). That is the reading of the text after \"/C/\" in www.onosendai.tech/C/<hex>, and region-prefix-vectors.json is its conformance test.",
+  "body: everything after the scheme's colon, up to the first \"?\" or \"#\", or to the end. What follows the body is a query or a fragment, and a reader ignores it. A body that holds raw whitespace (any code point that section 2.5 step 2 trims, written as itself rather than percent-encoded), anywhere in it, right after the colon included, is invalid.",
+  "valid: false for a body with raw whitespace; otherwise whether the body is valid when read as CYBERSPACE_V2.md section 2.5 reads a string (percent-decode once, trim whitespace, drop every trailing \"/\", drop one leading \"0x\" or \"0X\", lower-case ASCII letters; the result must be 1 to 64 hex characters). That is the reading of the text after \"/C/\" in www.onosendai.tech/C/<hex>, and region-prefix-vectors.json is its conformance test.",
   "For a valid link: hex is the body's canonical form; kind is \"prefix\" for 1 to 63 characters and \"full\" for 64; canonical is the link as a writer writes it, \"cyberspace:\" and hex; region is the box hex names, as in region-prefix-vectors.json: per axis min and max (inclusive, decimal), height and size = 2^height = max - min + 1, and plane 0 or 1 for a full coordinate or null for either plane.",
   "words: every word of the cyberspace: namespace that is not a link (section 2.6), with what it is and where it is defined. Each is also a vector, named word-..., and is not a valid link. meets_rule says that the word contains, after the colon, a lower-case letter from g to z other than x, and neither \"?\" nor \"#\"."
  ],
@@ -804,39 +804,6 @@
    }
   },
   {
-   "name": "space-after-colon",
-   "input": "cyberspace: abc",
-   "note": "A raw space after the colon is part of the body, and whitespace around the body is trimmed.",
-   "link": true,
-   "scheme": "cyberspace",
-   "body": " abc",
-   "valid": true,
-   "hex": "abc",
-   "kind": "prefix",
-   "canonical": "cyberspace:abc",
-   "region": {
-    "plane": null,
-    "x": {
-     "min": "26596368031521841843535872",
-     "max": "29014219670751100192948223",
-     "height": 81,
-     "size": "2417851639229258349412352"
-    },
-    "y": {
-     "min": "14507109835375550096474112",
-     "max": "16924961474604808445886463",
-     "height": 81,
-     "size": "2417851639229258349412352"
-    },
-    "z": {
-     "min": "24178516392292583494123520",
-     "max": "26596368031521841843535871",
-     "height": 81,
-     "size": "2417851639229258349412352"
-    }
-   }
-  },
-  {
    "name": "query-ignored",
    "input": "cyberspace:abc?mode=tv",
    "note": "The body ends at ?. The query is ignored and the link names abc.",
@@ -1169,10 +1136,64 @@
   {
    "name": "invalid-inner-space",
    "input": "cyberspace:ab cd",
-   "note": "Whitespace inside the body.",
+   "note": "Raw whitespace inside the body.",
    "link": true,
    "scheme": "cyberspace",
    "body": "ab cd",
+   "valid": false
+  },
+  {
+   "name": "invalid-raw-space-after-colon",
+   "input": "cyberspace: abc",
+   "note": "Raw whitespace right after the colon makes the link invalid, though %20abc is valid.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": " abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-web-raw-space-after-colon",
+   "input": "web+cyberspace: abc",
+   "note": "The same in the web+ scheme.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": " abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-raw-tab-after-colon",
+   "input": "cyberspace:\tabc",
+   "note": "A raw tab is raw whitespace too.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "\tabc",
+   "valid": false
+  },
+  {
+   "name": "invalid-raw-nbsp-after-colon",
+   "input": "cyberspace:\u00a0abc",
+   "note": "A raw no-break space (U+00A0) is raw whitespace too.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "\u00a0abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-raw-trailing-space",
+   "input": "cyberspace:abc ",
+   "note": "Raw whitespace at the end of the body.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc ",
+   "valid": false
+  },
+  {
+   "name": "invalid-title-faded",
+   "input": "Cyberspace: Faded",
+   "note": "Prose, not a link: without the raw whitespace rule this would read as the hex faded.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": " Faded",
    "valid": false
   },
   {
@@ -1342,6 +1363,13 @@
    "name": "not-a-link-misspelled",
    "input": "cyberspac:abc",
    "note": "A misspelled scheme.",
+   "link": false,
+   "valid": false
+  },
+  {
+   "name": "not-a-link-leading-space",
+   "input": " cyberspace:abc",
+   "note": "A link starts with its scheme: a string that starts with whitespace is not a link.",
    "link": false,
    "valid": false
   },
