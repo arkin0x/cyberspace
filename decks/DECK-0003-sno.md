@@ -5,7 +5,7 @@ Title: SNO (Simple Nostr Objects)
 Status: Draft
 Mandatory: no
 Created: 2026-09-14
-Last updated: 2026-11-30
+Last updated: 2026-12-10
 Requires: `CYBERSPACE_V2.md` (spec version `2026-03-16-h34-corrected`)
 
 ## Abstract
@@ -400,7 +400,7 @@ A reader MUST perform all of the following before rendering, and MUST reject the
 14. `opacity`, if present, is repaired rather than validated (§1.11): a value that is not an integer in `0..100`, null included, means `100`. `0` is valid, and there is no floor. It is never a reason to reject.
 15. `constrain`, if present, is read rather than validated (§1.12). `"off"` is a valid word, and means the object stops nothing. A value that is not exactly the string `"all"`, `"opaque"` or `"off"`, null included, is repaired to mean the same. It is never a reason to reject.
 16. `objects`, if present, is read rather than validated (§1.10). It is never a reason to reject this payload. A value that is not a JSON object, null included, is read as absent. A key that is not an address of the form `33331:<64 lowercase hex>:<d>` is ignored. For example, the key `"glass-tetra"` is ignored, and so is a key whose pubkey is written in uppercase hex. Each value is a payload. It is checked by rules 1 to 15, on its own, when a placement draws from it, and any `objects` field inside it is ignored. A value that fails is a placeholder for each placement that names it.
-17. `anim`, if present, is read rather than validated (§1.14). A value that is not an array, null included, means the object is still. Only its first four entries are read, and an entry that is malformed, names an unknown motion, or runs faster than two cycles a second is ignored while the rest apply. It is never a reason to reject.
+17. `anim`, if present, is read rather than validated (§1.14). A value that is not an array, null included, means the object is still. Only its first four entries are read, and an entry that is malformed, names an unknown motion, or runs faster than two cycles a second is ignored while the rest apply. A `face` entry turns the path right before it and is ignored anywhere else (§1.14, **Facing a path**). It is never a reason to reject.
 18. `pointsize`, if present, is read rather than validated (§1.15): a value that is not a JSON integer in `0..491520`, null included, means the reader's own size. It is never a reason to reject.
 19. `glow`, if present, is read rather than validated (§1.16): a value that is not a JSON array of exactly three elements, the word `"light"` or `"fog"`, a JSON integer in `1..491520` and a JSON integer in `1..100`, null included, means no glow. It is never a reason to reject.
 20. `eye`, if present, is read rather than validated (§1.17): a value that is not a JSON array of exactly three JSON integers, each in `-491520..491520`, null included, means the automatic eye. It is never a reason to reject.
@@ -789,7 +789,7 @@ Each word below is one motion. In every shape, `axis` is one of the strings `"x"
 | `lift` | `["lift", axis, travel, dwell, c, b, φ]` | moves along the axis by `travel × h(u)` ticks, with `h` in the table below: it rests, travels, rests at the far stop, and comes back | `travel`: `-491520` to `491520`, not `0`; `dwell`: `0` to `49` |
 | `path` | `["path", c, b, φ, [x, y, z, w], ...]` | moves by a point that travels a closed loop of waypoints, in straight legs | 2 to 32 waypoints; `x`, `y`, `z`: `-491520` to `491520`; `w`: `1` to `1000` |
 
-The bound of `491520` ticks is the 4,096-unit position bound of §1.8. (It was `7680`, the former 64-unit bound, until 2026-11-23; a reader that still knows only `7680` ignores a motion that moves further, and keeps the others, as rule 17 says.) An editor MAY offer familiar names as presets, such as a bob, a pendulum, a spinner or an elevator, but it writes one of the six words above.
+The bound of `491520` ticks is the 4,096-unit position bound of §1.8. (It was `7680`, the former 64-unit bound, until 2026-11-23; a reader that still knows only `7680` ignores a motion that moves further, and keeps the others, as rule 17 says.) An editor MAY offer familiar names as presets, such as a bob, a pendulum, a spinner or an elevator, but it writes one of the six words above. A path may also carry a `face` entry right after it, which is not a motion (**Facing a path**, below).
 
 **`lift`.** With `d = dwell / 100` and `ease(x) = 3x² - 2x³`, a lift is at the share `h(u)` of its travel:
 
@@ -804,6 +804,33 @@ A lift arrives and leaves at zero speed, so a walker can step on and off at eith
 
 **`path`.** Leg `i` runs from the waypoint before it to waypoint `i`, where the waypoint before the first is the last, and takes the share `w_i / Σw` of the cycle, at a steady speed along the leg. A waypoint written twice in a row is a rest. The offsets are from the rest pose, so a path whose last waypoint is `[0, 0, 0, w]` starts each cycle at the rest pose.
 
+**Facing a path.** A path moves its object without turning it. An object with a front, such as a car, therefore travels sideways along every leg that its front does not already point along. An author who wants the object to face the way it goes writes a `face` entry immediately after the path:
+
+```json
+"anim": [["path", 1, 20, 0, [1920, 0, 0, 1], [1920, 0, -1920, 1], [0, 0, -1920, 1], [0, 0, 0, 1]], ["face", "path"]]
+```
+
+That object drives round a square of 16 units every twenty seconds, nose first, turning at each corner.
+
+A `face` entry is not a motion. It has no rate of its own and moves nothing by itself: it changes how the path right before it moves the object. Its shape is `["face", mode]`, where `mode` is one of two names, the names §1.18 gives an avatar's ways of turning, and the object turns the way an avatar under that name does:
+
+| `mode` | The object |
+|---|---|
+| `"path"` | turns so that its front points along the leg it is travelling, and tilts with that leg: going up a slope, its front points up the slope |
+| `"upright"` | turns about its own `+Y` and about nothing else, to face the part of the leg that runs across `+Y`. A leg straight up or straight down keeps the heading it had. It never tilts |
+
+**The front** is the object's `-Z` and **the top** is its `+Y`, in the frame of §2, as an avatar's are (§1.18). Unlike an avatar's upright, which is upright to each viewer, a path's upright is the object's own `+Y`: the turn is part of the motion, in the object's own frame, so every reader draws the same pose.
+
+**Each leg's heading.** A leg's direction is the way the object travels along it: from the waypoint before it to its own waypoint when `c` is positive, and the other way when `c` is negative, so that an object on a path run backward still goes nose first. Under `"path"`, the leg's heading is the turn that takes `-Z` to the leg's direction `f` and keeps the top toward `+Y` as far as the leg allows: it takes `+X` to the unit vector along `f × +Y`, `+Y` to `(f × +Y) × f` made unit, and `-Z` to `f`. On a leg within about eight degrees of straight up or down, one whose unit direction has a `y` part greater than `0.99` in size, `+Z` takes the place of `+Y` in that rule, so the top turns toward `+Z`, as ONOSENDAI turns an avatar on such a move (§1.18). Under `"upright"`, the leg's heading is the turn about `+Y` alone by the angle `atan2(-x, -z)` of the leg's direction `(x, y, z)`, which takes `-Z` to the leg's direction with its `y` part taken out. A leg whose part across `+Y` is less than a thousandth of its length counts as straight up or down. A leg that has no heading, which is a rest under either mode or a leg straight up or down under `"upright"`, takes the heading of the nearest leg before it, in the order the object travels, round the loop, that has one. When no leg in the loop has a heading, the `face` entry does not turn the object.
+
+**Corners.** Where two legs meet, the object turns from the first leg's heading to the second's over a window centred on the waypoint. The window reaches the same time `h` before the waypoint and after it, where `h` is the least of a quarter of a second, half the time of the leg before, and half the time of the leg after: `h = min(1/4 s, (leg before)/2, (leg after)/2)`. A corner between two legs of at least half a second each therefore turns over the half second around its waypoint, and a corner beside a short leg turns faster, on both sides alike, so that two corners never overlap. In the path's own terms, a leg `i` takes `w_i / Σw × b / |c|` seconds. Across the window, with `τ` going from `0` to `1`, the object is turned by the spherical blend of the two headings, the shorter way round, at `ease(τ)`, the `ease` of `lift`.
+
+**A half turn turns left.** Where the two legs at a corner go in exactly opposite directions, as at both waypoints of a path of two waypoints, the two ways round are equally short, and a reader that left the choice to rounding could turn the object one way while another reader turned it the other. Such a corner instead turns the object to its left as it travels: about the top of the heading it arrives with, a positive turn (§1.10's right-handed sense) by `180 × ease(τ)` degrees, starting from that heading. With its top up, it turns counter-clockwise seen from above, and its front swings through its `-X`. Under `"upright"` the top is `+Y`; under `"path"` it is the top of the arriving leg's heading, which the opposite leg's heading shares. When the object runs backward, the heading it arrives with is the leg after the waypoint in the order written, so it still turns to its own left. Two legs are exactly opposite when their directions, in whole ticks, have a cross product of zero and a negative dot product; under `"upright"` the test uses only their parts across `+Y`, their `x` and `z`. Every product stays below `2^53`, so a reader decides it exactly, in integers or in double precision alike. Legs that are nearly but not exactly opposite turn the shorter way, as every other corner does. The loop's seam is a corner like any other, around `u = 0`, from the last leg's heading to the first's. Between corners the object holds its leg's heading. A path's turn is therefore a pure function of its phase, like every other pose in this section, and readers whose clocks agree turn it alike.
+
+**Where the turn sits in the order.** The turn is about the object's own origin, and comes before the path's offset: the path with a `face` entry moves a point `p` to `Face(u)(p) + offset(u)`. That is a single motion in the order written, so a motion written before the path turns with the object, and a motion written after it moves the whole, as **Several motions compose in the order written** says. A turn written first, for example, spins a car's wheel about the car's own axle wherever the car is heading.
+
+**Why a separate entry (non-normative).** A trailing element on the path, such as `["path", 1, 20, 0, ..., "upright"]`, would have been shorter. But rule 3 below ignores a path with any element its shape does not give, so every reader written before this paragraph would have held the whole path still. An unknown word is ignored on its own, so such a reader still applies the path, and the object travels unturned, exactly as it did before `face` existed. The entry also reads the way a motion reads, a word and then what it says, and it moves with its path when an editor reorders the list.
+
 **Not here.** A one-shot motion, such as a door that swings open when someone arrives, is not a loop on a shared clock, and this field does not describe it. `turn` is not called `spin`, because `spin` is already the bearing of an object standing on the Earth (§1.7).
 
 #### Reading and writing the field
@@ -812,13 +839,14 @@ A lift arrives and leaves at zero speed, so a walker can step on and off at eith
 
 1. reads an `anim` that is not a JSON array, null included, as absent;
 2. reads only the first four entries, and ignores any after them;
-3. ignores an entry that is not a JSON array, whose first element is not one of the words under **The motions**, that does not have exactly the elements its word's shape gives (for `path`, from 2 to 32 waypoints of four integers each), whose axis is not exactly `"x"`, `"y"` or `"z"`, or any of whose integers is not a JSON integer in its range, including a `c` and `b` faster than two cycles a second;
-4. applies every entry it did not ignore, in order;
-5. MUST NOT reject the payload for anything in `anim`.
+3. ignores an entry that is not a JSON array, whose first element is not one of the words under **The motions** or `face`, that does not have exactly the elements its word's shape gives (for `path`, from 2 to 32 waypoints of four integers each), whose axis is not exactly `"x"`, `"y"` or `"z"`, or any of whose integers is not a JSON integer in its range, including a `c` and `b` faster than two cycles a second;
+4. reads a `face` entry that is exactly `["face", "path"]` or `["face", "upright"]`, two elements, onto the entry right before it when that entry is a `path` it applies, and ignores every other `face` entry: one written first, one after a motion that is not a path, one after an entry it ignores, one after another `face` entry, and one with any other mode, including a name of another case, an empty string, or a name this document does not define. A `face` entry counts as one of the four entries read;
+5. applies every entry it did not ignore, in order;
+6. MUST NOT reject the payload for anything in `anim`.
 
 An ignored entry is held still, and the rest of the list still applies. This is the stance `constrain` (§1.12) takes: the field says how an object moves, never what shape it is, and an object drawn still is drawn the way every older reader draws it anyway.
 
-**A publisher** MUST write every integer as a JSON integer (digits only: `6`, never `6.0` or `6e0`), MUST write every integer of a motion's shape with none omitted, MUST write `c` and `b` with no common factor greater than 1 (so `["turn", "y", 1, 3, 0]` and never `["turn", "y", 2, 6, 0]`), MUST write a positive `c` for a `swing` or a `slide`, since a negative `c` draws exactly what a positive `c` with the phase `(180 - φ) mod 360` draws, MUST write a path's leg weights with no common factor greater than 1, since weights of `2` and `2` are the same path as `1` and `1`, MUST NOT write more than four motions or an entry a reader would ignore, and MUST omit `anim` when it has no motions (§1.2). A reader whose JSON parser cannot tell `6.0` from `6` MAY read such a value as `6`. Canonical form fixes how each motion's integers are written. It does not make two different waypoint lists one spelling when they trace the same loop, for example a rest split across two repeated waypoints; a publisher SHOULD write each rest as one waypoint repeated once, and SHOULD NOT split a leg in two along a straight line.
+**A publisher** MUST write every integer as a JSON integer (digits only: `6`, never `6.0` or `6e0`), MUST write every integer of a motion's shape with none omitted, MUST write `c` and `b` with no common factor greater than 1 (so `["turn", "y", 1, 3, 0]` and never `["turn", "y", 2, 6, 0]`), MUST write a positive `c` for a `swing` or a `slide`, since a negative `c` draws exactly what a positive `c` with the phase `(180 - φ) mod 360` draws, MUST write a path's leg weights with no common factor greater than 1, since weights of `2` and `2` are the same path as `1` and `1`, MUST NOT write more than four entries, counting each `face` entry as one, or an entry a reader would ignore, MUST write a `face` entry only immediately after a `path` and at most one there, and MUST omit `anim` when it has no motions (§1.2). A reader whose JSON parser cannot tell `6.0` from `6` MAY read such a value as `6`. Canonical form fixes how each motion's integers are written. It does not make two different waypoint lists one spelling when they trace the same loop, for example a rest split across two repeated waypoints; a publisher SHOULD write each rest as one waypoint repeated once, and SHOULD NOT split a leg in two along a straight line.
 
 **Reduced motion.** A reader whose viewer has asked for reduced motion, in a way the reader can detect, MUST draw every object at its rest pose, and its walker meets each object there. That changes nothing anyone else sees.
 
@@ -842,7 +870,9 @@ An ignored entry is held still, and the rest of the list still applies. This is 
 
 **Walkers.** §1.12 tests an object's faces where the object is drawn. For a moving object, that is where it is drawn at the moment of the step. A client that constrains its walker SHOULD test a moving object's faces there. A moving face can reach a walker that stands still, so such a client SHOULD move its walker out of the way of a face that reaches it, and SHOULD let the face pass through the walker when there is nowhere to go, so that motion never shuts a walker in (§6). A client that does not test moving faces SHOULD let a moving object stop no walker, rather than hold its walker at faces where it does not draw them. (Non-normative: ONOSENDAI plans to carry a walker that stands on a moving face, publish nothing while it rides, as it publishes nothing while it falls, and publish the ride as the walker's own ordinary hops when it ends. The walker keeps no momentum when it leaves, and its facing does not turn with the platform.)
 
-**Bounds and regions.** `extent` is not grown for motion: it describes the lattice the object was built on (§1.8). A reader that culls or tests collisions SHOULD compute, once per object, a box that holds the object through its whole motion: for a turn or a swing, the farthest point from the axis, all the way round; for a slide, an orbit or a lift, the reach added along the axes it moves; for a path, the box of its waypoints added to the object's own; and for several motions, each in turn, the first innermost. Where a reader draws only the part of a hidden object inside its region cut (§1.12), it cuts the object where it is at each moment, so a platform that swings out of its region vanishes at its region cut.
+**Bounds and regions.** `extent` is not grown for motion: it describes the lattice the object was built on (§1.8). A reader that culls or tests collisions SHOULD compute, once per object, a box that holds the object through its whole motion: for a turn or a swing, the farthest point from the axis, all the way round; for a slide, an orbit or a lift, the reach added along the axes it moves; for a path, the box of its waypoints added to the object's own, and for a path with a `face` entry, the box of its waypoints added to the box that holds the object turned any way about its origin (for `"upright"`, turned any way about its `+Y`); and for several motions, each in turn, the first innermost. Where a reader draws only the part of a hidden object inside its region cut (§1.12), it cuts the object where it is at each moment, so a platform that swings out of its region vanishes at its region cut.
+
+**Facing paths and walkers.** A path with a `face` entry turns the object, so for a client that tests or carries a walker it is a motion that turns, as `turn` and `swing` are. (Non-normative: ONOSENDAI stands no walker on a turning object, so a facing path stops no walker there, as a turn does.)
 
 **Avatars.** An avatar ignores `anim` (§3.3).
 
@@ -880,7 +910,29 @@ Each row moves one point, in ticks, by the motions given, at the Unix time `t` g
 
 The last two rows hold the same two motions in the two orders, and land in different places. The fourth row is a cycle a year long, and the fifth an odd moment with a phase offset.
 
-(Non-normative: `decks/sno-reference.py` implements this section as `motions_of`, `motion_phase` and `animated_point`. It computes every phase exactly, as fractions, and its self-test carries every row of the table, and a read case for each kind of malformed entry; there is no rejection case, because nothing in this section rejects. As with `opacity` and `constrain`, a reader that edits objects should keep fields it does not recognize when it writes an object back, or the first person to open a moving platform in an older editor and publish it again would stop it for everyone after them.)
+**Facing a path.** The car is `["path", 1, 20, 0, [1920, 0, 0, 1], [1920, 0, -1920, 1], [0, 0, -1920, 1], [0, 0, 0, 1]]`, a square driven every twenty seconds: `+X`, then `-Z`, then `-X`, then `+Z`. The reversed car is the same with `c` of `-1`. The ramp is `["path", 1, 20, 0, [1920, 960, 0, 1], [0, 0, 0, 1]]`, up a slope along `+X` and back down. The climb is `["path", 1, 20, 0, [1920, 0, 0, 1], [1920, 1920, 0, 1], [1920, 1920, 1920, 1], [0, 0, 0, 1]]`: along `+X`, straight up, along `+Z`, and back down to the start. The short path is `["path", 1, 4, 0, [1200, 0, 0, 8], [1200, 0, -1200, 1], [0, 0, 0, 1]]`, whose second leg takes 0.4 seconds. There and back is `["path", 1, 60, 0, [600, 0, 0, 1], [0, 0, 0, 1]]`, a workshop's two-waypoint path, whose two corners are both half turns; back and there is the same with `c` of `-1`; slope and back is `["path", 1, 60, 0, [600, 300, 0, 1], [0, 0, 0, 1]]`. The point `[0, 0, -120]` is one unit in front of the object's origin, its nose.
+
+| `anim` | `t` | `u` | Point | Drawn at |
+|---|---|---|---|---|
+| `[car, ["face", "path"]]` | `T0 + 2.5` | `1/8` | `[0, 0, -120]` | `[1080, 0, 0]` |
+| `[car, ["face", "path"]]` | `T0 + 7.5` | `3/8` | `[0, 0, -120]` | `[1920, 0, -1080]` |
+| `[car, ["face", "path"]]` | `T0 + 5` | `1/4` | `[0, 0, -120]` | `[2004.852814, 0, -84.852814]` |
+| `[car]` | `T0 + 2.5` | `1/8` | `[0, 0, -120]` | `[960, 0, -120]` |
+| `[reversed car, ["face", "path"]]` | `T0 + 2.5` | `7/8` | `[0, 0, -120]` | `[0, 0, -1080]` |
+| `[ramp, ["face", "upright"]]` | `T0 + 5` | `1/4` | `[0, 0, -120]` | `[1080, 480, 0]` |
+| `[ramp, ["face", "path"]]` | `T0 + 5` | `1/4` | `[0, 0, -120]` | `[1067.331263, 533.665631, 0]` |
+| `[climb, ["face", "upright"]]` | `T0 + 7.5` | `3/8` | `[0, 0, -120]` | `[2040, 960, 0]` |
+| `[climb, ["face", "path"]]` | `T0 + 7.5` | `3/8` | `[0, 120, 0]` | `[1920, 960, 120]` |
+| `[short, ["face", "upright"]]` | `T0 + 3.125` | `25/32` | `[0, 0, -120]` | `[1283.998934, 0, -42.75773]` |
+| `[there and back, ["face", "upright"]]` | `T0 + 30` | `1/2` | `[0, 0, -120]` | `[600, 0, -120]` |
+| `[there and back, ["face", "upright"]]` | `T0` | `0` | `[0, 0, -120]` | `[0, 0, 120]` |
+| `[there and back, ["face", "path"]]` | `T0 + 30` | `1/2` | `[0, 0, -120]` | `[600, 0, -120]` |
+| `[back and there, ["face", "upright"]]` | `T0 + 30` | `1/2` | `[0, 0, -120]` | `[600, 0, -120]` |
+| `[slope and back, ["face", "path"]]` | `T0 + 30` | `1/2` | `[0, 0, -120]` | `[600, 300, -120]` |
+
+The third row is the first corner, half turned: the nose points between `+X` and `-Z`. The fourth is the car without `face`, nose still toward `-Z` on a leg along `+X`. On the climb's straight-up leg, `"upright"` keeps the heading of the leg before it, and `"path"` points its nose up and its top, `[0, 120, 0]` at rest, toward `+Z`. On the short path, at `u = 25/32` the object is 0.075 seconds before the corner that starts the short leg. That corner's window reaches 0.2 seconds each side, half the short leg, rather than a quarter of a second, so the object is 0.125 seconds into a 0.4-second window and has turned `20.874023` of the corner's 90 degrees. The last five rows are half turns at their middle: each nose points to the object's left of the way it arrived, `-Z` from `+X`, `+Z` from `-X`, the run backward included, and on the slope about the slope's own top.
+
+(Non-normative: `decks/sno-reference.py` implements this section as `motions_of`, `motion_phase`, `path_facing` and `animated_point`. It computes every phase exactly, as fractions, and its self-test carries every row of the table, and a read case for each kind of malformed entry; there is no rejection case, because nothing in this section rejects. As with `opacity` and `constrain`, a reader that edits objects should keep fields it does not recognize when it writes an object back, or the first person to open a moving platform in an older editor and publish it again would stop it for everyone after them.)
 
 ### 1.15 Point size
 
