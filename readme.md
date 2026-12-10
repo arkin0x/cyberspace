@@ -122,6 +122,16 @@ Copy the result here unchanged, and into every implementation's tests unchanged.
 
 **Every implementation agrees on every entry.** ONOSENDAI and cyberspace-relay test against this one file, byte for byte. Like the other vectors here it is not normative: where it disagrees with `CYBERSPACE_V2.md`, the text is right and the file is regenerated. To regenerate it, follow the comment at the top of the tool, then copy the result here unchanged, and into every implementation's tests unchanged.
 
+### Links: `link-vectors.json`
+
+**What it is.** 64 strings read as links: `cyberspace:<hex>`, and `web+cyberspace:<hex>`, which means the same and is the form a web page can register for. 31 are valid, and each of those has its canonical form and the prefix region it names; 33 are invalid links or not links at all. Among the invalid ones are the words of the `cyberspace:` namespace that are not links, such as `cyberspace:region`. The file's own `format` field describes every entry.
+
+**What a link is.** The scheme, matched without regard to case, then a body that ends at the first `?` or `#`. A reader ignores a query or a fragment. The body is read exactly as a region string is read (above), so `cyberspace:<hex>` names the region that `www.onosendai.tech/C/<hex>` names. A writer writes the scheme in lower case and the body in canonical form, so a link as written is the scheme and nothing but hex. Every word of the namespace that is not a link contains a lower-case letter from `g` to `z` other than `x`, and neither `?` nor `#`, so no word ever reads as a link. `CYBERSPACE_V2.md` §2.6 defines the link and the namespace rule, and this file is its conformance test.
+
+**How it was built.** By `link-reference.py` at the root of this repository (stdlib only): `python3 -I link-reference.py --write` writes the file, and `--check` reports whether the file on disk is what it would write. Each run also reads every string of `region-prefix-vectors.json` alone and as a link body in both schemes, and stops unless each one reads as that file says.
+
+**Every implementation agrees on every entry.** It is not normative: where it disagrees with `CYBERSPACE_V2.md`, the text is right and the file is regenerated. Copy it unchanged into every implementation's tests.
+
 ## Nostr Integration
 
 Cyberspace events conform to NIP-01:

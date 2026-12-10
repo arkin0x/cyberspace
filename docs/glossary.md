@@ -110,6 +110,12 @@ A bag, a door and a chat room each name one height. A bag's height is at least 1
 
 It has no key and is not a region. Shorter than 64 characters, it leaves the plane open. [§2.5](../CYBERSPACE_V2.md#25-hex-prefixes-normative)
 
+#### Link
+
+`spec` A string such as `cyberspace:0fe6b3deeb67e952f852e8c1df15` that names a prefix region anywhere a URL can go.
+
+Its hex is read exactly as `www.onosendai.tech/C/<hex>` is, and `web+cyberspace:<hex>`, the form a web page can register for, means the same. Words such as `cyberspace:region` and `cyberspace:door` are not links: each has a letter that is not hex. [§2.6](../CYBERSPACE_V2.md#26-links-normative)
+
 #### Sector
 
 `spec` A cube 2^30 gibsons on each side, about 12.5 cm in dataspace, used to ask relays what is where.
