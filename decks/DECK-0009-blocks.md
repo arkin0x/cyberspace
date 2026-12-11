@@ -855,7 +855,7 @@ A layer is signed by a valid key, or it is void (§6). Validity depends only on 
 
 ### 4.5 The chain rules never read these tags (normative)
 
-`builder`, `b`, `builder-retire` and `R` are not tags the chain rules read (`CYBERSPACE_V2.md` §8.8). They never affect whether an event or a chain is valid, where an identity stands, how a chain is resolved (§8.7.3), how a fork is found, or what any proof commits to. A verifier MUST treat an action that carries them exactly as the same action without them, and MUST NOT reject an action for a malformed one. This is the rule of §8.13 for the no-broadcast tag, applied to these four. The index tag `N` of `CYBERSPACE_V2.md` §8.14, which every movement action carries, is never read by the chain rules either.
+`builder`, `b`, `builder-retire` and `R` are not tags the chain rules read (`CYBERSPACE_V2.md` §8.8). They never affect whether an event or a chain is valid, where an identity stands, how a chain is resolved (§8.7.3), how a fork is found, or what any proof commits to. A verifier MUST treat an action that carries them exactly as the same action without them, and MUST NOT reject an action for a malformed one. This is the rule of §8.13 for the no-broadcast tag, applied to these four. The index tag `N` of `CYBERSPACE_V2.md` §8.14, which every movement action should carry, is never read by the chain rules either.
 
 **The hop math is unchanged (non-normative):** a hop proof commits to the two coordinates, the terrain and the previous event's id (`CYBERSPACE_V2.md` §5.3 to §5.10), never to the event's own tags. Adding a builder tag changes only the event's own id, as any tag would, and the next action reads that id as its previous id exactly as it always does.
 
@@ -1101,7 +1101,7 @@ The Python listing of §3.11 reproduces every ground in the file, revision 4's i
 
 Resolved on 2026-11-25 by arkinox, and recorded for the history of the draft: the kind is `33339` (`33336` and `33337` are used by other apps, by a relay census of 2026-11-24); co-builders are in (§8); the design is right-sized, with no settles, claims, work, witness, reach or ownership, and retirement without heights. The Assay, drawing the rare band from a later Bitcoin block, moved to the materials ideation as moot unless blocks gain value.
 
-Resolved on 2026-12-11 by arkinox: beside every `builder` tag a writer adds the index tag `b` (§4.2), after namings written once were found too far back in an author's history for readers to reach.
+Resolved on 2026-12-11 by arkinox: beside every `builder` tag a writer adds the index tag `b` (§4.2), after namings written once were found too far back in an author's history for readers to reach; and a writer that names its key again MUST NOT name a key that an `all` retirement has voided (§4.2, Naming again), because the new naming would revive it under rule 3 of §4.4. He kept that guard when asked.
 
 Open, each made by Claude on delegation and the owner's to change:
 
