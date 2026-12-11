@@ -1,7 +1,7 @@
 # Cyberspace v2: Protocol Specification
 
 **Date:** February 10, 2026
-**Last updated:** October 8, 2026
+**Last updated:** December 11, 2026
 **Status:** Design complete (spec); reference implementation in progress
 
 ---
@@ -114,6 +114,7 @@ For extended design rationale and philosophical discussion, see [`RATIONALE.md`]
   - [8.11 Virtual brackets (normative)](#811-virtual-brackets-normative)
   - [8.12 Chain rules revision (normative)](#812-chain-rules-revision-normative)
   - [8.13 The no-broadcast tag (optional)](#813-the-no-broadcast-tag-optional)
+  - [8.14 The chain index tag](#814-the-chain-index-tag)
 - [9. Mapping to Physical Reality: GPS and Dataspace](#9-mapping-to-physical-reality-gps-and-dataspace)
   - [9.1 Why a physical mapping exists](#91-why-a-physical-mapping-exists)
   - [9.2 Dataspace cube size (Cantor Height 34 scale)](#92-dataspace-cube-size-cantor-height-34-scale)
@@ -1811,6 +1812,8 @@ The state of Cyberspace is the sum of all cyberspace-related Nostr events. Becau
 
 - Movement events: `kind = 3333`
 
+A movement event SHOULD also carry the chain index tag `N`, its position on its chain, which the chain rules never read (§8.14).
+
 ### 8.2 Canonical event id (NIP-01)
 
 The event `id` MUST be computed as NIP-01 canonical serialization:
@@ -2023,7 +2026,7 @@ The tags the chain rules read are these, and no others:
 | a virtual action (§8.11.2) | `A`, `e` genesis, `e` previous |
 | a skipped action (§8.9) | `A`, `e` genesis, `e` previous |
 
-Two exceptions are part of the rules that define them. A sidestep listed in `grandfathered-v2-sidesteps.txt` (§6.16), and a ride listed in `decks/grandfathered-v1-hyperjumps.txt` (DECK-0001 §5.8), MAY lack the `mn` tag, and a hop listed in `grandfathered-v1-hops.txt` (§5.13) MAY lack the `mn` and `mp` tags; when a listed event carries a tag it may lack, that tag appears exactly once. Those lists waive only the re-checking of a listed event's proof (for a sidestep or a ride its root and openings, for a hop its `proof`); every other tag it carries that the chain rules read, including `proof`, and `mp` on a sidestep or a ride, still MUST appear exactly once with a well-formed value. A listed hop's `proof` is the `proof_hash` of §5.6, and it is well formed when it is 32-byte lowercase hex. The `c` tag of an `exit-virtual` action is optional and is never read, so it is not constrained at all (§8.11.3). Every other tag is free: tags the chain rules do not read, such as `client`, `imeta`, `net` (the network for chain validity is Bitcoin mainnet, always, so a `net` tag on an action is informational and never read, DECK-0001 §1.4), the `e` tags with other markers, the `no-broadcast` tag (§8.13), the tags a game puts on its actions inside a bracket, and the tags of a skipped action other than its `A`, `e` genesis and `e` previous tags, MAY appear any number of times with any value. A spawn's `e` tags, if it has any, are not read either, because a spawn is never a link (§8.7.3, "A spawn is never a link").
+Two exceptions are part of the rules that define them. A sidestep listed in `grandfathered-v2-sidesteps.txt` (§6.16), and a ride listed in `decks/grandfathered-v1-hyperjumps.txt` (DECK-0001 §5.8), MAY lack the `mn` tag, and a hop listed in `grandfathered-v1-hops.txt` (§5.13) MAY lack the `mn` and `mp` tags; when a listed event carries a tag it may lack, that tag appears exactly once. Those lists waive only the re-checking of a listed event's proof (for a sidestep or a ride its root and openings, for a hop its `proof`); every other tag it carries that the chain rules read, including `proof`, and `mp` on a sidestep or a ride, still MUST appear exactly once with a well-formed value. A listed hop's `proof` is the `proof_hash` of §5.6, and it is well formed when it is 32-byte lowercase hex. The `c` tag of an `exit-virtual` action is optional and is never read, so it is not constrained at all (§8.11.3). Every other tag is free: tags the chain rules do not read, such as `client`, `imeta`, `net` (the network for chain validity is Bitcoin mainnet, always, so a `net` tag on an action is informational and never read, DECK-0001 §1.4), the `e` tags with other markers, the `no-broadcast` tag (§8.13), the chain index tag `N` (§8.14), the tags a game puts on its actions inside a bracket, and the tags of a skipped action other than its `A`, `e` genesis and `e` previous tags, MAY appear any number of times with any value. A spawn's `e` tags, if it has any, are not read either, because a spawn is never a link (§8.7.3, "A spawn is never a link").
 
 **Why each tag is read exactly once (non-normative):** Readers must never disagree about a chain. When a tag the rules read can appear twice, one reader takes the first copy and another the last, and the same chain puts the identity in two places. Resolution therefore follows the first copy of each link (§8.7.3), so every reader resolves the same chain, and validity rejects any second copy of a tag the rules read, so no verdict ever rests on which copy a reader chose. Before this rule, a bare `["A"]` was read as no `A` tag by some readers and as one nameless skipped action by others, so the same chain placed a player in different spots. Requiring each read tag exactly once, and counting an empty tag as a malformed one, leaves nothing for a reader to choose. Only the identity's own client can publish such an event (§8.7.3), and a client that builds its tags from the rules never does.
 
@@ -2334,6 +2337,56 @@ The **no-broadcast tag** is the publisher's request that an event not be broadca
 **Why the chain rules ignore it (non-normative):** A tagged action is a real action. If the tag changed validity or position, a writer could hide a move from verifiers by tagging it, and readers that honour the tag would place the identity somewhere other than readers that do not. Keeping the tag out of the chain rules means every reader still agrees about every chain, and only what an audience is shown depends on it.
 
 **Why it was added: the tutorial (non-normative):** A new player's first minutes in ONOSENDAI are a guided tutorial: the player opens a chest, plants a seed and runs a course, and may go on to ride the hyperspace line. These actions are real and stay on the player's chain, so the course, the rides and what the player planted survive the tutorial and count as the player's own. Before this tag, ONOSENDAI started a new arrival with publishing turned off, so that a newcomer could try things without publishing them. That also kept new players away from every reader: Cyberspace TV, which would otherwise replay many near-identical tutorial runs, and the analytics that show whether new players stay. With the tag, a new arrival publishes from the start, the tutorial's events carry the tag, and the TV skips them while every other reader sees a real player. Once the tutorial ends, the player's new events are untagged and the TV shows them like anyone else's. A bag or an object the player wrote during the tutorial keeps its tag until the player writes a new version of it, because the tag applies to the event that carries it and to no other (above).
+
+### 8.14 The chain index tag
+
+The **chain index tag** states an action's position on its chain: how many links lie between it and the spawn. It lets a reader ask a relay for a stretch of a chain by position, without reading the whole chain to get there. It is a hint. The chain rules never read it, and the links decide everything it could be wrong about.
+
+**The tag (normative):**
+- The tag is `["N", "<n>"]`, where `n` is a base-10 integer written as a string, with no sign, no leading zeros (except `"0"` itself), no spaces and no other characters, the same form as the sector tags of §10. Any other value is malformed.
+- An action's `n` is the number of `e` previous links between it and the spawn of its chain. A spawn (§8.3) that carries the tag carries `["N", "0"]`, and every other action that carries it carries the `n` of the event it names as its `e` previous, plus 1: the first action after the spawn `"1"`, the next `"2"`, and so on. An `N` tag with any other value is wrong.
+- A writer SHOULD add exactly one `N` tag to every movement action it signs (`kind 3333`, §8.1). This covers every action: the base actions of §8.8, the actions of every DECK, the bracket actions of §8.11 and the virtual actions inside a bracket, because every one of them is a link of the chain and has a position on it. A writer that adds the tag MUST add it exactly once, with its true value.
+- A writer derives `n` from the chain it holds. When the head it signs from carries a well-formed `N` tag, the writer adds 1 to it. When the head carries none, because it was written before this tag existed or by a writer that does not add it, a writer that wants to add the tag counts the `e` previous links from the spawn to the head once, and carries the count forward from then on.
+- **A new chain starts again at 0.** A respawn is a new spawn (§3.2): a writer that adds the tag to it writes `["N", "0"]`, whatever position the chain it ends had reached, and `"1"` on the first action after it.
+
+**The chain rules never read it (normative):** The chain index tag is not one of the tags the chain rules read (§8.8). It never affects whether an event or a chain is valid, where an identity stands, how a chain is resolved (§8.7.3), how a fork is found, or what any proof commits to. A verifier MUST NOT reject an action for an `N` tag that is missing, malformed, repeated or wrong, and MUST treat the action exactly as the same action without it. A chain whose actions carry `N` tags, all of them, some of them or none, is the same chain, with the same verdict and the same head, as the chain without them. This is the rule of §8.13 for the no-broadcast tag, applied to `N`, and the rule DECK-0009 §4.5 gives the builder tags. Because the tag changes no chain rule, it is not part of any chain rules revision (§8.12), and adding it needed no new one.
+
+**Readers (normative):**
+- A reader reads a position from an action only when the action carries exactly one `N` tag with a well-formed value. An action that carries none, more than one, or a malformed one states no position, and the reader treats it exactly as an action without the tag.
+- A reader MAY use the tag to page a chain by position, with a filter on `#N` that lists the positions it wants; to find gaps cheaply, as the positions missing from the events it holds; and to locate the position of the head, as the largest `n` on the chain.
+- A reader MUST NOT trust the tag for anything the links or a proof decide: which events make up the active chain, which event is the head, whether the chain has forked, whether it is valid, and where the identity stands. Resolution reads only links, `created_at` and ids (§8.7.3). When a position matters to a reader, it checks the position against the links: the event it takes for position `n` names, as its `e` previous, the event it takes for position `n − 1`, all the way back to an event whose position it already knows from the links, or to the spawn.
+- Two distinct events of one chain that carry the same `n` are either a fork or an `N` tag that is wrong. Only the links tell which (§8.7.3, rule 4). The tag makes a possible fork cheap to notice, and it never decides one.
+- **Gaps (normative):** the tag is a SHOULD, so a reader MUST tolerate chains where it is missing. An action without an `N` tag states no position, and a reader that meets one falls back to the links. A reader MUST handle, without treating the chain any differently: a chain with no `N` tags at all; a mixed chain, where some actions carry the tag and others do not, because they were written before this tag existed, or by a client that does not add it, or by a second device of the identity that does not; and a chain where `N` starts partway, on an action far from the spawn, with no `["N", "0"]` on the spawn, because its first tagged action was signed long after the chain began. A missing `N` never means a missing event: only the links say whether an event is missing. A reader that pages by `#N` and gets nothing back for some positions does not conclude that the chain is shorter, or broken, there. It reads that stretch by the links.
+
+**One chain, not every chain (normative for readers):** Because every new chain starts again at 0, a filter on an author and `#N` alone returns the actions at those positions on every chain the identity has ever had. A reader that wants one chain combines `#N` with that chain's genesis. Every action after the spawn names the spawn in its `e` genesis tag, `["e", "<spawn_event_id>", "", "genesis"]` (§8.4), so the filter is:
+
+```json
+{"kinds": [3333], "authors": ["<pubkey>"], "#e": ["<spawn_event_id>"], "#N": ["100", "101", "102"]}
+```
+
+- A relay matches `#e` against every `e` tag of an event, whatever its marker. A reader therefore confirms that the spawn id it asked for is in the event's `e` genesis tag, and not only in some other `e` tag.
+- The spawn itself carries no `e` genesis tag, so this filter never returns it. A reader fetches the spawn by its id.
+- Some relays refuse a filter with more than three tag conditions: strfry, the most deployed relay software, answers one with "too many tags in filter". The filter above uses two, `#e` and `#N`, so a reader that adds a condition of its own keeps the total at three or fewer.
+
+**An example (non-normative):** a spawn and the first two actions after it, with every tag but the ones that matter here left out:
+
+```json
+{"kind": 3333, "tags": [["A", "spawn"], ["C", "<pubkey>"], ["N", "0"], "..."]}
+{"kind": 3333, "tags": [["A", "hop"], ["e", "<spawn_id>", "", "genesis"], ["e", "<spawn_id>", "", "previous"], ["N", "1"], "..."]}
+{"kind": 3333, "tags": [["A", "hop"], ["e", "<spawn_id>", "", "genesis"], ["e", "<first_hop_id>", "", "previous"], ["N", "2"], "..."]}
+```
+
+After a respawn the identity's new spawn carries `["N", "0"]` again, and its first action `["N", "1"]`, beside a genesis tag that names the new spawn.
+
+**Why a position tag (non-normative):** A chain is a linked list, and a relay cannot follow links. Before this tag, a reader that wanted an action deep in a chain, or the chain's length, or a check that it held every link, had to page back through the identity's events from the newest, page after page, until it got there. An active identity signs tens of thousands of actions, so a reader looking for one old action (a builder key's naming, for example, DECK-0009 §4.2) gave up before it arrived. With the tag, a reader asks for the positions it wants and checks the result against the links, which costs the same at position 40,000 as at position 40.
+
+**Why `N` (non-normative):** Relays index single-letter tags, and only those, for tag filters (NIP-01), so a position a reader can ask for has to be a single letter. `N` is for number. NIP-66 uses `N` on its relay discovery events (`kind 30166`) for the NIP numbers a relay supports. That does not conflict: a filter for the chain index always carries `kinds: [3333]`, so it never returns a `kind 30166` event, and a NIP-66 filter never returns a movement action. A tag letter means what the kind that carries it says it means, and a specific kind may claim a letter for itself even when other kinds use the same letter for something else (arkinox's ruling of 2026-12-11). Lowercase `i` was considered and rejected, because it is the external identifier tag of NIP-73, and NIP-22, NIP-25, NIP-35, NIP-39 and NIP-90 use it in that sense on many kinds, so a reader that met `["i", "40000"]` could take it for an identifier. `N` is unused by every other Cyberspace event, and `n`, which NIP-66 and others also use, is left alone.
+
+**Why the chain rules ignore it (non-normative):** If a chain rule read `N`, a wrong `N` would make a chain invalid, and a chain begun before the tag existed would be invalid for lacking it. The links already say everything the tag says, so a rule on the tag could only add ways for honest chains to fail. Keeping it a hint means every reader still agrees about every chain, and a reader that uses the tag simply finds what it needs faster. The hop and sidestep proofs commit to the coordinates, the terrain and the previous event's id, never to the event's own tags (§5.3 to §5.10, §6.7 to §6.10), so adding `N` changes only the event's own id, as any tag does, and the next action reads that id as its `e` previous exactly as before.
+
+**Why it was added (non-normative):** On 2026-12-11 arkinox ruled to add two index tags together: this one, and the `b` tag of DECK-0009 §4.2, which lets a reader find the naming of a builder key with one filter. Both answer the same failure: a reader that had to page back through tens of thousands of actions to find one, and gave up first.
+
+**Why SHOULD and not MUST (non-normative):** arkinox ruled on 2026-12-11 that writers SHOULD add `N`, on every action, bracket and virtual actions included, and that it is not a MUST. The tag is a hint that no chain rule reads, so a MUST would bind writers to something nothing checks, and readers have to cope with chains without it anyway: every chain begun before the tag exists lacks it up to its first tagged action, and a game client writing virtual actions, or an older client on a second device, may never add it. Readers therefore tolerate every gap and fall back to the links (Readers, above), and a writer that adds the tag gives readers a faster path without anyone depending on it.
 
 ---
 
