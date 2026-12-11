@@ -1,0 +1,1384 @@
+{
+ "description": "Cyberspace links, cyberspace:<hex> and web+cyberspace:<hex> (CYBERSPACE_V2.md section 2.6, owner ruling 2026-12-10), and the words of the cyberspace: namespace that are not links. Written by link-reference.py, which checks every string of region-prefix-vectors.json as the body of a link in both schemes. This file is not normative: CYBERSPACE_V2.md section 2.6 defines a link and names this file its conformance test; where a value here disagrees with that text, the text is right and the file is a bug.",
+ "format": [
+  "input: a string as written. Reading it: when it starts with \"cyberspace:\" or \"web+cyberspace:\", matched without regard to ASCII case, it is a link (link: true, scheme: the scheme in lower case, without its colon); otherwise it is not a link (link: false, valid: false, and nothing else is given).",
+  "body: everything after the scheme's colon, up to the first \"?\" or \"#\", or to the end. What follows the body is a query or a fragment, and a reader ignores it. A body that holds raw whitespace (any code point that section 2.5 step 2 trims, written as itself rather than percent-encoded), anywhere in it, right after the colon included, is invalid.",
+  "valid: false for a body with raw whitespace; otherwise whether the body is valid when read as CYBERSPACE_V2.md section 2.5 reads a string (percent-decode once, trim whitespace, drop every trailing \"/\", drop one leading \"0x\" or \"0X\", lower-case ASCII letters; the result must be 1 to 64 hex characters). That is the reading of the text after \"/C/\" in www.onosendai.tech/C/<hex>, and region-prefix-vectors.json is its conformance test.",
+  "For a valid link: hex is the body's canonical form; kind is \"prefix\" for 1 to 63 characters and \"full\" for 64; canonical is the link as a writer writes it, \"cyberspace:\" and hex; region is the box hex names, as in region-prefix-vectors.json: per axis min and max (inclusive, decimal), height and size = 2^height = max - min + 1, and plane 0 or 1 for a full coordinate or null for either plane.",
+  "words: every word of the cyberspace: namespace that is not a link (section 2.6), with what it is and where it is defined. Each is also a vector, named word-..., and is not a valid link. meets_rule says that the word contains, after the colon, a lower-case letter from g to z other than x, and neither \"?\" nor \"#\"."
+ ],
+ "provenance": {
+  "generator": "link-reference.py (this repository)",
+  "cross_check": "region-prefix-vectors.json: every input read alone, as cyberspace:<input> and as web+cyberspace:<input>, agrees with its entry"
+ },
+ "words": [
+  {
+   "word": "cyberspace:region",
+   "what": "key-derivation marker",
+   "defined_in": "CYBERSPACE_V2.md section 7.6; DECK-0003 3.4, DECK-0004 3.7.2, DECK-0006 1, DECK-0008 8.3",
+   "meets_rule": true
+  },
+  {
+   "word": "cyberspace:blueprint",
+   "what": "key-derivation marker",
+   "defined_in": "DECK-0010 5.1",
+   "meets_rule": true
+  },
+  {
+   "word": "cyberspace:door",
+   "what": "hash domain prefix",
+   "defined_in": "DECK-0004 3.7.2",
+   "meets_rule": true
+  },
+  {
+   "word": "cyberspace:lock",
+   "what": "hash domain prefix",
+   "defined_in": "DECK-0004 3.8.1",
+   "meets_rule": true
+  },
+  {
+   "word": "cyberspace:item-listing:",
+   "what": "hash domain prefix",
+   "defined_in": "DECK-0004 4.3",
+   "meets_rule": true
+  }
+ ],
+ "vectors": [
+  {
+   "name": "owner-example",
+   "input": "cyberspace:0fe6b3deeb67e952f852e8c1df15",
+   "note": "The example of section 2.6: the prefix region www.onosendai.tech/C/0fe6b3deeb67e952f852e8c1df15 names.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "0fe6b3deeb67e952f852e8c1df15",
+   "valid": true,
+   "hex": "0fe6b3deeb67e952f852e8c1df15",
+   "kind": "prefix",
+   "canonical": "cyberspace:0fe6b3deeb67e952f852e8c1df15",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "7706649546198194887589888",
+     "max": "7706649546338932375945215",
+     "height": 47,
+     "size": "140737488355328"
+    },
+    "y": {
+     "min": "19315600895867590805553152",
+     "max": "19315600896149065782263807",
+     "height": 48,
+     "size": "281474976710656"
+    },
+    "z": {
+     "min": "15931858285047684790222848",
+     "max": "15931858285329159766933503",
+     "height": 48,
+     "size": "281474976710656"
+    }
+   }
+  },
+  {
+   "name": "web-owner-example",
+   "input": "web+cyberspace:0fe6b3deeb67e952f852e8c1df15",
+   "note": "web+cyberspace: means exactly what cyberspace: means.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": "0fe6b3deeb67e952f852e8c1df15",
+   "valid": true,
+   "hex": "0fe6b3deeb67e952f852e8c1df15",
+   "kind": "prefix",
+   "canonical": "cyberspace:0fe6b3deeb67e952f852e8c1df15",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "7706649546198194887589888",
+     "max": "7706649546338932375945215",
+     "height": 47,
+     "size": "140737488355328"
+    },
+    "y": {
+     "min": "19315600895867590805553152",
+     "max": "19315600896149065782263807",
+     "height": 48,
+     "size": "281474976710656"
+    },
+    "z": {
+     "min": "15931858285047684790222848",
+     "max": "15931858285329159766933503",
+     "height": 48,
+     "size": "281474976710656"
+    }
+   }
+  },
+  {
+   "name": "shortest-0",
+   "input": "cyberspace:0",
+   "note": "One character, the shortest body: the low corner box of the whole space, in both planes.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "0",
+   "valid": true,
+   "hex": "0",
+   "kind": "prefix",
+   "canonical": "cyberspace:0",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "0",
+     "max": "9671406556917033397649407",
+     "height": 83,
+     "size": "9671406556917033397649408"
+    },
+    "y": {
+     "min": "0",
+     "max": "19342813113834066795298815",
+     "height": 84,
+     "size": "19342813113834066795298816"
+    },
+    "z": {
+     "min": "0",
+     "max": "19342813113834066795298815",
+     "height": 84,
+     "size": "19342813113834066795298816"
+    }
+   }
+  },
+  {
+   "name": "shortest-f",
+   "input": "cyberspace:f",
+   "note": "One character: the high corner box.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "f",
+   "valid": true,
+   "hex": "f",
+   "kind": "prefix",
+   "canonical": "cyberspace:f",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "29014219670751100192948224",
+     "max": "38685626227668133590597631",
+     "height": 83,
+     "size": "9671406556917033397649408"
+    },
+    "y": {
+     "min": "19342813113834066795298816",
+     "max": "38685626227668133590597631",
+     "height": 84,
+     "size": "19342813113834066795298816"
+    },
+    "z": {
+     "min": "19342813113834066795298816",
+     "max": "38685626227668133590597631",
+     "height": 84,
+     "size": "19342813113834066795298816"
+    }
+   }
+  },
+  {
+   "name": "cube-21",
+   "input": "cyberspace:a1b2c3d4e5f60718293a4",
+   "note": "21 characters, a multiple of 3: the box is a cube, height 57 on every axis.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "a1b2c3d4e5f60718293a4",
+   "valid": true,
+   "hex": "a1b2c3d4e5f60718293a4",
+   "kind": "prefix",
+   "canonical": "cyberspace:a1b2c3d4e5f60718293a4",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "19469824567273892016553984",
+     "max": "19469824711389080092409855",
+     "height": 57,
+     "size": "144115188075855872"
+    },
+    "y": {
+     "min": "8103064952230999622680576",
+     "max": "8103065096346187698536447",
+     "height": 57,
+     "size": "144115188075855872"
+    },
+    "z": {
+     "min": "28620094607322754161049600",
+     "max": "28620094751437942236905471",
+     "height": 57,
+     "size": "144115188075855872"
+    }
+   }
+  },
+  {
+   "name": "longest-prefix-63",
+   "input": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+   "note": "63 characters, the longest prefix: height 1 on every axis, still no plane.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+   "valid": true,
+   "hex": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+   "kind": "prefix",
+   "canonical": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "19469824685274401121307636",
+     "max": "19469824685274401121307637",
+     "height": 1,
+     "size": "2"
+    },
+    "y": {
+     "min": "8103064979150297998703468",
+     "max": "8103064979150297998703469",
+     "height": 1,
+     "size": "2"
+    },
+    "z": {
+     "min": "28620094741133348140476622",
+     "max": "28620094741133348140476623",
+     "height": 1,
+     "size": "2"
+    }
+   }
+  },
+  {
+   "name": "full-plane-0",
+   "input": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9e",
+   "note": "64 characters: one coordinate, one Gibson, in dataspace (lowest bit 0).",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9e",
+   "valid": true,
+   "hex": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9e",
+   "kind": "full",
+   "canonical": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9e",
+   "region": {
+    "plane": 0,
+    "x": {
+     "min": "19469824685274401121307637",
+     "max": "19469824685274401121307637",
+     "height": 0,
+     "size": "1"
+    },
+    "y": {
+     "min": "8103064979150297998703469",
+     "max": "8103064979150297998703469",
+     "height": 0,
+     "size": "1"
+    },
+    "z": {
+     "min": "28620094741133348140476623",
+     "max": "28620094741133348140476623",
+     "height": 0,
+     "size": "1"
+    }
+   }
+  },
+  {
+   "name": "full-plane-1",
+   "input": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "note": "64 characters: one coordinate, one Gibson, in ideaspace (lowest bit 1).",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "valid": true,
+   "hex": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "kind": "full",
+   "canonical": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "region": {
+    "plane": 1,
+    "x": {
+     "min": "19469824685274401121307637",
+     "max": "19469824685274401121307637",
+     "height": 0,
+     "size": "1"
+    },
+    "y": {
+     "min": "8103064979150297998703469",
+     "max": "8103064979150297998703469",
+     "height": 0,
+     "size": "1"
+    },
+    "z": {
+     "min": "28620094741133348140476623",
+     "max": "28620094741133348140476623",
+     "height": 0,
+     "size": "1"
+    }
+   }
+  },
+  {
+   "name": "web-full-plane-1",
+   "input": "web+cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "note": "The same coordinate in the web+ scheme.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "valid": true,
+   "hex": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "kind": "full",
+   "canonical": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "region": {
+    "plane": 1,
+    "x": {
+     "min": "19469824685274401121307637",
+     "max": "19469824685274401121307637",
+     "height": 0,
+     "size": "1"
+    },
+    "y": {
+     "min": "8103064979150297998703469",
+     "max": "8103064979150297998703469",
+     "height": 0,
+     "size": "1"
+    },
+    "z": {
+     "min": "28620094741133348140476623",
+     "max": "28620094741133348140476623",
+     "height": 0,
+     "size": "1"
+    }
+   }
+  },
+  {
+   "name": "full-all-zero",
+   "input": "cyberspace:0000000000000000000000000000000000000000000000000000000000000000",
+   "note": "The lowest coordinate, in dataspace.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "0000000000000000000000000000000000000000000000000000000000000000",
+   "valid": true,
+   "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "kind": "full",
+   "canonical": "cyberspace:0000000000000000000000000000000000000000000000000000000000000000",
+   "region": {
+    "plane": 0,
+    "x": {
+     "min": "0",
+     "max": "0",
+     "height": 0,
+     "size": "1"
+    },
+    "y": {
+     "min": "0",
+     "max": "0",
+     "height": 0,
+     "size": "1"
+    },
+    "z": {
+     "min": "0",
+     "max": "0",
+     "height": 0,
+     "size": "1"
+    }
+   }
+  },
+  {
+   "name": "upper-case-body",
+   "input": "cyberspace:ABC",
+   "note": "Upper case is read as lower case, as in a /C/ path. A writer writes cyberspace:abc.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "ABC",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "upper-case-full-body",
+   "input": "cyberspace:A1B2C3D4E5F60718293A4B5C6D7E8F90A1B2C3D4E5F60718293A4B5C6D7E8F9F",
+   "note": "A full coordinate in upper case is the same coordinate, plane included.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "A1B2C3D4E5F60718293A4B5C6D7E8F90A1B2C3D4E5F60718293A4B5C6D7E8F9F",
+   "valid": true,
+   "hex": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "kind": "full",
+   "canonical": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "region": {
+    "plane": 1,
+    "x": {
+     "min": "19469824685274401121307637",
+     "max": "19469824685274401121307637",
+     "height": 0,
+     "size": "1"
+    },
+    "y": {
+     "min": "8103064979150297998703469",
+     "max": "8103064979150297998703469",
+     "height": 0,
+     "size": "1"
+    },
+    "z": {
+     "min": "28620094741133348140476623",
+     "max": "28620094741133348140476623",
+     "height": 0,
+     "size": "1"
+    }
+   }
+  },
+  {
+   "name": "upper-case-scheme",
+   "input": "CYBERSPACE:abc",
+   "note": "The scheme is matched without regard to case (RFC 3986 section 3.1).",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "mixed-case-scheme",
+   "input": "Cyberspace:abc",
+   "note": "The scheme is matched without regard to case.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "upper-case-web-scheme",
+   "input": "WEB+CYBERSPACE:abc",
+   "note": "The web+ scheme is matched without regard to case too.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": "abc",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "mixed-case-web-scheme-and-body",
+   "input": "Web+Cyberspace:AbC",
+   "note": "Both the scheme and the body in mixed case.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": "AbC",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "0x-prefix",
+   "input": "cyberspace:0xabc",
+   "note": "One leading 0x is dropped, as in a /C/ path.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "0xabc",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "0X-prefix",
+   "input": "cyberspace:0XABC",
+   "note": "One leading 0X is dropped, and the rest is lower-cased.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "0XABC",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "trailing-slash",
+   "input": "cyberspace:abc/",
+   "note": "Trailing slashes are dropped.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc/",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "trailing-slashes",
+   "input": "cyberspace:abc///",
+   "note": "Every trailing slash is dropped.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc///",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "percent-encoded",
+   "input": "cyberspace:%61%62%63",
+   "note": "The body is percent-decoded once: %61%62%63 is abc.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "%61%62%63",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "web-percent-encoded",
+   "input": "web+cyberspace:%61%62%63",
+   "note": "The same in the web+ scheme.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": "%61%62%63",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "encoded-spaces",
+   "input": "cyberspace:%20abc%20",
+   "note": "Encoded whitespace around the body is trimmed after the decoding.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "%20abc%20",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "query-ignored",
+   "input": "cyberspace:abc?mode=tv",
+   "note": "The body ends at ?. The query is ignored and the link names abc.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "empty-query-ignored",
+   "input": "cyberspace:abc?",
+   "note": "An empty query is ignored.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "fragment-ignored",
+   "input": "cyberspace:abc#here",
+   "note": "The body ends at #. The fragment is ignored.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "query-and-fragment-ignored",
+   "input": "cyberspace:abc?a=1#b",
+   "note": "The body ends at the first ? or #.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "full-with-query",
+   "input": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f?plane=0",
+   "note": "A query never changes what the body names: this is still the coordinate in ideaspace.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "valid": true,
+   "hex": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "kind": "full",
+   "canonical": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f",
+   "region": {
+    "plane": 1,
+    "x": {
+     "min": "19469824685274401121307637",
+     "max": "19469824685274401121307637",
+     "height": 0,
+     "size": "1"
+    },
+    "y": {
+     "min": "8103064979150297998703469",
+     "max": "8103064979150297998703469",
+     "height": 0,
+     "size": "1"
+    },
+    "z": {
+     "min": "28620094741133348140476623",
+     "max": "28620094741133348140476623",
+     "height": 0,
+     "size": "1"
+    }
+   }
+  },
+  {
+   "name": "web-query-ignored",
+   "input": "web+cyberspace:abc?mode=tv",
+   "note": "The same in the web+ scheme.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": "abc",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "trailing-slash-before-query",
+   "input": "cyberspace:abc/?mode=tv",
+   "note": "The body is abc/, whose trailing slash is dropped.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc/",
+   "valid": true,
+   "hex": "abc",
+   "kind": "prefix",
+   "canonical": "cyberspace:abc",
+   "region": {
+    "plane": null,
+    "x": {
+     "min": "26596368031521841843535872",
+     "max": "29014219670751100192948223",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "y": {
+     "min": "14507109835375550096474112",
+     "max": "16924961474604808445886463",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    },
+    "z": {
+     "min": "24178516392292583494123520",
+     "max": "26596368031521841843535871",
+     "height": 81,
+     "size": "2417851639229258349412352"
+    }
+   }
+  },
+  {
+   "name": "invalid-empty",
+   "input": "cyberspace:",
+   "note": "An empty body.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "",
+   "valid": false
+  },
+  {
+   "name": "invalid-web-empty",
+   "input": "web+cyberspace:",
+   "note": "An empty body in the web+ scheme.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": "",
+   "valid": false
+  },
+  {
+   "name": "invalid-query-only",
+   "input": "cyberspace:?abc",
+   "note": "The body ends at the ?, so it is empty.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "",
+   "valid": false
+  },
+  {
+   "name": "invalid-fragment-only",
+   "input": "cyberspace:#abc",
+   "note": "The body ends at the #, so it is empty.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "",
+   "valid": false
+  },
+  {
+   "name": "invalid-65-chars",
+   "input": "cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f0",
+   "note": "65 characters: longer than a coordinate.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f0",
+   "valid": false
+  },
+  {
+   "name": "invalid-web-65-chars",
+   "input": "web+cyberspace:a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f0",
+   "note": "65 characters in the web+ scheme.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9f0",
+   "valid": false
+  },
+  {
+   "name": "invalid-not-hex",
+   "input": "cyberspace:xyz",
+   "note": "Not hex.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "xyz",
+   "valid": false
+  },
+  {
+   "name": "invalid-g",
+   "input": "cyberspace:abg",
+   "note": "g is not a hex digit.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abg",
+   "valid": false
+  },
+  {
+   "name": "invalid-0x-only",
+   "input": "cyberspace:0x",
+   "note": "Nothing is left after the 0x.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "0x",
+   "valid": false
+  },
+  {
+   "name": "invalid-double-0x",
+   "input": "cyberspace:0x0xabc",
+   "note": "Only one 0x is dropped.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "0x0xabc",
+   "valid": false
+  },
+  {
+   "name": "invalid-sign",
+   "input": "cyberspace:+abc",
+   "note": "A sign is not hex.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "+abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-inner-space",
+   "input": "cyberspace:ab cd",
+   "note": "Raw whitespace inside the body.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "ab cd",
+   "valid": false
+  },
+  {
+   "name": "invalid-raw-space-after-colon",
+   "input": "cyberspace: abc",
+   "note": "Raw whitespace right after the colon makes the link invalid, though %20abc is valid.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": " abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-web-raw-space-after-colon",
+   "input": "web+cyberspace: abc",
+   "note": "The same in the web+ scheme.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": " abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-raw-tab-after-colon",
+   "input": "cyberspace:\tabc",
+   "note": "A raw tab is raw whitespace too.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "\tabc",
+   "valid": false
+  },
+  {
+   "name": "invalid-raw-nbsp-after-colon",
+   "input": "cyberspace:\u00a0abc",
+   "note": "A raw no-break space (U+00A0) is raw whitespace too.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "\u00a0abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-raw-trailing-space",
+   "input": "cyberspace:abc ",
+   "note": "Raw whitespace at the end of the body.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc ",
+   "valid": false
+  },
+  {
+   "name": "invalid-title-faded",
+   "input": "Cyberspace: Faded",
+   "note": "Prose, not a link: without the raw whitespace rule this would read as the hex faded.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": " Faded",
+   "valid": false
+  },
+  {
+   "name": "invalid-leading-slash",
+   "input": "cyberspace:/abc",
+   "note": "A body that starts with / is invalid.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "/abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-authority-form",
+   "input": "cyberspace://abc",
+   "note": "There is no authority form: the body //abc starts with /.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "//abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-double-colon",
+   "input": "cyberspace::abc",
+   "note": "The body :abc is not hex.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": ":abc",
+   "valid": false
+  },
+  {
+   "name": "invalid-double-encoded",
+   "input": "cyberspace:%2561bc",
+   "note": "The body is decoded once: %2561bc becomes %61bc, which is not hex.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "%2561bc",
+   "valid": false
+  },
+  {
+   "name": "invalid-encoded-query",
+   "input": "cyberspace:abc%3Fmode=tv",
+   "note": "An encoded ? does not end the body; after the decoding it is part of it, and not hex.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "abc%3Fmode=tv",
+   "valid": false
+  },
+  {
+   "name": "invalid-bad-escape",
+   "input": "cyberspace:%zzabc",
+   "note": "A % not followed by two hex digits.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "%zzabc",
+   "valid": false
+  },
+  {
+   "name": "invalid-fullwidth",
+   "input": "cyberspace:%EF%BD%81bc",
+   "note": "A full-width a is not hex.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "%EF%BD%81bc",
+   "valid": false
+  },
+  {
+   "name": "invalid-mcp-resource",
+   "input": "cyberspace://agents.md",
+   "note": "cyberspace-mcp's resource name, which is not a link: its body starts with /.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "//agents.md",
+   "valid": false
+  },
+  {
+   "name": "word-region",
+   "input": "cyberspace:region",
+   "note": "A key-derivation marker, not a link.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "region",
+   "valid": false
+  },
+  {
+   "name": "word-blueprint",
+   "input": "cyberspace:blueprint",
+   "note": "A key-derivation marker, not a link.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "blueprint",
+   "valid": false
+  },
+  {
+   "name": "word-door",
+   "input": "cyberspace:door",
+   "note": "A hash domain prefix, not a link.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "door",
+   "valid": false
+  },
+  {
+   "name": "word-lock",
+   "input": "cyberspace:lock",
+   "note": "A hash domain prefix, not a link.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "lock",
+   "valid": false
+  },
+  {
+   "name": "word-item-listing",
+   "input": "cyberspace:item-listing:",
+   "note": "A hash domain prefix, not a link.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "item-listing:",
+   "valid": false
+  },
+  {
+   "name": "word-region-upper-case",
+   "input": "CYBERSPACE:REGION",
+   "note": "Lower-casing the body gives region, which is not hex.",
+   "link": true,
+   "scheme": "cyberspace",
+   "body": "REGION",
+   "valid": false
+  },
+  {
+   "name": "word-region-web",
+   "input": "web+cyberspace:region",
+   "note": "A marker in the web+ scheme is not a link either.",
+   "link": true,
+   "scheme": "web+cyberspace",
+   "body": "region",
+   "valid": false
+  },
+  {
+   "name": "not-a-link-bare-hex",
+   "input": "abc",
+   "note": "No scheme. As a link this is nothing, though it is a valid section 2.5 string.",
+   "link": false,
+   "valid": false
+  },
+  {
+   "name": "not-a-link-no-colon",
+   "input": "cyberspace",
+   "note": "The scheme needs its colon.",
+   "link": false,
+   "valid": false
+  },
+  {
+   "name": "not-a-link-web-no-colon",
+   "input": "web+cyberspace",
+   "note": "The scheme needs its colon.",
+   "link": false,
+   "valid": false
+  },
+  {
+   "name": "not-a-link-web-dash",
+   "input": "web-cyberspace:abc",
+   "note": "Only web+ is the web scheme's prefix.",
+   "link": false,
+   "valid": false
+  },
+  {
+   "name": "not-a-link-misspelled",
+   "input": "cyberspac:abc",
+   "note": "A misspelled scheme.",
+   "link": false,
+   "valid": false
+  },
+  {
+   "name": "not-a-link-leading-space",
+   "input": " cyberspace:abc",
+   "note": "A link starts with its scheme: a string that starts with whitespace is not a link.",
+   "link": false,
+   "valid": false
+  },
+  {
+   "name": "not-a-link-https",
+   "input": "https://www.onosendai.tech/C/abc",
+   "note": "The https fallback names the same prefix region, but it is a /C/ address read by section 2.5, not a link of section 2.6.",
+   "link": false,
+   "valid": false
+  }
+ ]
+}

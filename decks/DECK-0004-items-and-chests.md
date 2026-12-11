@@ -5,7 +5,7 @@ Title: Items, Chests and Doors
 Status: Draft
 Mandatory: no
 Created: 2026-10-15
-Last updated: 2026-11-30
+Last updated: 2026-12-11
 Requires: `CYBERSPACE_V2.md` §7.2 (keys), §7.6 (the bag) and §8.6 (its event); DECK-0003 (SNO objects, for looks, and its objects table, §1.10, for carried parts); NIP-01, NIP-09, NIP-44 v2, NIP-70, NIP-92; BIP-340
 
 ## Abstract
@@ -150,7 +150,7 @@ An item MAY name a SNO object (DECK-0003) to be drawn as, where it stands in spa
 
 When both turns are present, the turn about X is inside the turn about Y (a point of the object is first turned about X, then the result about Y), and the turn about Y SHOULD be the slower of the two, by a ratio that is not a ratio of small whole numbers, so that the object tumbles without visibly repeating. ONOSENDAI turns X at 0.5 radians a second and Y at 0.5 divided by the golden ratio. The object's centre is the middle of its bounds, with every object it places (DECK-0003 §1.10). The axes are the axes the object was built on (DECK-0003 §1.2), turned with the view as the reader turns a hidden shard. A reader SHOULD hold the object still when its user has asked for reduced motion.
 
-**Where it stands and how large it is:** The object's centre stands exactly where the reader would draw the item's own mark: the item's coordinate (`CYBERSPACE_V2.md` §7.6), at the middle of its gibson. It is drawn at its own scale: one model unit is 2^`unit` gibsons (DECK-0003 §1.6), as a hidden shard is. The object's own `origin` field (DECK-0003 §1.20) changes nothing here: a model is placed by its centre, never by its origin. A reader MAY draw it larger when it would otherwise be too small to see, as long as everything about it (the object, its box below, its cut below) is scaled together.
+**Where it stands and how large it is:** The object's centre stands exactly where the reader would draw the item's own mark: the item's coordinate (`CYBERSPACE_V2.md` §7.6), at the middle of its gibson. It is drawn at its own scale: one model unit is 2^`unit` gibsons (DECK-0003 §1.6), as a hidden shard is. The object's own `origin` field (DECK-0003 §1.21) changes nothing here: a model is placed by its centre, never by its origin. A reader MAY draw it larger when it would otherwise be too small to see, as long as everything about it (the object, its box below, its cut below) is scaled together.
 
 **The box:** A reader that draws an outline around an item drawn as its model SHOULD draw a box of whole gibsons that holds the object through the whole of its motion:
 
@@ -292,7 +292,7 @@ Only then does the reader check the payload of each look that counts, under DECK
 
 **Where it stands:** A look is placed the way a hidden shard is placed.
 
-- The origin of the payload, the point `[0, 0, 0]`, is drawn at the chest's coordinate (its `C` tag), at the middle of that gibson, or, when the look's payload says `"origin": "corner"`, at the low corner of that gibson in the look's own frame, the point `(x, y, z + 1)` for the gibson at `(x, y, z)`. This is exactly where a hidden object's origin is drawn (DECK-0003 §1.20), and a look without the field is drawn where every look was drawn before the field existed.
+- The origin of the payload, the point `[0, 0, 0]`, is drawn at the chest's coordinate (its `C` tag), at the middle of that gibson, or, when the look's payload says `"origin": "corner"`, at the low corner of that gibson in the look's own frame, the point `(x, y, z + 1)` for the gibson at `(x, y, z)`. This is exactly where a hidden object's origin is drawn (DECK-0003 §1.21), and a look without the field is drawn where every look was drawn before the field existed.
 - One model unit is 2^`unit` gibsons (DECK-0003 §1.6). In the example above, `"unit": 0` builds the panel on a lattice one gibson wide, so its vertex `[1, 3, 0]` stands 1 gibson along X and 3 gibsons along Y from the chest's place. The panel's origin is the middle of its bottom edge.
 - The look is posed by its own payload, through its `up` and `spin` fields (DECK-0003 §1.7).
 - The look is cut at the region cut (DECK-0003 §1.12) of the bag that holds the chest, or of the room bag (§3.7) that holds it, the cut its own `origin` chooses, as a hidden object's does. No part of the look is drawn outside that cut.
