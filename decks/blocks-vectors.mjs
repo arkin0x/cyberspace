@@ -160,6 +160,8 @@ const keyCases = [
   { name: 'a key named after all is valid', key: K2, events: [{ created_at: 100, tags: [['builder', K1]] }, { created_at: 200, tags: [['builder-retire', 'all'], ['R', 'all']] }, { created_at: 300, tags: [['builder', K2]] }] },
   { name: 'named in the same second as all: void (the naming must be later)', key: K2, events: [{ created_at: 200, tags: [['builder-retire', 'all'], ['R', 'all'], ['builder', K2]] }] },
   { name: 'a malformed builder tag names nothing', key: K1, events: [{ created_at: 100, tags: [['builder', K1.replace(/1/g, 'A')]] }] },
+  { name: 'named with the index tag b beside it: valid, exactly as named without it (b is never read for validity)', key: K1, events: [{ created_at: 100, tags: [['builder', K1], ['b', K1]] }] },
+  { name: 'a b tag alone names nothing: only builder names', key: K1, events: [{ created_at: 100, tags: [['b', K1]] }] },
 ].map((c) => ({ ...c, valid: R.builderKeyValid(c.key, c.events) }))
 
 // Home (§7.2)
