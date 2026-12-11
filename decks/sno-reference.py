@@ -624,12 +624,14 @@ def origin_point(payload: dict, gibson: tuple[int, int, int]) -> tuple[Fraction,
     """§1.21: where in Cyberspace's axes the origin of an object hidden at `gibson` is drawn, in gibsons.
 
     The center is (x + 1/2, y + 1/2, z + 1/2), every object before the field.
-    The corner is the low corner in the object's own frame: placing an
-    object into Cyberspace flips its Z (§2), so it is (x, y, z + 1).
+    The corner is the gibson's low corner in Cyberspace's axes, (x, y, z), the
+    point the gibson's own coordinate names. Placing an object into Cyberspace
+    flips its Z (§2), so the gibson runs from it along the object's own +X, +Y
+    and -Z.
     """
     x, y, z = (Fraction(c) for c in gibson)
     if drawn_origin(payload) == ORIGIN_CORNER:
-        return (x, y, z + 1)
+        return (x, y, z)
     half = Fraction(1, 2)
     return (x + half, y + half, z + half)
 
@@ -657,6 +659,7 @@ def part_point(parent: dict, gibson: tuple[int, int, int], offset: tuple[int, in
     q = tuple(Fraction(offset[a], TICKS_PER_UNIT) + p[a] * k for a in range(3))
     return placed_point(parent, gibson, q)
 
+
 def region_cut(payload: dict, base: int, height: int) -> tuple[Fraction, Fraction]:
     """§1.12 and §1.21: the region cut on one axis, in gibsons, for a region of height `height` with base `base`.
 
@@ -668,6 +671,7 @@ def region_cut(payload: dict, base: int, height: int) -> tuple[Fraction, Fractio
         return (lo, hi)
     half = Fraction(1, 2)
     return (lo - half, hi + half)
+
 
 #: §1.19: the longest group name a reader shows, in characters (Unicode code points).
 MAX_GROUP_NAME = 64
@@ -2068,23 +2072,24 @@ def _self_test() -> None:
         if got != want:
             print(f"  ORIGIN: {given!r} read {got!r}, expected {want!r} ({why})")
             failures += 1
-    # The cube of §1.21, corners [0, 0, 0] and [1, 1, 1], hidden at (5, 7, 9).
+    # The cube of §1.21, corners [0, 0, 0] and [1, 1, -1], hidden at (5, 7, 9): built along the object's own
+    # +X, +Y and -Z, which are Cyberspace's +X, +Y and +Z (§2).
     cube = {"v": 2, "name": "cube", "unit": 0, "mode": "solid",
-            "vertices": [[i & 1, (i >> 1) & 1, (i >> 2) & 1] for i in range(8)], "colors": [225] * 8, "faces": []}
+            "vertices": [[i & 1, (i >> 1) & 1, -((i >> 2) & 1)] for i in range(8)], "colors": [225] * 8, "faces": []}
     G = (5, 7, 9)
     F = Fraction
     def span(payload: dict) -> list[tuple[Fraction, Fraction]]:
         pts = [placed_point(payload, G, p) for p in positions(validate(payload))]
         return [(min(q[a] for q in pts), max(q[a] for q in pts)) for a in range(3)]
     spans = [
-        ({**cube, "origin": "corner"}, (F(5), F(7), F(10)), [(F(5), F(6)), (F(7), F(8)), (F(9), F(10))], "corner: fills the gibson at (5, 7, 9)"),
-        (cube, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(13, 2)), (F(15, 2), F(17, 2)), (F(17, 2), F(19, 2))], "absent: half a gibson off every block, as before"),
-        ({**cube, "origin": "Corner"}, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(13, 2)), (F(15, 2), F(17, 2)), (F(17, 2), F(19, 2))], "another case: the center"),
-        ({**cube, "unit": 1, "origin": "corner"}, (F(5), F(7), F(10)), [(F(5), F(7)), (F(7), F(9)), (F(8), F(10))], "corner at unit 1: two gibsons each way"),
-        ({**cube, "unit": 1}, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(15, 2)), (F(15, 2), F(19, 2)), (F(15, 2), F(19, 2))], "absent at unit 1"),
+        ({**cube, "origin": "corner"}, (F(5), F(7), F(9)), [(F(5), F(6)), (F(7), F(8)), (F(9), F(10))], "corner: fills the gibson at (5, 7, 9)"),
+        (cube, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(13, 2)), (F(15, 2), F(17, 2)), (F(19, 2), F(21, 2))], "absent: half a gibson off every block, as before"),
+        ({**cube, "origin": "Corner"}, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(13, 2)), (F(15, 2), F(17, 2)), (F(19, 2), F(21, 2))], "another case: the center"),
+        ({**cube, "unit": 1, "origin": "corner"}, (F(5), F(7), F(9)), [(F(5), F(7)), (F(7), F(9)), (F(9), F(11))], "corner at unit 1: two gibsons each way"),
+        ({**cube, "unit": 1}, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(15, 2)), (F(15, 2), F(19, 2)), (F(19, 2), F(23, 2))], "absent at unit 1"),
         # A version 1 payload: its Z is negated on read (§2), and its corner is the same point.
         ({**cube, "v": 1, "colors": [[1, 1, 1]] * 8, "vertices": [[x, y, -z] for x, y, z in cube["vertices"]], "origin": "corner"},
-         (F(5), F(7), F(10)), [(F(5), F(6)), (F(7), F(8)), (F(9), F(10))], "a v1 payload, Z negated on read: the same cell"),
+         (F(5), F(7), F(9)), [(F(5), F(6)), (F(7), F(8)), (F(9), F(10))], "a v1 payload, Z negated on read: the same cell"),
     ]
     for payload, at, want, why in spans:
         if origin_point(validate(payload), G) != at or span(payload) != want:
@@ -2114,7 +2119,7 @@ def _self_test() -> None:
     parts_cases = [
         ({**cube, "origin": "corner"}, {**cube, "origin": "corner"}, [(F(6), F(7)), (F(7), F(8)), (F(9), F(10))], "corner parent, corner part"),
         ({**cube, "origin": "corner"}, cube, [(F(6), F(7)), (F(7), F(8)), (F(9), F(10))], "corner parent, part without the field: the same"),
-        (cube, {**cube, "origin": "corner"}, [(F(13, 2), F(15, 2)), (F(15, 2), F(17, 2)), (F(17, 2), F(19, 2))], "parent without the field, corner part: the center"),
+        (cube, {**cube, "origin": "corner"}, [(F(13, 2), F(15, 2)), (F(15, 2), F(17, 2)), (F(19, 2), F(21, 2))], "parent without the field, corner part: the center"),
     ]
     for parent, part, want, why in parts_cases:
         pts = [part_point(validate(parent), G, (120, 0, 0), validate(part), q) for q in positions(validate(part))]
