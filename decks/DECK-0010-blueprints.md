@@ -5,8 +5,8 @@ Title: Blueprints
 Status: Draft
 Mandatory: no
 Created: 2026-11-27
-Last updated: 2026-11-27
-Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §7.2 (region keys), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids) and §8.13 (the no-broadcast tag); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table); DECK-0004 §3 (chests and doors, taking); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-31, NIP-70; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
+Last updated: 2026-12-16
+Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §7.2 (region keys), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids), §8.6 (the height tag), §8.13 (the no-broadcast tag) and §11 (visualization); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table); DECK-0004 §3 (chests and doors, taking); DECK-0005 (rooms, the chat height); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-09, NIP-31, NIP-51 (mute lists), NIP-70; WCAG 2.x (relative luminance), OKLab; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
 
 ## Abstract
 
@@ -18,7 +18,7 @@ The **blueprint record**, `kind 33343`, is public and signed by its creator. It 
 
 A smash always deletes the blocks it takes, whether or not they made a blueprint. It is an edit in the smasher's own block layer (DECK-0009), so it changes the world only for the smasher and for readers who rank the smasher first. What a player carries stays on the player's device, on the honor system (DECK-0009 §9).
 
-This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrangement as the key, PBKDF2-SHA256 at 500,000 rounds with a fixed versioned salt, fixed world axes, touching through faces, edges and corners, the reach of a smash (16 cells with the Compiler, 3 bare-handed) and that striking any block of a correct construction compiles it, the Compiler's silence before a smash, one data model with three settings, cards found like key items, re-hiding by finders with the creator's credit kept, and the Compiler's own recipe.
+This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrangement as the key, PBKDF2-SHA256 at 500,000 rounds with a fixed versioned salt, fixed world axes, touching through faces, edges and corners, the reach of a smash (16 cells with the Compiler, 3 bare-handed) and that striking any block of a correct construction compiles it, the Compiler's silence before a smash, one data model with three settings, cards found like key items, re-hiding by finders with the creator's credit kept, and the Compiler's own recipe. Its §8.7 and §8.8 write down arkinox's rulings of 2026-12-11 and 2026-12-15 on the **Aurora**, a game recipe of the owner's design with an Auroric at its heart, whose prize, placed, sets the sky of the room it stands in (`kind 33344`): placing is one event with no proof of presence, the first Aurora placed in a room is the one everyone sees, and a mute is the remedy for abuse.
 
 **Defined here:**
 
@@ -32,7 +32,11 @@ This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrang
 | The card | `kind 3343`, a bag item or chest entry, signed by whoever placed it, whose `content` is the creator's signed record (§7) |
 | The Compiler | a held tool, kept on the device, made only from its own recipe; it extends a smash's reach from 3 to 16 (§8) |
 | A starter recipe | a blueprint whose record reveals every block, so that its arrangement is public (§8.4) |
-| A game recipe | a starter recipe this DECK defines, which every client knows built in and which alone may yield a tool: the Compiler's (§8.3) and the Quarry Charge's (§8.5) |
+| A game recipe | a starter recipe this DECK defines, which every client knows built in and which alone may yield a tool: the Compiler's (§8.3), the Quarry Charge's (§8.5) and the Aurora's (§8.7) |
+| The Aurora | a held item from its own recipe; placed, it sets the sky of its height 12 room to a gradient in its owner's colour until its owner picks it up (§8.8) |
+| The Aurora's event | `kind 33344`, addressable, `d` = the room's `lookup_id`, sealed with the room key; one per owner per room, replaced by every colour change, ended by an out version (§8.8.4). Placing is publishing its first version, and nothing else (§8.8.3) |
+| The placement time | `placed`, the `created_at` of an Aurora's first version, carried forward by every colour change; the signer's own claim, which can be backdated (§8.8.5) |
+| The first Aurora | of a room's standing, valid Auroras that the viewer has not muted, the one with the earliest placement time, then the lower owner pubkey; the sky every viewer without an Aurora of their own in the room sees (§8.8.8) |
 
 ## Terms
 
@@ -64,6 +68,7 @@ This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrang
 |---|---|---|---|
 | `33343` | blueprint record | yes, in public, addressable by `(creator, 33343, lookup)` | the creator |
 | `3343` | card | never on its own: inline in a bag, a room bag or a chest, or in a sealed entry (`kind 33335`) | the placer |
+| `33344` | the Aurora (§8.8) | yes, addressable by `(owner, 33344, lookup_id)`, sealed with the room key | the owner |
 
 The life of a blueprint, in the client this DECK was written for:
 
@@ -369,7 +374,7 @@ The prize is a JSON object, UTF-8, sealed with the key under the cipher of `CYBE
 | `type` | Fields | The prize |
 |---|---|---|
 | `"sno"` | `payload`: a SNO object payload (DECK-0003 §1.1) | the object. A reader validates the payload as DECK-0003 §1.9 says. The pubkey that counts for its objects table (DECK-0003 §1.10) is the record's creator |
-| `"tool"` | `tool`: `"compiler"` or `"quarry-charge"`; `count`: OPTIONAL, a positive integer, 1 when absent | that many of the tool: the Compiler (§8.3), or Quarry Charges (§8.5). A tool prize is honoured only from a game recipe (§8.4) |
+| `"tool"` | `tool`: `"compiler"`, `"quarry-charge"` or `"aurora"`; `count`: OPTIONAL, a positive integer, 1 when absent | that many of the tool: the Compiler (§8.3), Quarry Charges (§8.5), or Auroras (§8.7, §8.8). A tool prize is honoured only from a game recipe (§8.4) |
 
 A reader MUST keep a prize whose `type` or `tool` it does not know, and say that it holds a prize it cannot show, because a later revision may define it. Made blocks as prizes, and other tools, are for later revisions (§13).
 
@@ -409,7 +414,7 @@ For each lookup it computed, the smasher's client gathers the candidate records:
 
 Every prize that opens is the smasher's. A client SHOULD show all of them, in the order of §6.2 (arkinox, 2026-11-27: several prizes from one smash should feel abundant). It MAY present them in a picker when there are more than 8. It MAY bound how many records it fetches for one lookup, to bound the work of one smash, and SHOULD then say that there are more.
 
-The lookups of the game recipes (§8.4) are the exception. A smash whose lookup is a game recipe's yields that recipe's prize from the client's own copy of the recipe: the Compiler (§8.3), or seven Quarry Charges (§8.5). The client SHOULD ignore records from relays under a game recipe's lookup, so that nobody can attach a stranger's prize to every player's game recipe.
+The lookups of the game recipes (§8.4) are the exception. A smash whose lookup is a game recipe's yields that recipe's prize from the client's own copy of the recipe: the Compiler (§8.3), seven Quarry Charges (§8.5), or an Aurora (§8.7). The client SHOULD ignore records from relays under a game recipe's lookup, so that nobody can attach a stranger's prize to every player's game recipe.
 
 ### 6.2 Order
 
@@ -505,7 +510,7 @@ A **bare-hand smash** is a smash made with no Compiler in hand. A bare hand comp
 
 - A client SHOULD ask for a longer hold before a bare-hand smash strikes than with the Compiler. The suggested hold is 7 seconds (arkinox, 2026-11-27), a client's tuning like the Compiler's (§8.1).
 - A bare-hand smash has a reach of 3 (§4.1): its window is the 5 by 5 by 5 cells centred on the hit cell, and its arrangement is at most 3 cells on every axis. Otherwise it gathers, checks and deletes exactly as any smash does (§4.1 to §4.3), and makes the standard key and lookup of an arrangement.
-- Its arrangement is unsealed exactly as any smash's is (§6): the game recipes (§8.4) and every record whose arrangement is at most 3 cells on every axis compile bare-handed, player blueprints included. The Compiler's recipe (3 by 3 by 1) and the Quarry Charge's (3 by 3 by 3) both fit.
+- Its arrangement is unsealed exactly as any smash's is (§6): the game recipes (§8.4) and every record whose arrangement is at most 3 cells on every axis compile bare-handed, player blueprints included. The Compiler's recipe (3 by 3 by 1), the Quarry Charge's (3 by 3 by 3) and the Aurora's (3 by 3 by 3) all fit.
 - A group longer than 3 cells on an axis is not an arrangement for a bare hand (§4.2), so it compiles nothing, even when it would be an arrangement with the Compiler. A client MUST NOT tell its user, after such a smash, that the build would have compiled with the Compiler, which would be the pre-check that §4.4 forbids, after the fact.
 
 The long hold and the short reach are on purpose: they make the Compiler feel like an upgrade the moment a player has one.
@@ -545,12 +550,13 @@ A **starter recipe** is a blueprint whose arrangement is public: its record reve
 - A client MAY show the starter recipes it knows in a recipe book, whether or not its user holds a card for them.
 - A record of a starter recipe MAY be published and carried on cards like any record, for example the Compiler's recipe on a card in a tutorial chest. Under a game recipe's lookup, its prize is still the game recipe's own (§6.1).
 
-A **game recipe** is a starter recipe that this DECK defines. Every client that implements smashing knows each one built in: its arrangement, its lookup and its prize. Game recipes are the only blueprints whose prize may be a tool (§5.5). This revision defines two:
+A **game recipe** is a starter recipe that this DECK defines. Every client that implements smashing knows each one built in: its arrangement, its lookup and its prize. Game recipes are the only blueprints whose prize may be a tool (§5.5). This revision defines three:
 
 | Game recipe | Box (X, Y, Z) | Prize | Section |
 |---|---|---|---|
 | The Compiler | 3, 3, 1 | `{"type": "tool", "tool": "compiler"}` | §8.3 |
 | The Quarry Charge | 3, 3, 3 | `{"type": "tool", "tool": "quarry-charge", "count": 7}` | §8.5 |
+| The Aurora | 3, 3, 3 | `{"type": "tool", "tool": "aurora"}` | §8.7 |
 
 A later revision may add game recipes. Each one needs a tool or a prize of its own defined in §5.5, a lookup that no other game recipe has, and a section here. Further starter recipes whose prizes are made blocks come with the revisions that define made blocks (§13).
 
@@ -593,6 +599,213 @@ How a Quarry Charge behaves is the client's, like everything an inventory holds 
 - **Pickups.** The blocks it clears are kept as floating pickups for 10 minutes, on the device only. Nobody else sees them, and nothing about them is published. A pickup within 7 gibsons of the player who owns it moves to that player and is collected when it arrives (arkinox, 2026-11-28); a pickup further away floats where it is until the player comes within that distance or walks into it. However a pickup reaches the player, it is collected once, and a pickup collected by one route is gone from the other.
 - **How many.** There is no cap on how many charges a player holds. Each compile of the recipe adds 7, and placing one subtracts one. At zero, the charge stays in the inventory, shown at 0 and disabled, until more are compiled.
 
+### 8.7 The Aurora's recipe (normative)
+
+The owner's own design (arkinox, 2026-12-15), crowned with an Auroric as the rulings of 2026-12-11 asked: 22 blocks in a box of 3 cells on every axis, in three layers.
+
+- **The lowest layer**, `y = 0`: a Glowcore (id 42) at the centre, with a ring of eight Driftsilt (id 3) around it, filling the layer.
+- **The middle layer**, `y = 1`: the Auroric (id 194) at the centre, with a ring of eight Rimeglass (id 10) around it, filling the layer. The Auroric stands directly on the Glowcore.
+- **The top layer**, `y = 2`: a Prismite (id 8) on each of the layer's four corners, and nothing else.
+
+In box offsets `(x, y, z)`:
+
+| Cell | Block | Part |
+|---|---|---|
+| `(1, 0, 1)` | Glowcore, 42 | the base, its centre |
+| `(0, 0, 0)`, `(1, 0, 0)`, `(2, 0, 0)`, `(0, 0, 1)`, `(2, 0, 1)`, `(0, 0, 2)`, `(1, 0, 2)`, `(2, 0, 2)` | Driftsilt, 3 | the base, its ring |
+| `(1, 1, 1)` | Auroric, 194 | the heart |
+| `(0, 1, 0)`, `(1, 1, 0)`, `(2, 1, 0)`, `(0, 1, 1)`, `(2, 1, 1)`, `(0, 1, 2)`, `(1, 1, 2)`, `(2, 1, 2)` | Rimeglass, 10 | the middle ring |
+| `(0, 2, 0)`, `(2, 2, 0)`, `(0, 2, 2)`, `(2, 2, 2)` | Prismite, 8 | the crown |
+
+Each layer drawn from above (looking along −Y, +X to the right, +Z up, the `y` view of §5.3), with `.` for an empty cell:
+
+```
+y = 0 (the lowest layer)
+z = 2   Driftsilt   Driftsilt   Driftsilt
+z = 1   Driftsilt   Glowcore    Driftsilt
+z = 0   Driftsilt   Driftsilt   Driftsilt
+         x = 0       x = 1       x = 2
+
+y = 1 (the middle layer)
+z = 2   Rimeglass   Rimeglass   Rimeglass
+z = 1   Rimeglass   Auroric     Rimeglass
+z = 0   Rimeglass   Rimeglass   Rimeglass
+         x = 0       x = 1       x = 2
+
+y = 2 (the top layer)
+z = 2   Prismite       .        Prismite
+z = 1      .           .           .
+z = 0   Prismite       .        Prismite
+         x = 0       x = 1       x = 2
+```
+
+The recipe holds 8 Driftsilt, 8 Rimeglass, 4 Prismite, 1 Glowcore and 1 Auroric. Every other cell of the box (the five cells of the top layer that are not corners) is empty. The recipe is standard (no location lock). Its box is 3 by 3 by 3, within the bare hand's reach, so it compiles with or without the Compiler (§8.2); the owner ruled on 2026-12-15 that it stays that way, with no Compiler needed. Its prize is `{"type": "tool", "tool": "aurora"}`: one Aurora (§8.8).
+
+**Which way it faces.** The recipe is the same under every quarter turn about Y and under the mirror across X or across Z, so a builder cannot build it facing the wrong way. Built upside down, with the Prismite at the bottom and the Driftsilt on top, it is a different arrangement with a different key, and compiles nothing. So is any build that swaps two of its layers.
+
+**What it costs.** The Auroric is the cost. Revision 4 of the ground places one in about 1 surveyed chunk in 60, about four hours of surveying on average (DECK-0009 §3.9). The rest asks for a little travel, not luck:
+
+- **Driftsilt** is a strata rock of the dune and karst families, and the top of dune ground (DECK-0009 §3.9).
+- **Rimeglass** is a strata rock of the frozen family.
+- **Prismite** is a vein in about a quarter of the chunks whose costliest cube is K 9 or more, and the speckle of the crystal family.
+- **Glowcore** is a vein in about one chunk in ten, the same block a newcomer hunts for the Compiler (§8.3).
+
+So a player who has found an Auroric gathers the rest from three families of ground and the harder rock.
+
+Its encoding is 80 bytes; its key is `7d2a621d01796534ff928fba303dd18c943705bc9e9033c1e80aff80da0ac07e` and its lookup `7a3cf68036b4b6d9c897a68e3edb979acde394ca5326244965a096815fc6d96d`. Upside down, its lookup is `ef8bd2d068e26a799baaf201841028da7106b3c5c7d3447600f4110a54c21637`. The vectors hold the recipe, the recipe upside down, the recipe turned a quarter turn about Y (the same key) and the recipe struck bare-handed (§11).
+
+**Showing it (non-normative).** A client may hold the Aurora's blueprint back until its user is ready for it, as §8.4 allows. The recommendation for ONOSENDAI is to show it once its user has collected an Auroric, since every other block of the recipe is found without it, and would show the recipe to most players within their first days.
+
+### 8.8 The Aurora (normative for clients that implement it)
+
+The **Aurora** is a held item, kept on the device like every item of the inventory (§9). Its owner places it in a cell, and while it stands it sets the sky of the room it stands in: a gradient in a colour its owner picks, deepest overhead and fading toward near black at the horizon, with a faint, slow shimmer. It stays until its owner picks it up, and has no expiry. Its owner may change its colour at any time, and everyone who sees it watches the sky fade from the old colour to the new one, never jump. An agent can therefore play a sunrise and a sunset by changing the colour through the day. These are arkinox's rulings of 2026-12-11. Placing is a single event with no proof that the owner was in the room, the first Aurora placed in a room is the one everyone sees, and muting an Aurora's owner is the remedy for abuse: arkinox's rulings of 2026-12-15.
+
+#### 8.8.1 Terms
+
+- **Room:** as DECK-0005 defines it: one aligned region at one height, identified by its `lookup_id` (`CYBERSPACE_V2.md` §7.2). An Aurora's room is always at **height 12**, a cube of 4,096 gibsons a side: the chat height, and the reach of a passive scan, so every client that stands in a room already holds its key (DECK-0005 §4). A room and its twin in the other plane share one `lookup_id` and one key (`CYBERSPACE_V2.md` §2.4).
+- **Owner:** the identity that placed an Aurora, and the only one that may change its colour or pick it up.
+- **Viewer:** a client's user, standing in a room, in one plane.
+- **Version:** one `kind 33344` event. A placement's first version and every colour change after it are versions at one address; relays and readers keep the newest.
+- **First version:** the version that places an Aurora: the first at its address, or the first after an out version or a deletion request (§8.8.6).
+- **Placement time:** the `created_at` of an Aurora's first version, which every later version carries forward unchanged in its `placed` field (§8.8.5).
+- **Standing:** an Aurora whose newest valid version is not an out version (§8.8.7).
+
+#### 8.8.2 Overview (non-normative)
+
+| Kind | Name | Published? | Signed by |
+|---|---|---|---|
+| `33344` | the Aurora, addressable, `d` = the room's `lookup_id` | yes, at every placement, colour change and pick-up, sealed with the room key | the owner |
+
+Nothing else is published. Placing an Aurora writes nothing to the owner's movement chain.
+
+The life of an Aurora:
+
+1. **Compile.** The player builds the recipe (§8.7) and smashes it. The Aurora joins the inventory. Nothing is published.
+2. **Place.** The player places it in a cell near where they stand. Their client publishes the Aurora's first version, whose `placed` is its own `created_at`. The room's sky starts its fade.
+3. **Change the colour.** The owner picks a new colour. The client publishes a new version at the same address, carrying the coordinate and the placement time forward unchanged. Viewers fade to the new colour.
+4. **Pick up.** The owner picks it up. The client publishes an out version at the same address. The Aurora returns to the inventory, and viewers fade to the sky they see without it.
+5. **Move.** Moving is picking up and placing again: a new first version, and a new placement time.
+
+#### 8.8.3 Placing (normative)
+
+Placing an Aurora is publishing its first version (§8.8.4), and nothing more. There is no action on the owner's movement chain, no reference to the chain and no proof that the owner was in the room (arkinox, 2026-12-15: "it isnt necessary for the owner to be in the room").
+
+- **Local placement (client guidance).** A client SHOULD let its user place an Aurora only where the user stands: in a cell of the room the user is in, in the user's plane, near the user's avatar, by the client's ordinary way of placing a block. ONOSENDAI places it within 16 gibsons of the avatar on each axis. This is guidance for clients that offer placing, not a rule readers check: a reader cannot tell where the owner stood, and MUST NOT ignore an Aurora because nothing shows that its owner was in the room.
+- **The first version's time.** The first version's `placed` MUST equal its own `created_at`, and a writer SHOULD set `created_at` to the time of signing, as any Nostr event does.
+- **First one wins.** The order of §8.8.8 puts the earliest placement first, so an Aurora that already stands in a room cannot be pushed aside by a later one: a player who places after it sees their own sky, and every other viewer still sees the first.
+- **The remedy is a mute.** A viewer who does not want an Aurora mutes it or its owner (§8.8.8), and sees the next in the order.
+
+#### 8.8.4 The event: `kind 33344` (normative)
+
+| Field or tag | Value |
+|---|---|
+| `kind` | `33344`. NIP-01 addressable: a relay keeps the newest event per `(pubkey, kind, d)`, so an owner has at most one Aurora per room |
+| `pubkey` | the owner |
+| `content` | empty |
+| `["d", "<lookup_id>"]` | exactly one. The room's `lookup_id` at height 12, 64 lowercase hex |
+| `["version", "1"]` | exactly one. The rules of this section. A reader MUST ignore a version whose `version` it does not know |
+| `["H", "12"]` | exactly one. The room's height, as the height tag of `CYBERSPACE_V2.md` §8.6. Any other height is invalid |
+| `["encrypted", "aes-256-gcm", "<payload>"]` | exactly one on a standing version, none on an out version. The payload of §8.8.5, sealed with the room's key under the cipher of `CYBERSPACE_V2.md` §7.6 |
+| `["status", "out"]` | exactly one on an out version (§8.8.6), none on a standing version |
+| `["alt", "<text>"]` | OPTIONAL, at most one. A NIP-31 description, at most 280 bytes, such as `A Cyberspace Aurora: the sky of a room` |
+| `["no-broadcast"]` | OPTIONAL. The owner asks broadcasters not to show the Aurora (`CYBERSPACE_V2.md` §8.13) |
+
+A writer MUST NOT add a `C`, a `hint`, sector tags, `contents` or any tag that says where the Aurora is. Only the room's `lookup_id` is public, as for a chat envelope (DECK-0005 §2), and the coordinate travels sealed. The event is signed by the owner's identity, not a builder key, so that a viewer who mutes the owner, the identity they know, mutes the owner's Auroras with them.
+
+**Twins.** A room and its twin share a `lookup_id`, so they share one address: an owner has one Aurora per room and its twin together, and the payload's `C` says which plane it stands in. Placing one in the twin replaces the other, which the owner's client SHOULD say before it does.
+
+#### 8.8.5 The payload (normative)
+
+The plaintext of the `encrypted` tag is a JSON object, UTF-8:
+
+| Field | Value |
+|---|---|
+| `v` | `1` |
+| `C` | the Aurora's coordinate, 64 lowercase hex. It MUST lie inside the room, in the plane its plane bit names. It is where the Aurora is drawn |
+| `color` | the colour the owner picked: `#` and six lowercase hex digits, an sRGB colour (`#rrggbb`). It is the colour of the sky overhead before the cap (§8.8.9) |
+| `placed` | the placement time: the `created_at` of the Aurora's first version, a non-negative integer of Unix seconds. On the first version it equals the version's own `created_at`; every later version carries it forward unchanged |
+
+A writer writes these four fields and no others. A reader ignores a field it does not know, because a later revision may add one; nothing a reader draws depends on such a field.
+
+**`placed` can be backdated.** It is the time its signer wrote, like every `created_at`, and nothing outside the signer witnesses it: no chain link, no relay stamp and no timestamp proof. An owner can write a first version with any `created_at` in the past and claim an earlier placement than someone who placed honestly before them. This DECK does not guard against it (arkinox, 2026-12-15). The remedy is a mute (§8.8.8).
+
+#### 8.8.6 Changing the colour and picking up (normative)
+
+**Changing the colour.** The owner publishes a new standing version at the same address, with a `created_at` strictly greater than the version it replaces, the new `color`, and the same `C` and `placed`. A colour change never touches the placement time, so an Aurora keeps its place in the order of §8.8.8 however often its colour changes. A version that changes `C` is a move: a writer MUST treat it as a new placement, whose `placed` is its own `created_at` (§8.8.3), and MUST NOT carry the old placement time to a new coordinate.
+
+**Picking up.** The owner publishes an **out version** at the same address: the `d`, `version` and `H` tags, `["status", "out"]`, no `encrypted` tag, empty `content`, and a `created_at` strictly greater than the version it replaces. The Aurora no longer stands. A NIP-09 deletion request from the owner naming the address (`["a", "33344:<owner>:<lookup_id>"]`, `["k", "33344"]`) also picks it up, for every version whose `created_at` is not later than the request's. What happens to the item in the inventory is the client's; ONOSENDAI returns it to the bag.
+
+A reader that has seen an out version, or a deletion request, at an address SHOULD remember its `created_at`, and MUST NOT count a standing version at that address whose `created_at` is not later than it, even when that older version reaches the reader later. The next version after a pick-up is a first version, a new placement with a new placement time (§8.8.3).
+
+#### 8.8.7 Validity for readers (normative)
+
+A reader reads a room's Auroras with one filter, `{"kinds": [33344], "#d": ["<lookup_id>"]}`, keeps per owner the newest version by `created_at` (then the lower event id), and for each newest version checks:
+
+1. it carries exactly the tags of §8.8.4 for its kind of version, each with exactly the elements shown, and its `d` is the room's `lookup_id`;
+2. its `created_at` is at most 300 seconds ahead of the reader's clock;
+3. an out version: nothing more. The owner's Aurora in that room is picked up;
+4. a standing version: its payload opens with the room's key and holds the four fields of §8.8.5, well formed, with `C` inside the room;
+5. `placed` is not later than the version's `created_at`, and no out version or deletion request the reader has seen at the address is as late as the version (§8.8.6).
+
+A version that fails any check is ignored alone, and the reader treats that owner as having no Aurora in the room. A reader SHOULD NOT show an error to its user for it; a client MAY show its own user why their own Aurora does not count.
+
+A reader does not check where the owner stood, does not read the owner's chain, and does not check that `placed` is the true time of the first version, which it often cannot see, because relays keep only the newest version. Opening the payload is the whole of the check.
+
+#### 8.8.8 Which Aurora a viewer sees (normative)
+
+Among the standing, valid Auroras of a room whose `C` is in the viewer's plane, leaving out every Aurora the viewer has muted and every Aurora of an owner the viewer has muted, the **first** is the one with the smallest `placed`; between two with the same `placed`, the one whose owner's pubkey is lower, compared as lowercase hex. An owner has at most one Aurora per room (§8.8.4), so no two Auroras of a room share an owner, and the order is total and the same for every reader that holds the same events. First one wins (arkinox, 2026-12-15).
+
+- **A viewer who owns a standing Aurora in the room sees their own sky there**, whatever its place in the order.
+- **Every other viewer sees the first.**
+- A viewer of a room with no standing, valid Aurora sees the client's own sky, black in ONOSENDAI.
+- Someone watching a place without standing in it, through a spectate, a VIEW or a broadcast such as Cyberspace TV, sees what a viewer with no Aurora of their own sees. A broadcaster SHOULD NOT show an Aurora whose standing version carries `["no-broadcast"]`, and shows the next in the order instead.
+
+**Muting.** A viewer mutes an owner with the owner's pubkey in their mute list (NIP-51, `kind 10000`), as for any identity. A viewer mutes one Aurora, and not its owner, with the Aurora's address in the same list, as an `a` tag: `["a", "33344:<owner>:<lookup_id>"]`. NIP-51 names `p`, `t`, `word` and `e` tags in a mute list; the `a` tag is this DECK's addition, which clients that do not implement it ignore. A client MAY instead keep a mute of one Aurora on the device only. A reader MUST leave out both before it orders. Muting is the remedy for every abuse this section does not stop: an Aurora placed in a room its owner never stood in, a backdated `placed` (§8.8.5), or a sky the viewer does not want.
+
+**How many a reader checks.** A reader checks at most **64** Auroras in one room. Because `placed` is sealed, a reader cannot order a room's Auroras before opening them, so it opens the newest versions in the order of their `created_at`, oldest first, leaving out muted owners and muted Auroras before it counts, and stops after 64. The first is chosen among those it checked. The viewer's own Aurora is always checked, and does not count toward the 64. Oldest first favours Auroras whose owners have let them stand without a change. A room with more than 64 Auroras is one its viewers are expected to clear with mutes.
+
+#### 8.8.9 Drawing the sky (normative for clients that draw it)
+
+**The gradient.** Overhead is +Y of the world axes (`CYBERSPACE_V2.md` §2, §11.1), whatever frame of gravity the viewer walks in, so that every viewer of a room sees the same sky. At elevation `e` above the horizontal plane, from 0 at the horizon to 90 degrees overhead, the sky's colour in linear sRGB is the zenith colour times a factor that rises monotonically from at most **1/16** at the horizon to 1 overhead. The suggested factor is `1/16 + (15/16) × sin(e)²`. Below the horizon the sky keeps the horizon's colour. The zenith colour is the Aurora's `color` after the cap below.
+
+**The brightness cap.** The brightest point of the sky, at any moment of its shimmer, MUST have a relative luminance of at most **0.10**, computed as WCAG 2.x computes it: each sRGB channel linearized, then `0.2126 R + 0.7152 G + 0.0722 B`. That keeps white text over the sky at a contrast of at least 7 to 1, WCAG's highest level, keeps the black sun's ring readable against it, and leaves the scene's glowing blocks the brightest things in view. A reader whose `color` is brighter scales its three linear channels by one factor, which keeps its hue, until the peak, shimmer included, is at the cap. A writer MAY write any colour; the cap is a reader's rule, so that every viewer draws the same sky from the same event. An owner's colour picker SHOULD show the colour as viewers will draw it.
+
+**No glow.** The sky MUST NOT feed a bloom or glow pass. ONOSENDAI blooms everything above a luminance of 0.001 at an intensity of 2.6, so a sky drawn through it would turn into a glare at any colour. The sky is drawn behind the scene, as the background, and the HUD, the black sun and every object are drawn over it.
+
+**The shimmer.** The sky's brightness drifts slowly: by at most **8%** of the zenith's luminance either way, with no part of it completing a cycle in less than **10 seconds**. Under reduced motion it holds still.
+
+**The fade.** A viewer never sees the sky jump.
+
+- When what a viewer sees changes while they stay in the room (a colour change, a pick-up, a new first, or the viewer placing or picking up their own), the sky fades from the colour drawn at that moment to the new one over **60 seconds**, interpolated in OKLab. A change that arrives during a fade starts a new fade from the colour drawn at that moment.
+- When the viewer enters a room, or first opens one, the sky fades from what was drawn to the room's sky over **5 seconds**.
+- A viewer whose room has no Aurora fades to the client's own sky the same way.
+
+#### 8.8.10 Limits (normative)
+
+- **One colour change a minute.** A reader applies a new version of an Aurora no sooner than **60 seconds** after it applied the previous one. A version that arrives sooner waits; if several arrive, only the newest is applied, when the 60 seconds are up. A writer SHOULD NOT publish versions of one Aurora more often than once every 60 seconds. With the 60-second fade, a script that changes the colour at the fastest rate readers honour gets one continuous, unbroken change, and nothing faster can strobe the sky.
+- **The first version is drawn at once**, with the fades of §8.8.9, whenever a reader first meets an Aurora.
+- **A reader checks at most 64 Auroras in one room** (§8.8.8).
+- **A placement is one first version.** An owner who picks up and places again in quick succession publishes an out version and a first version each time, and each change of what viewers see is held to the 60 seconds above.
+
+#### 8.8.11 Nothing reveals where a rare block is (normative)
+
+Nothing an Aurora publishes may say anything about where a rare block is or was. The event carries no block id, no chunk, no survey and no time of the smash. A client publishes nothing when an Aurora is compiled; the smash is an edit in the smasher's own layer like any other (§4.3), and §12 already advises smashing within the session in which the build was placed. The colour is the owner's choice and MUST NOT be derived from a block, a chunk or a place. A client MUST NOT default the place of an Aurora to where its Auroric was found, and SHOULD NOT suggest it. Where an Aurora stands says only that its owner once held an Auroric, from anywhere, at any time.
+
+No proof that an Aurora was compiled is carried. The inventory is on the honor system (§9, DECK-0009 §9), so a proof could prove nothing, and any proof of a smash would carry the smash's place and its blocks. The Beacon flare carries none either.
+
+#### 8.8.12 Why these choices (non-normative)
+
+- **An addressable kind, with the room as `d`.** One Aurora per owner per room is exactly what NIP-01 keeps for `(pubkey, kind, d)`: a colour change is a new version that replaces the old one on every relay, a pick-up is a version that says so, and a reader finds every Aurora of a room with one `#d` filter, as it finds the room's chat. A replaceable kind (10000 to 19999) would give an owner one Aurora in all of cyberspace; a regular kind would keep every colour change forever.
+- **Kind 33344.** It follows the blueprint record, 33343, beside the other Cyberspace kinds (33330 to 33343). A census on 2026-12-11 of `relay.damus.io`, `nos.lol`, `relay.primal.net`, `relay.nostr.net`, `nostr.mom`, `offchain.pub`, `relay.snort.social` and `relay.onosendai.tech` found no event of kinds 33344 to 33347, and the NIP index lists none of them. This specification, its DECKs and ONOSENDAI use none of them.
+- **Sealed with the room key.** Everything placed in v2 is sealed to its place, and the room key is the one a client in the room already holds. Sealing keeps the colour and the coordinate from relays and from anyone who has not reached the room. It is not privacy: the room's key costs about 30 ms to derive.
+- **No proof of presence** (arkinox, 2026-12-15: "it isnt necessary for the owner to be in the room, but the ui limits it so they can only be placed locally by traditional means.. aurora can be muted as well as their owners, and the first one wins so they cant be griefed if they already exist"). An earlier draft signed a marker action on the owner's chain at each placement, so that placing behind one's own head was a fork. It cost a signature per placement, a relay query per Aurora for every reader, and a dependency on the chain for a sky. The ruling trades all of it for three simpler things: clients place locally, the first Aurora cannot be griefed by a later one, and a mute answers the rest.
+- **The placement time is the first version's own `created_at`.** It needs nothing outside the event, and a colour change carries it forward, so changing the colour never moves an Aurora in the order. It can be backdated (§8.8.5), and the ruling is that a mute is the remedy. A witness of time, such as an OpenTimestamps proof (NIP-03) or a relay that refuses old `created_at` values, would bound it; neither is part of this revision.
+- **Ties go to the lower pubkey.** Two Auroras of one room with the same `placed` need a tie-break that every reader computes from what it holds. The first version's id would be one, but a relay keeps only the newest version of an address, so after a colour change most readers never see the first version. The owner's pubkey is on every version, and an owner has one Aurora per room, so the pubkey decides every tie. It favours some pubkeys over others in ties, but a tie needs two placements in the same second, and anyone can claim an earlier second anyway.
+- **60 seconds.** The fade and the limit on colour changes are the same length on purpose: a script that steps the colour once a minute gets a sky that is always moving smoothly, with no pause at each step and no visible corner, and a sunrise over half an hour takes thirty steps. A fade of a few seconds would make every step a visible pulse. A fade longer than the limit would leave the sky always behind its owner's colour. A person who changes the colour by hand sees it settle within a minute; the picker shows the colour at once.
+- **A relative luminance of 0.10.** The cap is set by the HUD: white text over the brightest point keeps a contrast of 7 to 1. At the cap a saturated colour still reads plainly as that colour, and a dark one is drawn as written.
+- **The numbers.** The 60-second fade, one change a minute, the 0.10 cap, the 1/16 horizon, the 8% shimmer with no cycle under 10 seconds and 64 Auroras per room are arkinox's of 2026-12-15, accepted as proposed and to be tuned in testing before this DECK leaves draft. Every reader should share them, so that viewers of one room see one sky.
+- **The recipe** is the owner's own (arkinox, 2026-12-15), the same from every side. It gives Driftsilt its first use in a recipe.
+
 ## 9. Inventory (non-normative)
 
 What a player carries is not part of this DECK, exactly as DECK-0009 §9 says of blocks, and as ADR-0001 of the ONOSENDAI project records (arkinox, 2026-11-25). A client keeps, on the device and per identity, on the honor system:
@@ -614,6 +827,8 @@ Nothing checks any of it. A modified client can give itself every block, every c
 
 The canonical relay, `wss://relay.onosendai.tech`, accepts a kind only once it is on its whitelist. Since cyberspace-relay #52 (merged `d6eaf1e`, 2026-11-27) it accepts `kind 33343` with a cap of 106,496 bytes, and refuses `kind 3343` published on its own, as §7.1 and the rule above say.
 
+**The Aurora (normative for relays that accept `kind 33344`).** `kind 33344` is addressable, and a relay keeps the newest event per `(pubkey, kind, d)`. An Aurora is small: well under 1,024 bytes. A relay SHOULD NOT require NIP-42 authentication to read it, because a viewer asks for a room's Auroras as it enters the room. Placing an Aurora publishes nothing else. The canonical relay does not accept `kind 33344` yet: it needs a line under `# Cyberspace` in `deploy/onosendai/whitelist.yml` of cyberspace-relay, a row in the kinds table of `deploy/onosendai/README.md` and an entry in `config/deploy_onosendai_test.go`, in the same change as the first client that publishes it (arkinox, 2026-11-05). This draft does not change the relay.
+
 **The relay cap (non-normative arithmetic).** A record's canonical serialization is at most 98,304 bytes (§5.2). A relay that escapes characters NIP-01 does not can count it as longer, but only in free text, since every other value is ASCII hex, digits, a fixed word or base64. Free text is at most 64 + 280 + 280 + 64 = 688 characters (§5.3; the `alt` is at most 280 bytes, so at most 280 characters). The worst character costs 4 bytes in UTF-8 and 12 when a relay writes it as a pair of `\u` escapes, 8 bytes more; `<`, `>` and `&` written as six-byte escapes cost 5 more. So a valid record is at most 98,304 + 8 × 688 = 103,808 bytes as any such relay counts it, under 106,496.
 
 ## 11. Test vectors
@@ -623,9 +838,9 @@ The canonical relay, `wss://relay.onosendai.tech`, accepts a kind only once it i
 | Section | What it holds |
 |---|---|
 | `constants` | the domain label as text and hex, the rounds, the key length, the reach with the Compiler (16) and bare-handed (3), the largest side, the record cap and the two kinds |
-| `arrangements` | arrangements given by their box and cells, each with its encoding (in full, or its length and SHA-256 when it is too long to print), its key and its lookup: the Compiler's recipe; the same T upside down; the same T turned a quarter turn about Y, its head along Z; the Quarry Charge's recipe, its mirror image across X (a different key) and its mirror image across Z (the same key); one Gridstone; an L of 4 Ferrovein, the same L turned a quarter turn about Y, and the same L mirrored across X (three different keys); a hollow 3 by 3 by 3 cube of Gridstone and the solid cube (a hollow and a solid differ); two blocks joined only at a corner; an arrangement with a special id (197) and an extension id (300); and a diagonal of 16 blocks through a 16 by 16 by 16 box, each touching the next only at a corner, the longest encoding without a lock |
+| `arrangements` | arrangements given by their box and cells, each with its encoding (in full, or its length and SHA-256 when it is too long to print), its key and its lookup: the Compiler's recipe; the same T upside down; the same T turned a quarter turn about Y, its head along Z; the Quarry Charge's recipe, its mirror image across X (a different key) and its mirror image across Z (the same key); the Aurora's recipe, the same upside down (a different key) and turned a quarter turn about Y (the same key); one Gridstone; an L of 4 Ferrovein, the same L turned a quarter turn about Y, and the same L mirrored across X (three different keys); a hollow 3 by 3 by 3 cube of Gridstone and the solid cube (a hollow and a solid differ); two blocks joined only at a corner; an arrangement with a special id (197) and an extension id (300); and a diagonal of 16 blocks through a 16 by 16 by 16 box, each touching the next only at a corner, the longest encoding without a lock |
 | `location` | the Compiler's recipe built inside the chunk at (0, 0, 0), the region of height 5 at the origin (DECK-0009's origin chunk, whose lookup id is `3c5d8c49...c649`): the region's base, `region_n`, key and lookup id, the location encoding's length and SHA-256, its key and its lookup. Also the same recipe at height 6, which differs, and a box that straddles a border of height 5 regions and so has no location encoding there |
-| `gather` | worlds of occupied cells, each with a hit cell, whether the hand is bare, and what the smash gathers: the reach, the group, its extent, whether it is isolated, the occupied cells that spoil isolation (`intruders`: the occupied cells outside the group that touch one of its blocks, which are always just outside the window), whether the group is the arrangement, and, when it is, the box and the lookup. The cases: the Compiler's recipe struck on each of its five blocks, with the Compiler and bare-handed (ten cases, one arrangement and one lookup); the recipe with a stray block touching it only at a corner (an arrangement with a different lookup); with a block two cells above it (still the recipe); with a block at (-1, 0, 1) relative to its box, and another at (3, 0, 1), each inside the box grown by one but touching nothing (still the recipe); an L with a block in its notch that touches nothing (an arrangement); a floating island of nine natural Gridstone, given with the generated ground it equals (natural only, no arrangement), and the same island with one placed Glowcore (an arrangement); a 16-cell row struck at either end (one arrangement, one lookup); a 17-cell row struck in the middle (isolated, but too long); a 40-cell row struck in the middle (the window holds 31 of it: not isolated, too long); bare-handed, the Quarry Charge's recipe and a player's L of four (both arrangements: a bare hand compiles anything within its reach), a 3-cell row struck at an end (an arrangement) and a 4-cell row struck at an end (not isolated); and two columns joined only by a bridge outside the window |
+| `gather` | worlds of occupied cells, each with a hit cell, whether the hand is bare, and what the smash gathers: the reach, the group, its extent, whether it is isolated, the occupied cells that spoil isolation (`intruders`: the occupied cells outside the group that touch one of its blocks, which are always just outside the window), whether the group is the arrangement, and, when it is, the box and the lookup. The cases: the Compiler's recipe struck on each of its five blocks, with the Compiler and bare-handed (ten cases, one arrangement and one lookup); the recipe with a stray block touching it only at a corner (an arrangement with a different lookup); with a block two cells above it (still the recipe); with a block at (-1, 0, 1) relative to its box, and another at (3, 0, 1), each inside the box grown by one but touching nothing (still the recipe); an L with a block in its notch that touches nothing (an arrangement); a floating island of nine natural Gridstone, given with the generated ground it equals (natural only, no arrangement), and the same island with one placed Glowcore (an arrangement); a 16-cell row struck at either end (one arrangement, one lookup); a 17-cell row struck in the middle (isolated, but too long); a 40-cell row struck in the middle (the window holds 31 of it: not isolated, too long); bare-handed, the Quarry Charge's recipe, the Aurora's recipe struck on a top corner Prismite, and a player's L of four (all arrangements: a bare hand compiles anything within its reach), a 3-cell row struck at an end (an arrangement) and a 4-cell row struck at an end (not isolated); and two columns joined only by a bridge outside the window |
 | `sheets` | the Compiler's recipe with every block revealed, with only the Glowcore revealed, and with nothing revealed: each sheet's `pal` and `cells`, and its expansion. Also sheets a reader MUST reject, each with the check it fails |
 | `record` | a record of the Compiler-shaped arrangement with a `sno` prize, signed with a test key, with only the Glowcore revealed and the prize as a description; its sheet, its prize plaintext, the AES-GCM nonce, the prize payload, its serialized length, and that the prize opens with the key and not with the key of the upside-down T. Also a location-locked record of the same arrangement at height 5, with silhouette views and the prize's name shown, whose prize does not open with the standard key; and records a reader MUST drop, each with the check it fails: a missing or unknown version, a `C` tag, a `client` tag, a `title` with an extra element, an unknown sheet field and an unknown prize field, a needless escape and a space in `content`, a tab in the title, a prize name too long and one empty after trimming, a wrong key mark, a hidden prize with text, a location lock with no height, an unused palette id, and one over the size cap (given by its length and hash) |
 | `card` | a card carrying that record, signed by the creator; a copy left by another key (§7.5), carrying the same record unchanged; a card whose record was altered, which a reader drops; and a card whose record is right but serialized with its fields in another order, which a reader drops because its `content` is not the canonical serialization |
@@ -638,6 +853,7 @@ Some single values, for a quick check:
 - The Quarry Charge's recipe: encoding of 80 bytes, key `4a98648039e97902a1e300ec678a4a2d37dfdebf177b8ef5d644343cad3819d9`, lookup `e12e7f66a13349efa89ad831967ef367411d0c9831081b8d420993c4afb46995`. Mirrored across X: lookup `614e4b49781d79c8cc034489eb9dac75963ab121230f0f41c671cc3fbe31fbf1`.
 - One Gridstone: encoding `435942455253504143455f424c55455052494e545f56310101010001` (28 bytes), lookup `31ad75408241a3fd7a5300c2196b0b0956e7edcdfa6f87e15e1948c012074e30`.
 - The Compiler's recipe with a location lock at height 5, built in the origin chunk: encoding of 76 bytes, lookup `f34610ca40eac005349fc2d088c3a01766bdaf354c89bae876915ae327f7d3b8`.
+- The Aurora's recipe (§8.7): encoding of 80 bytes, key `7d2a621d01796534ff928fba303dd18c943705bc9e9033c1e80aff80da0ac07e`, lookup `7a3cf68036b4b6d9c897a68e3edb979acde394ca5326244965a096815fc6d96d`. Upside down: lookup `ef8bd2d068e26a799baaf201841028da7106b3c5c7d3447600f4110a54c21637`.
 
 ## 12. Security and privacy considerations
 
@@ -654,13 +870,19 @@ Some single values, for a quick check:
 - **Cards are not secret.** The record a card carries is public (§5.7). Finding a card is how blueprints reach people in play, not a lock on the record.
 - **Oversized and malformed records** are dropped by every reader (§5.2, §5.4), alone, and the cards that carry them with them.
 - **Pictures fetch nothing.** Views are data URIs (§5.3), so drawing a record's prize hints tells no server who looked.
+- **Placing from afar.** Nothing proves that an Aurora's owner stood in its room (arkinox, 2026-12-15). Clients place an Aurora only where their user stands (§8.8.3), but a modified client can place one in any room whose key it derives. It still cannot displace an Aurora that already stands there, because the first one wins (§8.8.8). A viewer who does not want it mutes it or its owner.
+- **Backdating.** The order of §8.8.8 is as strong as the placement time, which is the first version's `created_at` and so whatever its signer wrote. An owner can backdate it and claim to have placed first in a room where someone else did. Nothing in this revision guards against it (arkinox, 2026-12-15). Muting the Aurora or its owner removes it from that viewer's order, and the viewer sees the next.
+- **Holding a room.** An Aurora has no expiry (arkinox, 2026-12-11), so the first one placed in a room stays first until its owner picks it up, even if its owner never returns. That is the ruling. A viewer who does not want a stranger's sky mutes the stranger, and anyone may place their own and see that instead.
+- **Strobing.** Readers apply at most one change of an Aurora a minute and fade every change over a minute (§8.8.9, §8.8.10), so no script can flash a room's sky, however often it publishes. The brightness cap (§8.8.9) holds at every moment, so no colour can glare.
+- **What an Aurora says.** Its public tags say only that its owner has an Aurora in the room with that `lookup_id`, and its `created_at` when each version was signed. Placing writes nothing to the owner's movement chain, so nothing public says where the owner stood. Nothing it publishes says anything about where a rare block is (§8.8.11). A colour is six hex digits and carries no text.
+- **Replays.** Anyone can publish an older version of an Aurora again. Relays and readers keep the newest version per address, and a reader that saw an out version never counts a standing version at that address that is not later than it (§8.8.6), so a replay can neither stand a picked-up Aurora nor bring back an old colour.
 
 ## 13. Out of scope (non-normative)
 
 - **Paid blueprints.** A purchase secret, delivered by Fanfares, mixed into the key as a third kind of lock, so that a non-buyer who guesses the shape cannot find or open it. It needs a Fanfares team ruling and its content policy (no adult content).
 - **Crew-only locks**, a secret shared with a crew and mixed into the key.
 - **The turntable**, a low-detail grey model of the prize that the finder can turn.
-- **Made blocks, and tools beyond the Compiler and the Quarry Charge, as prizes**, with the starter recipes that yield them (Lumen brick, Glassteel, the wide pick and the rest of the design page), once made block ids (DECK-0009 §2.3, ids 64 to 191) and tool names are allocated.
+- **Made blocks, and tools beyond the Compiler, the Quarry Charge and the Aurora, as prizes**, with the starter recipes that yield them (Lumen brick, Glassteel, the wide pick and the rest of the design page), once made block ids (DECK-0009 §2.3, ids 64 to 191) and tool names are allocated.
 - **Wake recipes**, structures that are tapped to start working rather than smashed (a kiln, a cabinet, a beacon). They delete nothing, so they are not blueprints in this DECK's sense.
 - **"Built it" notes**, public proof that someone built a blueprint (a hash of the key and the builder's pubkey), for build counts and, later, ratings. Ratings are parked (arkinox, 2026-11-26).
 - **More hints**: block counts, a palette, riddles, blocks revealed at a Bitcoin block height, and partial checks that smash part of a build alone. Whatever is added, an automatic "you are getting closer" signal stays out, because it would be an answer key that guessers could climb one cell at a time.
@@ -685,9 +907,13 @@ Each of these was decided by Claude on delegation while writing this draft, and 
 13. **Strict records** (§5.1 to §5.4): unknown tags and fields fail the record, the sheet and a card's record are written without needless escapes, and free text holds no control characters, so that the size of every card is bounded (§5.2). A malformed prize `name` fails the record rather than being ignored.
 14. **The bare hand's reach** is 3 (§8.2), so its window is 5 cells on each axis, and it compiles any arrangement at most 3 cells on every axis, from any of its blocks: the game recipes and player blueprints alike (arkinox, 2026-11-27 and 2026-11-28). The Compiler extends the reach to 16 (§8.1).
 15. **Natural ground is never a construction** (ruled by arkinox, 2026-11-28): an arrangement holds at least one block that differs from the generated ground (§4.2). Natural blocks still count inside a construction that holds a changed block.
+16. **The Aurora's tie-break** (§8.8.8): two Auroras of a room with the same placement time are ordered by the lower owner pubkey. The first version's id would also be deterministic, but relays keep only the newest version of an address, so most readers never hold it once the colour has changed.
+17. **Which 64 Auroras a reader checks** (§8.8.8): the oldest 64 newest versions by `created_at`, after mutes, with the viewer's own always checked. `placed` is sealed, so a reader cannot order a room before opening its Auroras, and some order has to be fixed for every reader to agree.
+18. **The relay whitelist for `kind 33344`** (§10): `relay.onosendai.tech` does not accept it yet. Adding it waits for the owner's go, and goes in the same change as the first client that publishes an Aurora.
+19. **Muting one Aurora** (§8.8.8) with an `a` tag in the NIP-51 mute list, beside the `p` that mutes its owner. The owner ruled that both can be muted; the tag is this draft's choice.
 
 ## 15. Implementations (non-normative)
 
 - `blueprints-reference.mjs` (this directory): the encoding, key and lookup, gathering and isolation, regions for the location lock, the sheet and its runs, the prize seal, the record's own checks and the order of §6.2, in JavaScript with no dependencies beyond `node:crypto`.
 - An implementation in Python written by an independent reviewer from the prose of §3, §4 and §5.3 alone, before seeing the reference code, the generator or the vectors, which reproduced every encoding, key and lookup in `arrangements` and `location`, every case in `gather`, and every accepted and rejected sheet in `sheets`: 35 cases, no mismatch (2026-11-27). Its notes on the prose were folded into this draft: the window's coverage (§4.1), one height on all axes and the cost of high heights (§3.5), world coordinates of a smashed box (§3.5), and the spelling of integers and runs (§5.3). Its gathering follows the first draft's window (the hit's minus 8 to plus 7), which the owner's rule of 2026-11-27 replaced (§4.1), so it no longer reproduces the `gather` cases; everything else still matches.
-- ONOSENDAI: in progress, in parallel with this draft.
+- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.
