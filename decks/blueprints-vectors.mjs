@@ -61,6 +61,9 @@ const arrangements = [
   arrVector('quarry-charge', 'The Quarry Charge\'s recipe (§8.5): a cross of seven, Umberslate below and above a Ferrovein, Rustband on -X, -Z and +Z, Cinderrock on +X. Box 3 by 3 by 3.', B.QUARRY_CHARGE_RECIPE),
   arrVector('quarry-charge-mirrored-x', 'The Quarry Charge mirrored across X: the Cinderrock on -X and a Rustband on +X. A different arrangement; it compiles nothing.', B.QUARRY_CHARGE_RECIPE.map(([x, y, z, id]) => [2 - x, y, z, id])),
   arrVector('quarry-charge-mirrored-z', 'The Quarry Charge mirrored across Z: it swaps two Rustband, so it is the same arrangement as the recipe.', B.QUARRY_CHARGE_RECIPE.map(([x, y, z, id]) => [x, y, 2 - z, id]), { dup: true }),
+  arrVector('aurora', 'The Aurora\'s recipe (§8.7): a ring of eight Driftsilt around a Glowcore, above it a ring of eight Rimeglass around the Auroric, and a Prismite on each top corner. Box 3 by 3 by 3, 22 blocks.', B.AURORA_RECIPE),
+  arrVector('aurora-upside-down', 'The Aurora\'s recipe upside down, the Prismite at the bottom: a different arrangement; it compiles nothing.', B.AURORA_RECIPE.map(([x, y, z, id]) => [x, 2 - y, z, id])),
+  arrVector('aurora-turned', 'The Aurora\'s recipe turned a quarter turn about Y: every quarter turn about Y and every mirror across X or Z gives the same arrangement as the recipe.', B.AURORA_RECIPE.map(([x, y, z, id]) => [z, y, 2 - x, id])),
   arrVector('one-gridstone', 'A single Gridstone: the shortest encoding, 28 bytes.', [[0, 0, 0, G]]),
   arrVector('L', 'Four Ferrovein in an L in the XZ plane: three along X, one more along Z at the +X end.', L),
   arrVector('L-turned', 'The L turned a quarter turn about Y: a different key (§3.1).', Lturned),
@@ -75,8 +78,14 @@ const byName = Object.fromEntries(arrangements.map((a) => [a.name, a]))
 const qc = arrangements.find((a) => a.name === 'quarry-charge')
 check(arrangements.find((a) => a.name === 'quarry-charge-mirrored-x').lookup !== qc.lookup, 'the Quarry Charge mirrored across X differs')
 check(arrangements.find((a) => a.name === 'quarry-charge-mirrored-z').lookup === qc.lookup, 'the Quarry Charge mirrored across Z is the same')
-check(new Set(arrangements.filter((a) => a.name !== 'quarry-charge-mirrored-z').map((a) => a.lookup)).size === arrangements.length - 1, 'every other lookup differs')
+const aur = arrangements.find((a) => a.name === 'aurora')
+check(arrangements.find((a) => a.name === 'aurora-upside-down').lookup !== aur.lookup, 'the Aurora upside down differs')
+check(arrangements.find((a) => a.name === 'aurora-turned').lookup === aur.lookup, 'the Aurora turned is the same')
+const SAME = ['quarry-charge-mirrored-z', 'aurora-turned']
+check(new Set(arrangements.filter((a) => !SAME.includes(a.name)).map((a) => a.lookup)).size === arrangements.length - SAME.length, 'every other lookup differs')
 check(B.readPrize(B.GAME_RECIPES[1].prize, true)?.count === 7 && B.readPrize(B.GAME_RECIPES[1].prize, false) === null, 'a tool prize only from a game recipe')
+check(B.readPrize(B.GAME_RECIPES[2].prize, true)?.tool === 'aurora' && B.readPrize(B.GAME_RECIPES[2].prize, false) === null, 'the Aurora only from its game recipe')
+check(aur.lookup === '7a3cf68036b4b6d9c897a68e3edb979acde394ca5326244965a096815fc6d96d', 'aurora lookup')
 check(byName.compiler.lookup === '84b131f9c9fd4fe30f118e8c115e7dfd86c7debd3d2f7cef26ddddae053f8564', 'compiler lookup')
 
 // ---------- location ----------
@@ -142,6 +151,7 @@ const gatherCases = [
   gatherVector('T-bare-glowcore', 'The Compiler\'s recipe in open air (handle (101, 50..51, 200), head (100..102, 52, 200)), struck bare-handed (reach 3, window 5 cells) on its Glowcore: the whole T, isolated, the recipe\'s lookup.', comp, [101, 52, 200], { bare: true, isolated: true, arrangement: true, group: 5, lookup: byName.compiler.lookup }),
   gatherVector('T-bare-right-rustband', 'The Compiler\'s recipe in open air (handle (101, 50..51, 200), head (100..102, 52, 200)), struck bare-handed (reach 3, window 5 cells) on its right Rustband: the whole T, isolated, the recipe\'s lookup.', comp, [102, 52, 200], { bare: true, isolated: true, arrangement: true, group: 5, lookup: byName.compiler.lookup }),
   gatherVector('quarry-charge-bare', 'The Quarry Charge\'s recipe at (200..202, 50..52, 200..202), struck bare-handed on its Cinderrock: 3 by 3 by 3 fits the bare reach, so it is an arrangement with the recipe\'s lookup; a bare hand compiles any arrangement within its reach (§8.2).', placed(B.QUARRY_CHARGE_RECIPE, 200, 50, 200), [202, 51, 201], { bare: true, isolated: true, arrangement: true, group: 7, lookup: byName['quarry-charge'].lookup }),
+  gatherVector('aurora-bare', 'The Aurora\'s recipe at (300..302, 60..62, 300..302), struck bare-handed on its Prismite at the top +X +Z corner: 3 by 3 by 3 fits the bare reach, so it is an arrangement with the recipe\'s lookup (§8.2, §8.7).', placed(B.AURORA_RECIPE, 300, 60, 300), [302, 62, 302], { bare: true, isolated: true, arrangement: true, group: 22, lookup: byName.aurora.lookup }),
   gatherVector('bare-player-L', 'A player\'s L of four Ferrovein, 3 by 1 by 2, struck bare-handed on its corner: an arrangement within the bare reach, with the lookup of the arrangement L.', placed(L, 300, 50, 300), [302, 50, 300], { bare: true, isolated: true, arrangement: true, group: 4, lookup: byName.L.lookup }),
   gatherVector('compiler-corner-stray', 'A Driftsilt (3) at (102, 49, 201), touching the T only at a corner of the lower Ferrovein: in the group, isolated, an arrangement with a different lookup.', [...comp, [102, 49, 201, 3]], [101, 50, 200], { isolated: true, arrangement: true, group: 6 }),
   gatherVector('compiler-clear-above', 'A Gridstone at (101, 54, 200), two cells above the Glowcore: it touches no block of the T, so it is not in the group and does not matter; still the recipe.', [...comp, [101, 54, 200, G]], [101, 50, 200], { isolated: true, arrangement: true, group: 5, lookup: byName.compiler.lookup }),

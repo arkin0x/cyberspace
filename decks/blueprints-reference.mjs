@@ -27,7 +27,7 @@ export const VIEW_MAX_CHARS = 16384
 export const VIEWS = ['x', 'y', 'z', 'iso']
 export const REVEALS = ['hidden', 'description', 'silhouette', 'render']
 export const PRIZE_MARK = 'cyberspace:blueprint'
-export const TOOLS = ['compiler', 'quarry-charge']
+export const TOOLS = ['compiler', 'quarry-charge', 'aurora']
 export const AXIS_BITS = 85n
 export const AXIS_MASK = (1n << AXIS_BITS) - 1n
 
@@ -46,10 +46,19 @@ export const QUARRY_CHARGE_RECIPE = [
   [1, 1, 0, 5], [0, 1, 1, 5], [1, 1, 1, 40], [2, 1, 1, 7], [1, 1, 2, 5],
   [1, 2, 1, 2],
 ]
+// The Aurora's recipe (DECK-0010 §8.7, owner 2026-12-15): 22 blocks in a 3 by 3 by 3 box. The lowest layer is a
+// ring of eight Driftsilt (3) around a Glowcore (42); the middle layer a ring of eight Rimeglass (10) around
+// the Auroric (194); the top layer a Prismite (8) on each of its four corners.
+export const AURORA_RECIPE = [
+  [0, 0, 0, 3], [1, 0, 0, 3], [2, 0, 0, 3], [0, 0, 1, 3], [1, 0, 1, 42], [2, 0, 1, 3], [0, 0, 2, 3], [1, 0, 2, 3], [2, 0, 2, 3],
+  [0, 1, 0, 10], [1, 1, 0, 10], [2, 1, 0, 10], [0, 1, 1, 10], [1, 1, 1, 194], [2, 1, 1, 10], [0, 1, 2, 10], [1, 1, 2, 10], [2, 1, 2, 10],
+  [0, 2, 0, 8], [2, 2, 0, 8], [0, 2, 2, 8], [2, 2, 2, 8],
+]
 // The game recipes (§8.4): the only blueprints whose prize may be a tool.
 export const GAME_RECIPES = [
   { name: 'compiler', cells: COMPILER_RECIPE, prize: { type: 'tool', tool: 'compiler' } },
   { name: 'quarry-charge', cells: QUARRY_CHARGE_RECIPE, prize: { type: 'tool', tool: 'quarry-charge', count: 7 } },
+  { name: 'aurora', cells: AURORA_RECIPE, prize: { type: 'tool', tool: 'aurora' } },
 ]
 
 // ---------- primitives ----------
