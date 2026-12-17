@@ -27,7 +27,7 @@ export const VIEW_MAX_CHARS = 16384
 export const VIEWS = ['x', 'y', 'z', 'iso']
 export const REVEALS = ['hidden', 'description', 'silhouette', 'render']
 export const PRIZE_MARK = 'cyberspace:blueprint'
-export const TOOLS = ['compiler', 'quarry-charge', 'aurora']
+export const TOOLS = ['compiler', 'quarry-charge', 'aurora', 'swarm-pod', 'missile']
 export const AXIS_BITS = 85n
 export const AXIS_MASK = (1n << AXIS_BITS) - 1n
 
@@ -54,11 +54,33 @@ export const AURORA_RECIPE = [
   [0, 1, 0, 10], [1, 1, 0, 10], [2, 1, 0, 10], [0, 1, 1, 10], [1, 1, 1, 194], [2, 1, 1, 10], [0, 1, 2, 10], [1, 1, 2, 10], [2, 1, 2, 10],
   [0, 2, 0, 8], [2, 2, 0, 8], [0, 2, 2, 8], [2, 2, 2, 8],
 ]
+// The Swarm Pod's recipe (DECK-0010 §8.9, owner 2026-12-14): 44 blocks in a box 11 (X) by 4 (Y) by 5 (Z), the same
+// across X. A backpack at the centre: a frame of Gridstone (1) round an open slot, a Chronite (195) at its back,
+// Basaltine (9) either side of it and behind it, a Cobaltine (41) and a Glowcore (42) stacked above the one behind, and
+// Magmaflow (12) under its sides. A launcher either side, joined to it by an arm of two Gridstone: a Magmaflow under a
+// plus of five Basaltine, capped with a plus of five Prismite (8). Rows are the owner's layers y = 0 to 3, each from
+// z = 4 (sunward) down to z = 0, x = 0 to 10 left to right.
+const POD_LETTERS = { G: 1, B: 9, P: 8, M: 12, C: 195, O: 41, W: 42 }
+const POD_LAYERS = [
+  ['.....G.....', '.....G.....', '....GGG....', '....M.M....', '...........'],
+  ['.....G.....', '....G.G....', '....G.G....', '.M.GBCBG.M.', '.....B.....'],
+  ['...........', '...........', '.B.......B.', 'BBBG...GBBB', '.B...O...B.'],
+  ['...........', '...........', '.P.......P.', 'PPP.....PPP', '.P...W...P.'],
+]
+export const SWARM_POD_RECIPE = POD_LAYERS.flatMap((rows, y) => rows.flatMap((row, i) =>
+  [...row].flatMap((ch, x) => (ch === '.' ? [] : [[x, y, rows.length - 1 - i, POD_LETTERS[ch]]]))))
+// The Missile's recipe (DECK-0010 §8.10, owner 2026-12-14): a column of four, bottom to top Cinderrock (7),
+// Basaltine (9), Frostshale (6) and Prismite (8).
+export const MISSILE_RECIPE = [
+  [0, 0, 0, 7], [0, 1, 0, 9], [0, 2, 0, 6], [0, 3, 0, 8],
+]
 // The game recipes (§8.4): the only blueprints whose prize may be a tool.
 export const GAME_RECIPES = [
   { name: 'compiler', cells: COMPILER_RECIPE, prize: { type: 'tool', tool: 'compiler' } },
   { name: 'quarry-charge', cells: QUARRY_CHARGE_RECIPE, prize: { type: 'tool', tool: 'quarry-charge', count: 7 } },
   { name: 'aurora', cells: AURORA_RECIPE, prize: { type: 'tool', tool: 'aurora' } },
+  { name: 'swarm-pod', cells: SWARM_POD_RECIPE, prize: { type: 'tool', tool: 'swarm-pod' } },
+  { name: 'missile', cells: MISSILE_RECIPE, prize: { type: 'tool', tool: 'missile', count: 10 } },
 ]
 
 // ---------- primitives ----------

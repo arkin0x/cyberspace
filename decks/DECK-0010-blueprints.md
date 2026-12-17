@@ -20,6 +20,8 @@ A smash always deletes the blocks it takes, whether or not they made a blueprint
 
 This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrangement as the key, PBKDF2-SHA256 at 500,000 rounds with a fixed versioned salt, fixed world axes, touching through faces, edges and corners, the reach of a smash (16 cells with the Compiler, 3 bare-handed) and that striking any block of a correct construction compiles it, the Compiler's silence before a smash, one data model with three settings, cards found like key items, re-hiding by finders with the creator's credit kept, and the Compiler's own recipe. Its §8.7 and §8.8 write down arkinox's rulings of 2026-12-11 and 2026-12-15 on the **Aurora**, a game recipe of the owner's design with an Auroric at its heart, whose prize, placed, sets the sky of the room it stands in (`kind 33344`): placing is one event with no proof of presence, the first Aurora placed in a room is the one everyone sees, and a mute is the remedy for abuse.
 
+Its §8.9 to §8.11 write down arkinox's rulings of 2026-12-14 on the **Swarm Pod** and its **missiles**: two more game recipes, each too large for a bare hand, so each needs the Compiler. The pod is a held tool that fires missiles; one compile of the missile's recipe makes ten.
+
 **Defined here:**
 
 | Thing | Value |
@@ -32,11 +34,12 @@ This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrang
 | The card | `kind 3343`, a bag item or chest entry, signed by whoever placed it, whose `content` is the creator's signed record (§7) |
 | The Compiler | a held tool, kept on the device, made only from its own recipe; it extends a smash's reach from 3 to 16 (§8) |
 | A starter recipe | a blueprint whose record reveals every block, so that its arrangement is public (§8.4) |
-| A game recipe | a starter recipe this DECK defines, which every client knows built in and which alone may yield a tool: the Compiler's (§8.3), the Quarry Charge's (§8.5) and the Aurora's (§8.7) |
+| A game recipe | a starter recipe this DECK defines, which every client knows built in and which alone may yield a tool: the Compiler's (§8.3), the Quarry Charge's (§8.5), the Aurora's (§8.7), the Swarm Pod's (§8.9) and the Missile's (§8.10) |
 | The Aurora | a held item from its own recipe; placed, it sets the sky of its height 12 room to a gradient in its owner's colour until its owner picks it up (§8.8) |
 | The Aurora's event | `kind 33344`, addressable, `d` = the room's `lookup_id`, sealed with the room key; one per owner per room, replaced by every colour change, ended by an out version (§8.8.4). Placing is publishing its first version, and nothing else (§8.8.3) |
 | The placement time | `placed`, the `created_at` of an Aurora's first version, carried forward by every colour change; the signer's own claim, which can be backdated (§8.8.5) |
 | The first Aurora | of a room's standing, valid Auroras that the viewer has not muted, the one with the earliest placement time, then the lower owner pubkey; the sky every viewer without an Aurora of their own in the room sees (§8.8.8) |
+| The Swarm Pod and missiles | a held tool and a count of missiles for it, each from its own recipe, which only the Compiler compiles; how they behave is the client's (§8.9 to §8.11) |
 
 ## Terms
 
@@ -374,7 +377,7 @@ The prize is a JSON object, UTF-8, sealed with the key under the cipher of `CYBE
 | `type` | Fields | The prize |
 |---|---|---|
 | `"sno"` | `payload`: a SNO object payload (DECK-0003 §1.1) | the object. A reader validates the payload as DECK-0003 §1.9 says. The pubkey that counts for its objects table (DECK-0003 §1.10) is the record's creator |
-| `"tool"` | `tool`: `"compiler"`, `"quarry-charge"` or `"aurora"`; `count`: OPTIONAL, a positive integer, 1 when absent | that many of the tool: the Compiler (§8.3), Quarry Charges (§8.5), or Auroras (§8.7, §8.8). A tool prize is honoured only from a game recipe (§8.4) |
+| `"tool"` | `tool`: `"compiler"`, `"quarry-charge"`, `"aurora"`, `"swarm-pod"` or `"missile"`; `count`: OPTIONAL, a positive integer, 1 when absent | that many of the tool: the Compiler (§8.3), Quarry Charges (§8.5), Auroras (§8.7, §8.8), Swarm Pods (§8.9), or missiles (§8.10). A tool prize is honoured only from a game recipe (§8.4) |
 
 A reader MUST keep a prize whose `type` or `tool` it does not know, and say that it holds a prize it cannot show, because a later revision may define it. Made blocks as prizes, and other tools, are for later revisions (§13).
 
@@ -414,7 +417,7 @@ For each lookup it computed, the smasher's client gathers the candidate records:
 
 Every prize that opens is the smasher's. A client SHOULD show all of them, in the order of §6.2 (arkinox, 2026-11-27: several prizes from one smash should feel abundant). It MAY present them in a picker when there are more than 8. It MAY bound how many records it fetches for one lookup, to bound the work of one smash, and SHOULD then say that there are more.
 
-The lookups of the game recipes (§8.4) are the exception. A smash whose lookup is a game recipe's yields that recipe's prize from the client's own copy of the recipe: the Compiler (§8.3), seven Quarry Charges (§8.5), or an Aurora (§8.7). The client SHOULD ignore records from relays under a game recipe's lookup, so that nobody can attach a stranger's prize to every player's game recipe.
+The lookups of the game recipes (§8.4) are the exception. A smash whose lookup is a game recipe's yields that recipe's prize from the client's own copy of the recipe: the Compiler (§8.3), seven Quarry Charges (§8.5), an Aurora (§8.7), a Swarm Pod (§8.9), or ten missiles (§8.10). The client SHOULD ignore records from relays under a game recipe's lookup, so that nobody can attach a stranger's prize to every player's game recipe.
 
 ### 6.2 Order
 
@@ -510,7 +513,7 @@ A **bare-hand smash** is a smash made with no Compiler in hand. A bare hand comp
 
 - A client SHOULD ask for a longer hold before a bare-hand smash strikes than with the Compiler. The suggested hold is 7 seconds (arkinox, 2026-11-27), a client's tuning like the Compiler's (§8.1).
 - A bare-hand smash has a reach of 3 (§4.1): its window is the 5 by 5 by 5 cells centred on the hit cell, and its arrangement is at most 3 cells on every axis. Otherwise it gathers, checks and deletes exactly as any smash does (§4.1 to §4.3), and makes the standard key and lookup of an arrangement.
-- Its arrangement is unsealed exactly as any smash's is (§6): the game recipes (§8.4) and every record whose arrangement is at most 3 cells on every axis compile bare-handed, player blueprints included. The Compiler's recipe (3 by 3 by 1), the Quarry Charge's (3 by 3 by 3) and the Aurora's (3 by 3 by 3) all fit.
+- Its arrangement is unsealed exactly as any smash's is (§6): the game recipes (§8.4) and every record whose arrangement is at most 3 cells on every axis compile bare-handed, player blueprints included. The Compiler's recipe (3 by 3 by 1), the Quarry Charge's (3 by 3 by 3) and the Aurora's (3 by 3 by 3) all fit. The Swarm Pod's (11 by 4 by 5) and the Missile's (1 by 4 by 1) do not: each needs the Compiler.
 - A group longer than 3 cells on an axis is not an arrangement for a bare hand (§4.2), so it compiles nothing, even when it would be an arrangement with the Compiler. A client MUST NOT tell its user, after such a smash, that the build would have compiled with the Compiler, which would be the pre-check that §4.4 forbids, after the fact.
 
 The long hold and the short reach are on purpose: they make the Compiler feel like an upgrade the moment a player has one.
@@ -550,17 +553,19 @@ A **starter recipe** is a blueprint whose arrangement is public: its record reve
 - A client MAY show the starter recipes it knows in a recipe book, whether or not its user holds a card for them.
 - A record of a starter recipe MAY be published and carried on cards like any record, for example the Compiler's recipe on a card in a tutorial chest. Under a game recipe's lookup, its prize is still the game recipe's own (§6.1).
 
-A **game recipe** is a starter recipe that this DECK defines. Every client that implements smashing knows each one built in: its arrangement, its lookup and its prize. Game recipes are the only blueprints whose prize may be a tool (§5.5). This revision defines three:
+A **game recipe** is a starter recipe that this DECK defines. Every client that implements smashing knows each one built in: its arrangement, its lookup and its prize. Game recipes are the only blueprints whose prize may be a tool (§5.5). This revision defines five:
 
 | Game recipe | Box (X, Y, Z) | Prize | Section |
 |---|---|---|---|
 | The Compiler | 3, 3, 1 | `{"type": "tool", "tool": "compiler"}` | §8.3 |
 | The Quarry Charge | 3, 3, 3 | `{"type": "tool", "tool": "quarry-charge", "count": 7}` | §8.5 |
 | The Aurora | 3, 3, 3 | `{"type": "tool", "tool": "aurora"}` | §8.7 |
+| The Swarm Pod | 11, 4, 5 | `{"type": "tool", "tool": "swarm-pod"}` | §8.9 |
+| The Missile | 1, 4, 1 | `{"type": "tool", "tool": "missile", "count": 10}` | §8.10 |
 
 A later revision may add game recipes. Each one needs a tool or a prize of its own defined in §5.5, a lookup that no other game recipe has, and a section here. Further starter recipes whose prizes are made blocks come with the revisions that define made blocks (§13).
 
-**Showing game recipes (non-normative).** A client may hold a game recipe back from its recipe book until its user is ready for it. ONOSENDAI shows a game recipe's blueprint to a player once they have collected any one of its block types (arkinox, 2026-11-27). Holding it back hides nothing: the arrangement is in this DECK.
+**Showing game recipes (non-normative).** A client may hold a game recipe back from its recipe book until its user is ready for it. ONOSENDAI shows a game recipe's blueprint to a player once they have collected any one of its block types (arkinox, 2026-11-27), with two exceptions. It shows the Swarm Pod's once the player has collected a Chronite, because Gridstone is everywhere and the usual rule would show it to everyone at once; and it shows the Missile's once the player has made a Swarm Pod. Holding it back hides nothing: the arrangement is in this DECK.
 
 ### 8.5 The Quarry Charge's recipe (normative)
 
@@ -806,6 +811,106 @@ No proof that an Aurora was compiled is carried. The inventory is on the honor s
 - **The numbers.** The 60-second fade, one change a minute, the 0.10 cap, the 1/16 horizon, the 8% shimmer with no cycle under 10 seconds and 64 Auroras per room are arkinox's of 2026-12-15, accepted as proposed and to be tuned in testing before this DECK leaves draft. Every reader should share them, so that viewers of one room see one sky.
 - **The recipe** is the owner's own (arkinox, 2026-12-15), the same from every side. It gives Driftsilt its first use in a recipe.
 
+### 8.9 The Swarm Pod's recipe (normative)
+
+The owner's design (arkinox, 2026-12-14): 44 blocks in a box of 11 cells along X, 4 along Y and 5 along Z, in four layers. At the centre is a backpack: a frame of Gridstone (id 1) round an open slot, a Chronite (id 195) at its back, and above the cell behind the Chronite a Cobaltine (id 41) and then a Glowcore (id 42). On either side is a launcher, joined to the backpack by an arm of two Gridstone: a Magmaflow (id 12) under a plus of five Basaltine (id 9), capped with a plus of five Prismite (id 8). The backpack's back, with the Chronite, is toward −Z; its front is toward +Z, the sun. In box offsets `(x, y, z)`:
+
+| Cell | Block | Part |
+|---|---|---|
+| `(4, 0, 2)`, `(5, 0, 2)`, `(6, 0, 2)`, `(5, 0, 3)`, `(5, 0, 4)` | Gridstone, 1 | the backpack, under the frame |
+| `(4, 1, 2)`, `(6, 1, 2)`, `(4, 1, 3)`, `(6, 1, 3)`, `(5, 1, 4)` | Gridstone, 1 | the backpack, the frame round the open slot at `(5, 1, 2)` and `(5, 1, 3)` |
+| `(5, 1, 1)` | Chronite, 195 | the backpack, at its back |
+| `(4, 1, 1)`, `(6, 1, 1)`, `(5, 1, 0)` | Basaltine, 9 | the backpack, either side of the Chronite and behind it |
+| `(5, 2, 0)` | Cobaltine, 41 | the backpack, above the Basaltine behind |
+| `(5, 3, 0)` | Glowcore, 42 | the backpack, on top |
+| `(4, 0, 1)`, `(6, 0, 1)` | Magmaflow, 12 | under the backpack's sides |
+| `(3, 1, 1)`, `(3, 2, 1)`, `(7, 1, 1)`, `(7, 2, 1)` | Gridstone, 1 | the arms |
+| `(1, 1, 1)`, `(9, 1, 1)` | Magmaflow, 12 | the launchers' thrusters |
+| `(1, 2, 0)`, `(0, 2, 1)`, `(1, 2, 1)`, `(2, 2, 1)`, `(1, 2, 2)`, `(9, 2, 0)`, `(8, 2, 1)`, `(9, 2, 1)`, `(10, 2, 1)`, `(9, 2, 2)` | Basaltine, 9 | the launchers, a plus of five each |
+| `(1, 3, 0)`, `(0, 3, 1)`, `(1, 3, 1)`, `(2, 3, 1)`, `(1, 3, 2)`, `(9, 3, 0)`, `(8, 3, 1)`, `(9, 3, 1)`, `(10, 3, 1)`, `(9, 3, 2)` | Prismite, 8 | the launchers' caps, a plus of five each |
+
+Each layer drawn from above (looking along −Y, +X to the right, +Z up, the `y` view of §5.3), with `.` for an empty cell and a letter for each block: `G` Gridstone, `B` Basaltine, `P` Prismite, `M` Magmaflow, `C` Chronite, `O` Cobaltine, `W` Glowcore:
+
+```
+y = 0 (the lowest layer)
+z = 4   . . . . . G . . . . .
+z = 3   . . . . . G . . . . .
+z = 2   . . . . G G G . . . .
+z = 1   . . . . M . M . . . .
+z = 0   . . . . . . . . . . .
+x =     0 1 2 3 4 5 6 7 8 9 10
+
+y = 1
+z = 4   . . . . . G . . . . .
+z = 3   . . . . G . G . . . .
+z = 2   . . . . G . G . . . .
+z = 1   . M . G B C B G . M .
+z = 0   . . . . . B . . . . .
+x =     0 1 2 3 4 5 6 7 8 9 10
+
+y = 2
+z = 4   . . . . . . . . . . .
+z = 3   . . . . . . . . . . .
+z = 2   . B . . . . . . . B .
+z = 1   B B B G . . . G B B B
+z = 0   . B . . . O . . . B .
+x =     0 1 2 3 4 5 6 7 8 9 10
+
+y = 3 (the top layer)
+z = 4   . . . . . . . . . . .
+z = 3   . . . . . . . . . . .
+z = 2   . P . . . . . . . P .
+z = 1   P P P . . . . . P P P
+z = 0   . P . . . W . . . P .
+x =     0 1 2 3 4 5 6 7 8 9 10
+```
+
+The recipe holds 14 Gridstone, 13 Basaltine, 10 Prismite, 4 Magmaflow, 1 Chronite, 1 Cobaltine and 1 Glowcore, and every block is joined to the rest through faces, edges or corners. Every other cell of the box is empty. The recipe is standard (no location lock). Its box is 11 cells along X, more than the bare hand's reach of 3, so it compiles only with the Compiler (§8.1, §8.2). Its prize is `{"type": "tool", "tool": "swarm-pod"}`: one Swarm Pod (§8.11).
+
+**Which way it faces.** The recipe is the same under the mirror across X, which swaps its two launchers, so a builder cannot get that wrong. Mirrored across Z, with the Chronite on the slot's +Z side, the build is a different arrangement with a different key, and compiles nothing; so is the build turned a half turn about Y, which here is the same build as that mirror, and so is the build upside down or turned a quarter turn about Y. The vectors hold the recipe, its mirror image across X (the same key) and its mirror image across Z (§11).
+
+**What it costs.** The Chronite is the cost. Revision 4 of the ground places one in about 1 surveyed chunk in 128, about eight hours of surveying on average (DECK-0009 §3.9). The Glowcore is the block a newcomer hunts for the Compiler (§8.3), Prismite is found as §8.7 says, and Magmaflow lies in volcanic chunks (DECK-0009 §3.9).
+
+Its encoding is 466 bytes; its key is `0a11c4a3c3ccf8a26f11b0052c00f01d2e98633fc3030cfab84183d6676d7be0` and its lookup `11f9dfe72b4f154e3a4164cc76d3d311be0e85bb111fa660022351e98546baaf`. Mirrored across Z, its lookup is `fadcdc358d549c01ea87161c7f181b010294de65d4e8677d61d0a2d5ba1db7cd`. The vectors also hold the recipe struck with the Compiler on its Chronite (§11).
+
+### 8.10 The Missile's recipe (normative)
+
+A column of four blocks (arkinox, 2026-12-14), bottom to top: a Cinderrock (id 7), a Basaltine (id 9), a Frostshale (id 6) and a Prismite (id 8). In box offsets `(x, y, z)`, the box being 1 cell along X, 4 along Y and 1 along Z:
+
+| Cell | Block |
+|---|---|
+| `(0, 0, 0)` | Cinderrock, 7 |
+| `(0, 1, 0)` | Basaltine, 9 |
+| `(0, 2, 0)` | Frostshale, 6 |
+| `(0, 3, 0)` | Prismite, 8 |
+
+Drawn facing the sun (`CYBERSPACE_V2.md` §11.3: looking along +Z, +X to the right, +Y up):
+
+```
+y = 3   Prismite
+y = 2   Frostshale
+y = 1   Basaltine
+y = 0   Cinderrock
+        x = 0
+```
+
+The recipe is standard (no location lock). Its box is 4 cells along Y, more than the bare hand's reach of 3, so it compiles only with the Compiler (§8.2). Its prize is `{"type": "tool", "tool": "missile", "count": 10}`: ten missiles, which a Swarm Pod fires (§8.11).
+
+**Which way it faces.** A column one cell wide is the same under every quarter turn about Y and every mirror across X or Z, so a builder cannot build it facing the wrong way. Built upside down, with the Prismite at the bottom and the Cinderrock on top, it is a different arrangement with a different key, and compiles nothing; so is the column laid on its side.
+
+Its encoding is `435942455253504143455f424c55455052494e545f56310101040007000900060008` (34 bytes); its key is `2cfd6f4babc465db642c975cfd16507997958dbfc588cd6108a013ce02b29530` and its lookup `7130c1f0776a53730dfb8961e1269a6d0078008679ee5e57d540eeea0f6b02ae`. Upside down, its lookup is `190bf61af36f41e589e77ca553ad0fbe1720c45f3fa6c4d1aa34abb2803c8531`. The vectors hold the recipe, the recipe upside down, and the recipe struck with the Compiler and bare-handed (§11).
+
+### 8.11 The Swarm Pod and missiles (non-normative)
+
+How the Swarm Pod and its missiles behave is the client's, like everything an inventory holds (§9). ONOSENDAI's, as built in ONOSENDAI #1301:
+
+- **The pod is kept.** It is built once, like the Compiler, and never spent. It takes a hotbar slot after the Compiler's and the Quarry Charge's.
+- **LAUNCH.** With the pod's slot chosen, SMASH reads LAUNCH. Holding it spins the pod up for 3 seconds, and letting go first spends nothing. Once it has spun up, the pod fires missiles for as long as LAUNCH is held, from its left and right launchers in turn, each missile spending one. Each missile locks its target, a block near the reticle, as it launches.
+- **How many.** Each compile of the Missile's recipe adds 10 missiles. Missiles have no slot of their own: their count shows on the pod's slot. At zero, the pod stays, shown at 0, and LAUNCH is disabled until more are compiled.
+- **The strike.** A missile that reaches its block rolls a d6. The struck cell and its six face neighbours, less the one on the face the missile hit, make a plus of six cells. The roll is how many of them go, 1 to 6 in all: the struck cell always, and the rest picked at random from the other five. A picked cell that is empty, or that resists, is passed over, so fewer go. Like the Quarry Charge's blast, a strike is written in the player's own layer as mining those cells would be (DECK-0009 §5.4), and nothing it destroys is carried or counted as mined.
+- **Rare blocks loosen.** A block of the rare band (DECK-0009 §3.9, Voidpearl to Genesis shard) that a strike takes is never destroyed: it comes loose as a pickup, like the blocks a Quarry Charge clears (§8.6). One strike in four also brings back the struck block as a pickup.
+- **Others' homes resist.** In someone else's home (DECK-0009 §7.2), and on a block someone else placed, a missile bursts and writes nothing.
+
 ## 9. Inventory (non-normative)
 
 What a player carries is not part of this DECK, exactly as DECK-0009 §9 says of blocks, and as ADR-0001 of the ONOSENDAI project records (arkinox, 2026-11-25). A client keeps, on the device and per identity, on the honor system:
@@ -838,9 +943,9 @@ The canonical relay, `wss://relay.onosendai.tech`, accepts a kind only once it i
 | Section | What it holds |
 |---|---|
 | `constants` | the domain label as text and hex, the rounds, the key length, the reach with the Compiler (16) and bare-handed (3), the largest side, the record cap and the two kinds |
-| `arrangements` | arrangements given by their box and cells, each with its encoding (in full, or its length and SHA-256 when it is too long to print), its key and its lookup: the Compiler's recipe; the same T upside down; the same T turned a quarter turn about Y, its head along Z; the Quarry Charge's recipe, its mirror image across X (a different key) and its mirror image across Z (the same key); the Aurora's recipe, the same upside down (a different key) and turned a quarter turn about Y (the same key); one Gridstone; an L of 4 Ferrovein, the same L turned a quarter turn about Y, and the same L mirrored across X (three different keys); a hollow 3 by 3 by 3 cube of Gridstone and the solid cube (a hollow and a solid differ); two blocks joined only at a corner; an arrangement with a special id (197) and an extension id (300); and a diagonal of 16 blocks through a 16 by 16 by 16 box, each touching the next only at a corner, the longest encoding without a lock |
+| `arrangements` | arrangements given by their box and cells, each with its encoding (in full, or its length and SHA-256 when it is too long to print), its key and its lookup: the Compiler's recipe; the same T upside down; the same T turned a quarter turn about Y, its head along Z; the Quarry Charge's recipe, its mirror image across X (a different key) and its mirror image across Z (the same key); the Aurora's recipe, the same upside down (a different key) and turned a quarter turn about Y (the same key); the Swarm Pod's recipe, its mirror image across X (the same key) and its mirror image across Z (a different key); the Missile's recipe and the same upside down (a different key); one Gridstone; an L of 4 Ferrovein, the same L turned a quarter turn about Y, and the same L mirrored across X (three different keys); a hollow 3 by 3 by 3 cube of Gridstone and the solid cube (a hollow and a solid differ); two blocks joined only at a corner; an arrangement with a special id (197) and an extension id (300); and a diagonal of 16 blocks through a 16 by 16 by 16 box, each touching the next only at a corner, the longest encoding without a lock |
 | `location` | the Compiler's recipe built inside the chunk at (0, 0, 0), the region of height 5 at the origin (DECK-0009's origin chunk, whose lookup id is `3c5d8c49...c649`): the region's base, `region_n`, key and lookup id, the location encoding's length and SHA-256, its key and its lookup. Also the same recipe at height 6, which differs, and a box that straddles a border of height 5 regions and so has no location encoding there |
-| `gather` | worlds of occupied cells, each with a hit cell, whether the hand is bare, and what the smash gathers: the reach, the group, its extent, whether it is isolated, the occupied cells that spoil isolation (`intruders`: the occupied cells outside the group that touch one of its blocks, which are always just outside the window), whether the group is the arrangement, and, when it is, the box and the lookup. The cases: the Compiler's recipe struck on each of its five blocks, with the Compiler and bare-handed (ten cases, one arrangement and one lookup); the recipe with a stray block touching it only at a corner (an arrangement with a different lookup); with a block two cells above it (still the recipe); with a block at (-1, 0, 1) relative to its box, and another at (3, 0, 1), each inside the box grown by one but touching nothing (still the recipe); an L with a block in its notch that touches nothing (an arrangement); a floating island of nine natural Gridstone, given with the generated ground it equals (natural only, no arrangement), and the same island with one placed Glowcore (an arrangement); a 16-cell row struck at either end (one arrangement, one lookup); a 17-cell row struck in the middle (isolated, but too long); a 40-cell row struck in the middle (the window holds 31 of it: not isolated, too long); bare-handed, the Quarry Charge's recipe, the Aurora's recipe struck on a top corner Prismite, and a player's L of four (all arrangements: a bare hand compiles anything within its reach), a 3-cell row struck at an end (an arrangement) and a 4-cell row struck at an end (not isolated); and two columns joined only by a bridge outside the window |
+| `gather` | worlds of occupied cells, each with a hit cell, whether the hand is bare, and what the smash gathers: the reach, the group, its extent, whether it is isolated, the occupied cells that spoil isolation (`intruders`: the occupied cells outside the group that touch one of its blocks, which are always just outside the window), whether the group is the arrangement, and, when it is, the box and the lookup. The cases: the Compiler's recipe struck on each of its five blocks, with the Compiler and bare-handed (ten cases, one arrangement and one lookup); the recipe with a stray block touching it only at a corner (an arrangement with a different lookup); with a block two cells above it (still the recipe); with a block at (-1, 0, 1) relative to its box, and another at (3, 0, 1), each inside the box grown by one but touching nothing (still the recipe); an L with a block in its notch that touches nothing (an arrangement); a floating island of nine natural Gridstone, given with the generated ground it equals (natural only, no arrangement), and the same island with one placed Glowcore (an arrangement); a 16-cell row struck at either end (one arrangement, one lookup); a 17-cell row struck in the middle (isolated, but too long); a 40-cell row struck in the middle (the window holds 31 of it: not isolated, too long); bare-handed, the Quarry Charge's recipe, the Aurora's recipe struck on a top corner Prismite, and a player's L of four (all arrangements: a bare hand compiles anything within its reach), a 3-cell row struck at an end (an arrangement) and a 4-cell row struck at an end (not isolated); with the Compiler, the Swarm Pod's recipe struck on its Chronite and the Missile's struck on its Prismite (arrangements, the recipes' lookups), and the Missile's struck bare-handed on its Cinderrock (not isolated: it needs the Compiler); and two columns joined only by a bridge outside the window |
 | `sheets` | the Compiler's recipe with every block revealed, with only the Glowcore revealed, and with nothing revealed: each sheet's `pal` and `cells`, and its expansion. Also sheets a reader MUST reject, each with the check it fails |
 | `record` | a record of the Compiler-shaped arrangement with a `sno` prize, signed with a test key, with only the Glowcore revealed and the prize as a description; its sheet, its prize plaintext, the AES-GCM nonce, the prize payload, its serialized length, and that the prize opens with the key and not with the key of the upside-down T. Also a location-locked record of the same arrangement at height 5, with silhouette views and the prize's name shown, whose prize does not open with the standard key; and records a reader MUST drop, each with the check it fails: a missing or unknown version, a `C` tag, a `client` tag, a `title` with an extra element, an unknown sheet field and an unknown prize field, a needless escape and a space in `content`, a tab in the title, a prize name too long and one empty after trimming, a wrong key mark, a hidden prize with text, a location lock with no height, an unused palette id, and one over the size cap (given by its length and hash) |
 | `card` | a card carrying that record, signed by the creator; a copy left by another key (§7.5), carrying the same record unchanged; a card whose record was altered, which a reader drops; and a card whose record is right but serialized with its fields in another order, which a reader drops because its `content` is not the canonical serialization |
@@ -854,6 +959,8 @@ Some single values, for a quick check:
 - One Gridstone: encoding `435942455253504143455f424c55455052494e545f56310101010001` (28 bytes), lookup `31ad75408241a3fd7a5300c2196b0b0956e7edcdfa6f87e15e1948c012074e30`.
 - The Compiler's recipe with a location lock at height 5, built in the origin chunk: encoding of 76 bytes, lookup `f34610ca40eac005349fc2d088c3a01766bdaf354c89bae876915ae327f7d3b8`.
 - The Aurora's recipe (§8.7): encoding of 80 bytes, key `7d2a621d01796534ff928fba303dd18c943705bc9e9033c1e80aff80da0ac07e`, lookup `7a3cf68036b4b6d9c897a68e3edb979acde394ca5326244965a096815fc6d96d`. Upside down: lookup `ef8bd2d068e26a799baaf201841028da7106b3c5c7d3447600f4110a54c21637`.
+- The Swarm Pod's recipe (§8.9): encoding of 466 bytes, key `0a11c4a3c3ccf8a26f11b0052c00f01d2e98633fc3030cfab84183d6676d7be0`, lookup `11f9dfe72b4f154e3a4164cc76d3d311be0e85bb111fa660022351e98546baaf`. Mirrored across Z: lookup `fadcdc358d549c01ea87161c7f181b010294de65d4e8677d61d0a2d5ba1db7cd`.
+- The Missile's recipe (§8.10): encoding `435942455253504143455f424c55455052494e545f56310101040007000900060008` (34 bytes), key `2cfd6f4babc465db642c975cfd16507997958dbfc588cd6108a013ce02b29530`, lookup `7130c1f0776a53730dfb8961e1269a6d0078008679ee5e57d540eeea0f6b02ae`. Upside down: lookup `190bf61af36f41e589e77ca553ad0fbe1720c45f3fa6c4d1aa34abb2803c8531`.
 
 ## 12. Security and privacy considerations
 
@@ -882,7 +989,7 @@ Some single values, for a quick check:
 - **Paid blueprints.** A purchase secret, delivered by Fanfares, mixed into the key as a third kind of lock, so that a non-buyer who guesses the shape cannot find or open it. It needs a Fanfares team ruling and its content policy (no adult content).
 - **Crew-only locks**, a secret shared with a crew and mixed into the key.
 - **The turntable**, a low-detail grey model of the prize that the finder can turn.
-- **Made blocks, and tools beyond the Compiler, the Quarry Charge and the Aurora, as prizes**, with the starter recipes that yield them (Lumen brick, Glassteel, the wide pick and the rest of the design page), once made block ids (DECK-0009 §2.3, ids 64 to 191) and tool names are allocated.
+- **Made blocks, and tools beyond the Compiler, the Quarry Charge, the Aurora, the Swarm Pod and missiles, as prizes**, with the starter recipes that yield them (Lumen brick, Glassteel, the wide pick and the rest of the design page), once made block ids (DECK-0009 §2.3, ids 64 to 191) and tool names are allocated.
 - **Wake recipes**, structures that are tapped to start working rather than smashed (a kiln, a cabinet, a beacon). They delete nothing, so they are not blueprints in this DECK's sense.
 - **"Built it" notes**, public proof that someone built a blueprint (a hash of the key and the builder's pubkey), for build counts and, later, ratings. Ratings are parked (arkinox, 2026-11-26).
 - **More hints**: block counts, a palette, riddles, blocks revealed at a Bitcoin block height, and partial checks that smash part of a build alone. Whatever is added, an automatic "you are getting closer" signal stays out, because it would be an answer key that guessers could climb one cell at a time.
@@ -916,4 +1023,4 @@ Each of these was decided by Claude on delegation while writing this draft, and 
 
 - `blueprints-reference.mjs` (this directory): the encoding, key and lookup, gathering and isolation, regions for the location lock, the sheet and its runs, the prize seal, the record's own checks and the order of §6.2, in JavaScript with no dependencies beyond `node:crypto`.
 - An implementation in Python written by an independent reviewer from the prose of §3, §4 and §5.3 alone, before seeing the reference code, the generator or the vectors, which reproduced every encoding, key and lookup in `arrangements` and `location`, every case in `gather`, and every accepted and rejected sheet in `sheets`: 35 cases, no mismatch (2026-11-27). Its notes on the prose were folded into this draft: the window's coverage (§4.1), one height on all axes and the cost of high heights (§3.5), world coordinates of a smashed box (§3.5), and the spelling of integers and runs (§5.3). Its gathering follows the first draft's window (the hit's minus 8 to plus 7), which the owner's rule of 2026-11-27 replaced (§4.1), so it no longer reproduces the `gather` cases; everything else still matches.
-- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.
+- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The Swarm Pod and missiles (§8.9 to §8.11) are built (ONOSENDAI #1301, merged 2026-12-16); its tests check both recipes' keys and lookups against the derivation of §3.4. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.
