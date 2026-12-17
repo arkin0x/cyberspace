@@ -20,7 +20,7 @@ A smash always deletes the blocks it takes, whether or not they made a blueprint
 
 This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrangement as the key, PBKDF2-SHA256 at 500,000 rounds with a fixed versioned salt, fixed world axes, touching through faces, edges and corners, the reach of a smash (16 cells with the Compiler, 3 bare-handed) and that striking any block of a correct construction compiles it, the Compiler's silence before a smash, one data model with three settings, cards found like key items, re-hiding by finders with the creator's credit kept, and the Compiler's own recipe. Its §8.7 and §8.8 write down arkinox's rulings of 2026-12-11 and 2026-12-15 on the **Aurora**, a game recipe of the owner's design with an Auroric at its heart, whose prize, placed, sets the sky of the room it stands in (`kind 33344`): placing is one event with no proof of presence, the first Aurora placed in a room is the one everyone sees, and a mute is the remedy for abuse.
 
-Its §8.9 to §8.11 write down arkinox's rulings of 2026-12-14 on the **Swarm Pod** and its **missiles**: two more game recipes, each too large for a bare hand, so each needs the Compiler. The pod is a held tool that fires missiles; one compile of the missile's recipe makes ten.
+Its §8.9 to §8.11 write down arkinox's rulings of 2026-12-14 and 2026-12-17 on the **Swarm Pod** and its **missiles**: two more game recipes, each too large for a bare hand, so each needs the Compiler. The pod is a held tool that fires missiles; one compile of the missile's recipe makes fifty.
 
 **Defined here:**
 
@@ -417,7 +417,7 @@ For each lookup it computed, the smasher's client gathers the candidate records:
 
 Every prize that opens is the smasher's. A client SHOULD show all of them, in the order of §6.2 (arkinox, 2026-11-27: several prizes from one smash should feel abundant). It MAY present them in a picker when there are more than 8. It MAY bound how many records it fetches for one lookup, to bound the work of one smash, and SHOULD then say that there are more.
 
-The lookups of the game recipes (§8.4) are the exception. A smash whose lookup is a game recipe's yields that recipe's prize from the client's own copy of the recipe: the Compiler (§8.3), seven Quarry Charges (§8.5), an Aurora (§8.7), a Swarm Pod (§8.9), or ten missiles (§8.10). The client SHOULD ignore records from relays under a game recipe's lookup, so that nobody can attach a stranger's prize to every player's game recipe.
+The lookups of the game recipes (§8.4) are the exception. A smash whose lookup is a game recipe's yields that recipe's prize from the client's own copy of the recipe: the Compiler (§8.3), seven Quarry Charges (§8.5), an Aurora (§8.7), a Swarm Pod (§8.9), or fifty missiles (§8.10). The client SHOULD ignore records from relays under a game recipe's lookup, so that nobody can attach a stranger's prize to every player's game recipe.
 
 ### 6.2 Order
 
@@ -561,7 +561,7 @@ A **game recipe** is a starter recipe that this DECK defines. Every client that 
 | The Quarry Charge | 3, 3, 3 | `{"type": "tool", "tool": "quarry-charge", "count": 7}` | §8.5 |
 | The Aurora | 3, 3, 3 | `{"type": "tool", "tool": "aurora"}` | §8.7 |
 | The Swarm Pod | 11, 4, 5 | `{"type": "tool", "tool": "swarm-pod"}` | §8.9 |
-| The Missile | 1, 4, 1 | `{"type": "tool", "tool": "missile", "count": 10}` | §8.10 |
+| The Missile | 1, 4, 1 | `{"type": "tool", "tool": "missile", "count": 50}` | §8.10 |
 
 A later revision may add game recipes. Each one needs a tool or a prize of its own defined in §5.5, a lookup that no other game recipe has, and a section here. Further starter recipes whose prizes are made blocks come with the revisions that define made blocks (§13).
 
@@ -894,7 +894,7 @@ y = 0   Cinderrock
         x = 0
 ```
 
-The recipe is standard (no location lock). Its box is 4 cells along Y, more than the bare hand's reach of 3, so it compiles only with the Compiler (§8.2). Its prize is `{"type": "tool", "tool": "missile", "count": 10}`: ten missiles, which a Swarm Pod fires (§8.11).
+The recipe is standard (no location lock). Its box is 4 cells along Y, more than the bare hand's reach of 3, so it compiles only with the Compiler (§8.2). Its prize is `{"type": "tool", "tool": "missile", "count": 50}`: fifty missiles, which a Swarm Pod fires (§8.11). The owner ruled fifty on 2026-12-17, in place of the ten of 2026-12-14.
 
 **Which way it faces.** A column one cell wide is the same under every quarter turn about Y and every mirror across X or Z, so a builder cannot build it facing the wrong way. Built upside down, with the Prismite at the bottom and the Cinderrock on top, it is a different arrangement with a different key, and compiles nothing; so is the column laid on its side.
 
@@ -906,7 +906,7 @@ How the Swarm Pod and its missiles behave is the client's, like everything an in
 
 - **The pod is kept.** It is built once, like the Compiler, and never spent. It takes a hotbar slot after the Compiler's and the Quarry Charge's.
 - **LAUNCH.** With the pod's slot chosen, SMASH reads LAUNCH. Holding it spins the pod up for 3 seconds, and letting go first spends nothing. Once it has spun up, the pod fires missiles for as long as LAUNCH is held, from its left and right launchers in turn, each missile spending one. Each missile locks its target, a block near the reticle, as it launches.
-- **How many.** Each compile of the Missile's recipe adds 10 missiles. Missiles have no slot of their own: their count shows on the pod's slot. At zero, the pod stays, shown at 0, and LAUNCH is disabled until more are compiled.
+- **How many.** Each compile of the Missile's recipe adds 50 missiles (§8.10). ONOSENDAI #1301 added 10, the count first ruled; its change to 50 is to ship in ONOSENDAI #1304. Missiles have no slot of their own: their count shows on the pod's slot. At zero, the pod stays, shown at 0, and LAUNCH is disabled until more are compiled.
 - **The strike.** A missile that reaches its block rolls a d6. The struck cell and its six face neighbours, less the one on the face the missile hit, make a plus of six cells. The roll is how many of them go, 1 to 6 in all: the struck cell always, and the rest picked at random from the other five. A picked cell that is empty, or that resists, is passed over, so fewer go. Like the Quarry Charge's blast, a strike is written in the player's own layer as mining those cells would be (DECK-0009 §5.4), and nothing it destroys is carried or counted as mined.
 - **Rare blocks loosen.** A block of the rare band (DECK-0009 §3.9, Voidpearl to Genesis shard) that a strike takes is never destroyed: it comes loose as a pickup, like the blocks a Quarry Charge clears (§8.6). One strike in four also brings back the struck block as a pickup.
 - **Others' homes resist.** In someone else's home (DECK-0009 §7.2), and on a block someone else placed, a missile bursts and writes nothing.

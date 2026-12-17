@@ -96,7 +96,7 @@ check(new Set(arrangements.filter((a) => !SAME.includes(a.name)).map((a) => a.lo
 check(B.readPrize(B.GAME_RECIPES[1].prize, true)?.count === 7 && B.readPrize(B.GAME_RECIPES[1].prize, false) === null, 'a tool prize only from a game recipe')
 check(B.readPrize(B.GAME_RECIPES[2].prize, true)?.tool === 'aurora' && B.readPrize(B.GAME_RECIPES[2].prize, false) === null, 'the Aurora only from its game recipe')
 check(B.readPrize(B.GAME_RECIPES[3].prize, true)?.tool === 'swarm-pod' && B.readPrize(B.GAME_RECIPES[3].prize, false) === null, 'the Swarm Pod only from its game recipe')
-check(B.readPrize(B.GAME_RECIPES[4].prize, true)?.count === 10 && B.readPrize(B.GAME_RECIPES[4].prize, false) === null, 'ten missiles only from their game recipe')
+check(B.readPrize(B.GAME_RECIPES[4].prize, true)?.count === 50 && B.readPrize(B.GAME_RECIPES[4].prize, false) === null, 'fifty missiles only from their game recipe')
 check(aur.lookup === '7a3cf68036b4b6d9c897a68e3edb979acde394ca5326244965a096815fc6d96d', 'aurora lookup')
 check(pod.encoding_length === 466 && pod.lookup === '11f9dfe72b4f154e3a4164cc76d3d311be0e85bb111fa660022351e98546baaf', 'swarm pod lookup')
 check(mis.encoding_length === 34 && mis.lookup === '7130c1f0776a53730dfb8961e1269a6d0078008679ee5e57d540eeea0f6b02ae', 'missile lookup')

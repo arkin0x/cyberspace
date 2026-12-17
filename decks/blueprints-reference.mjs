@@ -80,7 +80,7 @@ export const GAME_RECIPES = [
   { name: 'quarry-charge', cells: QUARRY_CHARGE_RECIPE, prize: { type: 'tool', tool: 'quarry-charge', count: 7 } },
   { name: 'aurora', cells: AURORA_RECIPE, prize: { type: 'tool', tool: 'aurora' } },
   { name: 'swarm-pod', cells: SWARM_POD_RECIPE, prize: { type: 'tool', tool: 'swarm-pod' } },
-  { name: 'missile', cells: MISSILE_RECIPE, prize: { type: 'tool', tool: 'missile', count: 10 } },
+  { name: 'missile', cells: MISSILE_RECIPE, prize: { type: 'tool', tool: 'missile', count: 50 } },
 ]
 
 // ---------- primitives ----------
