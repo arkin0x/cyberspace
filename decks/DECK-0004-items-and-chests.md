@@ -5,7 +5,7 @@ Title: Items, Chests and Doors
 Status: Draft
 Mandatory: no
 Created: 2026-10-15
-Last updated: 2026-12-11
+Last updated: 2026-12-17
 Requires: `CYBERSPACE_V2.md` §7.2 (keys), §7.6 (the bag) and §8.6 (its event); DECK-0003 (SNO objects, for looks, and its objects table, §1.10, for carried parts); NIP-01, NIP-09, NIP-44 v2, NIP-70, NIP-92; BIP-340
 
 ## Abstract
@@ -14,7 +14,7 @@ An **item** is a keypair hidden at a place. Whoever reads it holds its private k
 
 Items and chests ride inside bags (`CYBERSPACE_V2.md` §7.6) as ordinary inline items, so a chest hidden at a place has two gates: the place, which a reader must reach to find the chest at all, and the lock, which a reader must hold to open it. Nothing here touches the movement chain. Reading an item and opening a chest are local acts.
 
-A **door** is a chest that locks part of the world, instead of holding things to take. The part of the world a door locks is its **room**: the region of the door's height that holds the door. What the door's author hides in the room, at that height, goes into a bag of its own, the **room bag**. The room bag's key needs both the place and a secret sealed inside the door. Whoever opens the door sees the room's contents where they were hidden. A chest or a door may also wear a SNO object (DECK-0003) as its **look**: one object drawn while it is closed, and another once it is open.
+A **door** is a chest that locks part of the world, instead of holding things to take. The part of the world a door locks is its **room**: the region of the door's height that holds the door. What the door's author hides in the room, at that height, goes into a bag of its own, the **room bag**. The room bag's key needs both the place and a secret sealed inside the door. Whoever opens the door sees the room's contents where they were hidden. A chest or a door may also wear a SNO object (DECK-0003) as its **look**: one object drawn while it is closed, and another once it is open. An item may wear one as well, named by address or carried in the item as a look, exactly as a chest carries one (§2.5).
 
 This DECK writes down what ONOSENDAI (from its Keys and Chests slice of 2026-10-09, PRs #252, #275 and #331) and cyberspace-mcp already do, so that a third client can read and write the same things.
 
@@ -42,7 +42,7 @@ Doors and looks (§3.6, §3.7) are written down ahead of the clients. As of ONOS
 - **Room key:** the key of a room bag, `SHA-256(UTF-8("cyberspace:door") || location key || door secret)`. It needs both the place and the door (§3.7.2).
 - **Room bag:** a `kind 33330` bag that holds what is hidden in a room at the room's height. It is encrypted with the room key, and it carries no public tag that says where it is, at what height, or what it holds (§3.7.2).
 - **SNO object payload:** the JSON object that DECK-0003 §1.1 defines for one 3D object: its vertices, colors and faces, and some optional fields. A `kind 3330` shard carries one in its `content`. A small payload looks like `{"v":2,"name":"Panel","unit":0,"mode":"solid","vertices":[...],"colors":[...],"faces":[...]}`.
-- **Look:** a SNO object payload carried in a chest's `look` tag, which a reader draws where the chest stands. The **closed look**, `["look", "<payload>"]`, is drawn until the chest or door is opened. The **open look**, `["look", "<payload>", "open"]`, is drawn after that (§3.6).
+- **Look:** a SNO object payload carried in a `look` tag of a chest or an item, which a reader draws where the chest or item stands. A chest's **closed look**, `["look", "<payload>"]`, is drawn until the chest or door is opened. Its **open look**, `["look", "<payload>", "open"]`, is drawn after that (§3.6). An item has one look, written as a closed look is, and drawn as its model would be (§2.5).
 - **Address, ref and placement:** as DECK-0003 defines them. An **address** names an addressable event the way a nostr `a` tag does, and an object's address is `33331:<pubkey hex>:<d>`. A **ref** is one entry of an object's `refs` list, such as `["a", "33331:<pubkey hex>:<d>"]`, and names one object that the object places. A **placement** is one entry in an object's `parts` list. It is eight integers, in this order: the index of the ref that is placed; where the placed object's origin stands, as X, Y and Z in ticks, where one tick is one 120th of a model unit (DECK-0003 §1.2); its turn about X, Y and Z, in whole degrees; and its scale step. For example, `[0, 240, 0, 0, 0, 90, 0, 0]` places ref `0` with its origin 240 ticks (two units) along X, turns it 90 degrees about Y, and keeps its own scale (DECK-0003 §1.10).
 - **Objects table (`objects`):** an optional field of a SNO object payload (DECK-0003 §1.10). It is a JSON object. Each key is the address that an `a` ref names, such as `"33331:<pubkey hex>:0d4b8f1e2c97a356"`, and each value is the payload of the object at that address. A reader draws a placed object from the table instead of fetching it. An object whose payload travels this way is a **carried object**. A reader honors only the keys under one pubkey, the **pubkey that counts** for the table: the pubkey that the reader can verify as the author of the event the table travels in (DECK-0003 §1.10 gives it for each kind of event).
 - **Walker:** a viewer that a reader moves through the world a step at a time, as a person walks. A payload's `constrain` field, `"all"`, `"opaque"` or `"off"`, says whether its faces stop a walker (DECK-0003 §1.12).
@@ -82,8 +82,9 @@ An item is a nostr event carried inline in a bag's list of entries (`CYBERSPACE_
 | `["C", "<coord_hex>"]` | the item's exact coordinate, under the rules of `CYBERSPACE_V2.md` §7.6. |
 | `["imeta", "url <data URI>", "m <mime>", "dim <w>x<h>"]` | OPTIONAL. The item's picture (§2.4). |
 | `["d", "<64 lowercase hex>"]` | present only on an item that has been moved: the event id of the item's first version, its lineage, which comments on the item name (DECK-0006 §2.2). |
-| `["model", "33331:<pubkey>:<d>", "<relay>"]` | OPTIONAL. The SNO object the item wears where it stands in space (§2.5). |
-| `["animate", "<motion>", ...]` | OPTIONAL. How that object moves: any of `bob`, `spin-y`, `spin-x` (§2.5). |
+| `["model", "33331:<pubkey>:<d>", "<relay>"]` | OPTIONAL. The public SNO object the item wears where it stands in space, by address (§2.5). |
+| `["look", "<SNO object payload>"]` | OPTIONAL. The SNO object the item wears, carried in the item, as a chest carries its look (§2.5). An item carries a `model` or a `look`, never both. |
+| `["animate", "<motion>", ...]` | OPTIONAL. How the object, a model or a look, moves: any of `bob`, `spin-y`, `spin-x` (§2.5). |
 
 The item event is signed by the hider, as `CYBERSPACE_V2.md` §7.6 says every item that is not a message SHOULD be.
 
@@ -124,14 +125,17 @@ A reader MUST accept the picture only when all of these hold, and otherwise MUST
 
 **Why a data URI and never an address (non-normative):** An `https` picture would make every reader's client fetch the hider's server when it lists the item, telling that server the reader's address and the moment they found the item. A data URI travels inside the seal and fetches nothing.
 
-### 2.5 The model and its motion
+### 2.5 The model, the look and its motion
 
-An item MAY name a SNO object (DECK-0003) to be drawn as, where it stands in space, in place of whatever mark the reader draws for an item, and MAY say how that object moves. Both are tags of the item, so they travel with it wherever the item goes: into a bag, into a chest, into a copy a reader takes, and into the new version a move writes.
+An item MAY wear a SNO object (DECK-0003), drawn where it stands in space in place of whatever mark the reader draws for an item, and MAY say how that object moves. The object is either named by address, in a `model` tag, or carried in the item, in a `look` tag, exactly as a chest carries its look (§3.6). All of these are tags of the item, so they travel with it wherever the item goes: into a bag, into a chest, into a copy a reader takes, and into the new version a move writes.
 
 ```
 ["model", "33331:<64 lowercase hex pubkey>:<d>", "<relay>"]
+["look", "<SNO object payload, as a JSON string>"]
 ["animate", "bob", "spin-y", "spin-x"]
 ```
+
+In this section, the item's **object** is the object it wears: its model, or its look.
 
 **`model`:** The second element is the address of a public `kind 33331` object (DECK-0003 §3.1), written `kind:pubkey:d` as an `a` tag writes it and as a placement's reference names an object (DECK-0003 §1.10). It names the object by address and not by event id on purpose: when the object's author publishes a new version, every item that wears it is drawn as the new version. The third element is OPTIONAL: a relay that holds the object, a `ws://` or `wss://` URL. A reader:
 
@@ -140,7 +144,22 @@ An item MAY name a SNO object (DECK-0003) to be drawn as, where it stands in spa
 3. takes the first `model` tag it accepts, and ignores any other.
 4. fetches the newest event at that address from the relay named, if any, and from the relays it already reads. An object it cannot fetch, a sealed object (one with an `encrypted` tag, DECK-0003 §3.4), and an object whose payload fails DECK-0003 §1.9 are read as no model, and the reader draws the item as it draws an item without one.
 
-**`animate`:** Each element after the first is one motion. A reader MUST ignore a name it does not know, MUST read a name given twice as given once, and MUST read the motions only when the item carries a `model` it accepted. A reader reads the motions of every `animate` tag the item carries, so motions split across two tags are read as one list. A writer MUST write each motion at most once, in the order `bob`, `spin-y`, `spin-x`, in one tag, and MUST NOT write the tag without a `model` or with no motions. The motions stack:
+**`look`:** An item MAY carry the object it wears instead of naming it, in a `look` tag, as a chest does (§3.6). The look is a SNO object payload, exactly as DECK-0003 §1.1 defines it, written into the tag as a string, and every rule of §3.6 that is not about opening holds for it, with the item in place of the chest:
+
+- **Which tags count:** A `look` tag on an item is **well-formed** when it has exactly two elements and its second element is a string. The first well-formed `look` tag is the item's look, and a reader ignores every other. An item has no open state, so a `look` tag with a third element never counts on an item, whatever that element says, and a writer MUST NOT write one. Only then does the reader check the payload of the look that counts, under DECK-0003 §1.9. When it fails, the reader MUST read the item as one without a look, and MUST NOT fall back to a later `look` tag. A look is never a reason to drop an item.
+- **A copy, with live parts where its author wants them:** as for a chest (§3.6). A look MAY place public objects by an `a` ref, which follow their authors' edits, and MAY carry objects its author never published in an objects table (DECK-0003 §1.10). The pubkey that counts for that table is the pubkey that counts for the item itself (DECK-0003 §1.10): the item's signer when the item's authorship is verified (`CYBERSPACE_V2.md` §7.6). For an item in a bag that is not signed, it is the bag's signer, as DECK-0003 §1.10 says. For an item in a chest that is not verified, there is none, and a reader honors no key in the table.
+- **A look sealed as its own event:** A large look MAY be sealed as its own event exactly as §3.6 seals a chest's (**A look sealed as its own event**): a `kind 33331` hidden object (DECK-0003 §3.4) whose payload is the look's payload, encrypted with the key of the bag that holds the item, named from the `look` tag by a look whose only content is one placement of it. Its signer is the pubkey that counts for the item's look, above. An item for which no pubkey counts has no sealed look a reader honors. For an item in a bag, the key is that bag's key: the region key for an ordinary bag, the room key for a room bag (§3.7.2). For an item in a chest, the key is the key of the bag that holds the chest. A reader reads it, and fails it, by the three steps of §3.6, **Reading a sealed look**, with that pubkey in place of the chest's signer. It MUST NOT wait for a sealed look before it lets its user take the item: a look only says how an item is drawn. A writer that moves the item into a bag with another key MUST seal the look again under the new key, as §3.6, **Moving a sealed look**, says, and SHOULD retract each sealed look it no longer names.
+- **Size:** as for a chest (§3.6, **Size**). A writer SHOULD keep the looks it carries in tags small, and SHOULD seal a large look as its own event.
+
+For example, this tag dresses a key in a square plate one gibson on a side, in steel gray (built-in color `207`). Its centre floats on the key's point (see **Where it stands**, below):
+
+```
+["look", "{\"v\":2,\"name\":\"Plate\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],\"colors\":[207,207,207,207],\"faces\":[[0,1,2],[0,2,3]]}"]
+```
+
+**A model or a look:** A writer MUST NOT write both a `model` and a `look` on one item. A reader that finds both draws the look. It reads the `model` only when the item has no look: no `look` tag counts, the payload of the one that counts fails DECK-0003 §1.9, or its sealed look cannot be read. A reader that predates looks on items reads the `model`, and draws an item that carries only a look as an item without a model.
+
+**`animate`:** Each element after the first is one motion. A reader MUST ignore a name it does not know, MUST read a name given twice as given once, and MUST read the motions only when the item carries a `model` it accepted or a look that counts and whose payload passes. A reader reads the motions of every `animate` tag the item carries, so motions split across two tags are read as one list. A writer MUST write each motion at most once, in the order `bob`, `spin-y`, `spin-x`, in one tag, and MUST NOT write the tag without a `model` or a `look`, or with no motions. The motions stack:
 
 | Motion | What it is |
 |---|---|
@@ -150,9 +169,9 @@ An item MAY name a SNO object (DECK-0003) to be drawn as, where it stands in spa
 
 When both turns are present, the turn about X is inside the turn about Y (a point of the object is first turned about X, then the result about Y), and the turn about Y SHOULD be the slower of the two, by a ratio that is not a ratio of small whole numbers, so that the object tumbles without visibly repeating. ONOSENDAI turns X at 0.5 radians a second and Y at 0.5 divided by the golden ratio. The object's centre is the middle of its bounds, with every object it places (DECK-0003 §1.10). The axes are the axes the object was built on (DECK-0003 §1.2), turned with the view as the reader turns a hidden shard. A reader SHOULD hold the object still when its user has asked for reduced motion.
 
-**Where it stands and how large it is:** The object's centre stands exactly where the reader would draw the item's own mark: the item's coordinate (`CYBERSPACE_V2.md` §7.6), at the middle of its gibson. It is drawn at its own scale: one model unit is 2^`unit` gibsons (DECK-0003 §1.6), as a hidden shard is. The object's own `origin` field (DECK-0003 §1.21) changes nothing here: a model is placed by its centre, never by its origin. A reader MAY draw it larger when it would otherwise be too small to see, as long as everything about it (the object, its box below, its cut below) is scaled together.
+**Where it stands and how large it is:** The object, a model or a look alike, is placed by its centre. Its centre stands exactly where the reader would draw the item's own mark: the item's coordinate (`CYBERSPACE_V2.md` §7.6), at the middle of its gibson. It is drawn at its own scale: one model unit is 2^`unit` gibsons (DECK-0003 §1.6), as a hidden shard is. The object's own `origin` field (DECK-0003 §1.21) changes nothing here: a model or an item's look is placed by its centre, never by its origin. That is the one way an item's look is drawn differently from a chest's, which stands on its origin (§3.6): an item floats and turns on its point, and a chest stands where it is placed. A reader MAY draw it larger when it would otherwise be too small to see, as long as everything about it (the object, its box below, its cut below) is scaled together.
 
-**The box:** A reader that draws an outline around an item drawn as its model SHOULD draw a box of whole gibsons that holds the object through the whole of its motion:
+**The box:** A reader that draws an outline around an item drawn as its object, a model or a look, SHOULD draw a box of whole gibsons that holds the object through the whole of its motion:
 
 1. Start from the object's half extents about its centre on each axis.
 2. For `spin-y`, X and Z reach the largest distance of any point of the object from the Y axis through the centre. For `spin-x`, Y and Z reach the largest distance from the X axis. For both, X and Z reach the largest distance from the centre, and Y the largest distance from the X axis. A placed object's points MAY be taken as the corners of its bounds.
@@ -160,6 +179,10 @@ When both turns are present, the turn about X is inside the turn about Y (a poin
 4. Convert to gibsons and round each axis up to a whole number, never less than 1. An object that fits in 2 by 1 by 1 gibsons and does not turn gets a box of 2 by 1 by 1.
 
 The box is centred on the item's place. Nothing about the box or the object is limited except by the region: both are cut at the region cut of the bag that holds the item, exactly as a hidden shard without `"origin": "corner"` is cut (DECK-0003 §1.12): the bag's region grown by half a gibson on every side, whatever the model's own `origin` says. Because the object moves inside walls that do not, the cut is made where the object is at each moment, not once where it starts.
+
+**Why an item may carry its look (non-normative):** A `model` names a public object, so whatever an item wears that way is in public before anyone finds the item, and a forger can dress an item only in objects they are willing to publish. A look rides inside the item, inside the bag, so it reaches exactly the readers who can read the item, and it may be an object its forger never published, such as a piece from their own kit. A sealed look is no wider: it is encrypted with the key of the bag that holds the item. This is the precedent a chest set (§3.6): the whole item is sealed in the bag, and that seal is what keeps the look private. The look is not sealed to the item's own key, because whoever sees an item can already read it.
+
+**Keeping a look (non-normative):** A client that keeps the items its user holds (§2.2) SHOULD keep each item's look with it: the payload from the tag, or the payload decrypted from its sealed event. A sealed look opens only with the key of the bag the item was found in, and a client that drew a held item from its sealed look again would have to read that bag again. A writer that hides a held item in a new bag writes the look again for that bag: in the tag, or sealed under the new bag's key.
 
 **Why by address, and what a fetch reveals (non-normative):** An address follows the author's edits, which is what someone dressing an item in their own object wants. The fetch is a query to relays for one public object, the same query any client makes to draw a placed object; it names the object, never the item, the bag, or where either is. A relay that sees it learns that someone asked for that object, which is already true of every placement of it.
 
@@ -718,6 +741,7 @@ The `sealed_entries` section of `kinds-vectors.json` (`CYBERSPACE_V2.md` §7.6) 
 - **The door secret is the only way to edit a room:** A door's secret is sealed to its lock and nowhere else. Only a device that sealed the door, or that has opened it, can therefore hide more in its room, rotate the room, or find its room bag. An author who loses that device, and holds no copy of the item that opens the door, can still remove the door. That author cannot edit the room or delete its room bag (§3.7.8). An author who wants to keep editing keeps a copy of each key item.
 - **A look is public to its finders, and its live parts belong to their authors:** A look's live parts (§3.6) name public objects, and their authors can replace or delete them. A door or a chest can therefore change its appearance after it was hidden. A look carries no secret: whoever can see the chest can read its look. A sealed look (§3.6) is no exception. It is encrypted with the key of the bag that holds the chest, so whoever can see the chest can read it, and whoever cannot see the chest cannot.
 - **A message in a chest proves its author only in place:** It is a rumor, so a finder who copies it out cannot publish it as a note its hider signed, and the hider's signed items carry `-`, so a relay that honours NIP-70 refuses a copy published by anyone but the hider; a relay that does not honour it still accepts one. Neither is deniability: whoever publishes the bag with its region key, together with what opens the chest, can show what the chest held, signed by its author.
+- **An item's look is as private as its bag:** A look on an item (§2.5), in its tag or sealed as its own event, is readable by whoever can read the bag that holds the item, and by no one else. An item sealed in a chest is the exception for a sealed look: the sealed look is encrypted with the key of the bag that holds the chest, so whoever can read that bag can read the look, even without opening the chest. The look never carries the item's secret. A writer that puts an item in a chest, and does not want the item's appearance seen by those who cannot open the chest, carries its look in the tag.
 - **A model is someone else's object:** An item's `model` names a public object that its author can replace at any time (§2.5), so what an item looks like can change after it was hidden, and an author who deletes the object leaves every item that wears it drawn without a model. A forger who wants the look fixed names an object they authored.
 - **The `requires` label is the hider's text:** It is shown to readers who cannot open the chest and may say anything; it is data, never an instruction.
 - **A lock that asks for a region key proves knowledge, not travel:** A region key costs the same to compute from anywhere as it does by going there (`CYBERSPACE_V2.md` §7.1). A chest sealed to the lock of a region key (§3.8) opens for whoever has done that region's work, or was given its key. A lock that asks for a region asks whether its reader knows the region's key, not whether they went there.
