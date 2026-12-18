@@ -940,13 +940,27 @@ Its encoding is `435942455253504143455f424c55455052494e545f563101010400070009000
 
 ### 8.11 The Swarm Pod and missiles (non-normative)
 
-How the Swarm Pod and its missiles behave is the client's, like everything an inventory holds (§9). ONOSENDAI's, as built in ONOSENDAI #1301:
+How the Swarm Pod and its missiles behave is the client's, like everything an inventory holds (§9). ONOSENDAI's, as built in ONOSENDAI #1301 and brought up to date in ONOSENDAI #1342:
 
 - **The pod is kept.** It is built once, like the Compiler, and never spent. It takes a hotbar slot after the Compiler's and the Quarry Charge's.
 - **LAUNCH.** With the pod's slot chosen, SMASH reads LAUNCH. Holding it spins the pod up for 3 seconds, and letting go first spends nothing. Once it has spun up, the pod fires missiles for as long as LAUNCH is held, from its left and right launchers in turn, each missile spending one. Each missile locks its target, a block near the reticle, as it launches.
 - **How many.** Each compile of the Missile's recipe adds 50 missiles (§8.10). ONOSENDAI #1301 added 10, the count first ruled; its change to 50 is to ship in ONOSENDAI #1304. Missiles have no slot of their own: their count shows on the pod's slot. At zero, the pod stays, shown at 0, and LAUNCH is disabled until more are compiled.
-- **The strike.** A missile that reaches its block rolls a d6. The struck cell and its six face neighbours, less the one on the face the missile hit, make a plus of six cells. The roll is how many of them go, 1 to 6 in all: the struck cell always, and the rest picked at random from the other five. A picked cell that is empty, or that resists, is passed over, so fewer go. Like the Quarry Charge's blast, a strike is written in the player's own layer as mining those cells would be (DECK-0009 §5.4), and nothing it destroys is carried or counted as mined.
-- **Rare blocks loosen.** A block of the rare band (DECK-0009 §3.9, Voidpearl to Genesis shard) that a strike takes is never destroyed: it comes loose as a pickup, like the blocks a Quarry Charge clears (§8.6). One strike in four also brings back the struck block as a pickup.
+- **The strike.** A missile that reaches its block clears a blast of 31 cells centred on the hit block, as built in ONOSENDAI #1342 (it was a d6 over a plus of six). In the hit block's layer it clears a 3 by 3 square with arms reaching 3 cells along both horizontal axes (17 cells). In the layers just above and below it clears a plus of 5 (10 cells). It also clears a column 2 and 3 cells straight up and straight down (4 cells). Every cell holding a block that may go is cleared, with no roll; an empty cell, or one that resists, is passed over, so fewer go. Like the Quarry Charge's blast, a strike is written in the player's own layer as mining those cells would be (DECK-0009 §5.4), and nothing it destroys is carried or counted as mined.
+- **Fly-on.** A missile whose hit cell is already gone flies on through the open space along its way, up to 16 cells (it was 3), to the next block. If it finds none, it bursts in the air and clears nothing.
+- **Salvage.** Salvage is rolled once per missile, from the missile's own seed, with a 25% chance. On a success one block the missile cleared comes back as a pickup: the hit block if it was cleared, otherwise a random one of the cleared blocks. If nothing was cleared there is no drop. The rest are destroyed.
+- **Rare blocks loosen.** A block of the rare band (DECK-0009 §3.9, Voidpearl to Genesis shard) that a strike takes is never destroyed: it always comes loose as a pickup, besides the one salvage roll, like the blocks a Quarry Charge clears (§8.6).
+- **Two profiles.** While LAUNCH is held the player picks how the pod fires, SCATTER (the default) or FOCUS, and may switch mid-volley; a client keeps the choice on the device. A profile fixes how far from the reticle's block a missile may aim (**scatter**, in cells) and how often one leaves (**fire every**). These two decide which blocks a volley clears. The rest only shape the drawn flight, and are informative: another client may draw a missile's path any way it likes, so long as the strike itself is as above.
+
+| | SCATTER (default) | FOCUS |
+|---|---|---|
+| Scatter (cells) | 8 | 2 |
+| Fire every | 50 ms | 150 ms |
+| Sweep | 0.6 | 0.05 |
+| Whip | 1.6 | 1.0 |
+| Flight time base | 0.4 s | 0.3 s |
+| Own side | 0.8 | 1.0 |
+
+  Scatter and fire every are the normative numbers. Sweep, whip, flight time base and own side are the informative ones that set the shape and pace of the flight: the sweep is how wide a missile swings out, as a share of its distance; the whip is how hard its pace builds near the end; the flight time base is the seconds a flight lasts before its distance is added (never under 0.7 s or over 2.0 s in all); own side is how often a missile swings out on its own launcher's side. Angle chaos, length chaos, wobble, approach jitter, wobble growth, corrections and speed are purely cosmetic and left out here; SCATTER sets them wilder than FOCUS.
 - **Others' homes resist.** In someone else's home (DECK-0009 §7.2), and on a block someone else placed, a missile bursts and writes nothing.
 
 ### 8.12 The gravity well (normative for clients that implement it)
