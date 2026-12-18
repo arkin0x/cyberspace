@@ -1,4 +1,4 @@
-// DECK-0009 (Blocks) reference implementation, ground revisions 2, 3 and 4 (revision 2 is the generator of ONOSENDAI #916, src/lib/terrain/generate.ts at 2429f16c). Node 18 or later, no dependencies beyond node:crypto.
+// DECK-0009 (Blocks) reference implementation, ground revisions 2, 3, 4 and 5 (revision 2 is the generator of ONOSENDAI #916, src/lib/terrain/generate.ts at 2429f16c). Node 18 or later, no dependencies beyond node:crypto.
 //
 // Not normative: where this file disagrees with DECK-0009-blocks.md, the DECK is right and this file is a bug.
 // Every value that decides a block is an integer, and every intermediate value is below 2^53, so JavaScript
@@ -34,13 +34,13 @@ export const EMPTY_THR = [1337, 1323, 1308, 1294, 1280, 1266, 1253, 1239, 1225, 
 
 /** §3.10 Revision 2, the revision this file's layer vectors are written against (`ground: 2`). */
 export const GROUND_REVISION = 2
-/** §3.10 Every revision this file computes: 2 and 3 (frozen) and 4. A writer surveys a fresh chunk at the newest. */
-export const GROUND_REVISIONS = [2, 3, 4]
-export const NEWEST_GROUND_REVISION = 4
+/** §3.10 Every revision this file computes: 2, 3 and 4 (frozen) and 5. A writer surveys a fresh chunk at the newest. */
+export const GROUND_REVISIONS = [2, 3, 4, 5]
+export const NEWEST_GROUND_REVISION = 5
 /** §3.10a Open ground: the `ground` of a developed plane, a base with every cell empty. Not a revision of §3.2 to §3.9. */
 export const OPEN_GROUND = 0
-/** Every `ground` this file reads on a surveyed plane: open ground and the three revisions. */
-export const GROUND_VALUES = [OPEN_GROUND, 2, 3, 4]
+/** Every `ground` this file reads on a surveyed plane: open ground and the four revisions. */
+export const GROUND_VALUES = [OPEN_GROUND, 2, 3, 4, 5]
 
 // §2.3 Block ids.
 export const ID = {
@@ -86,6 +86,15 @@ export const hardness = (k) => Math.abs(k - 8)
  * the rule; RARE_HOURS_R4, SURVEYS_PER_HOUR, HUNT_MINUTES and hardnessThreshold below are how they were chosen.
  */
 export const RARE_R4 = [[193, 3, 215037240], [194, 3, 93182804], [195, 4, 87424612], [43, 4, 42387690], [196, 5, 55541974], [192, 5, 27565276], [197, 6, 52056572]]
+/**
+ * §3.9 Revision 5 places the rare band and starts Glowcore by a weighted draw over every tied cube (pickCell in
+ * generateChunk): a cell on the chunk's outer layer (x, y or z is 0 or 31) weighs OUTER_WEIGHT_R5, any other cell
+ * INNER_WEIGHT_R5. The rare band keeps revision 4's gates and thresholds (RARE_R4), and Glowcore keeps revision 3's roll.
+ */
+export const OUTER_WEIGHT_R5 = 1
+export const INNER_WEIGHT_R5 = 2
+/** Whether a cell is on the chunk's outer layer: one of its local coordinates is 0 or 31. */
+export const onOuterLayer = (o) => { const x = o & 31, z = (o >> 5) & 31, y = o >> 10; return x === 0 || x === 31 || y === 0 || y === 31 || z === 0 || z === 31 }
 /** §3.9 How the revision 4 thresholds were set (non-normative): the owner's doubling curve, average hours of active surveying and hunting to hold one. */
 export const RARE_HOURS_R4 = { 193: 2, 194: 4, 195: 8, 43: 16, 196: 32, 192: 64, 197: 128 }
 /**
@@ -385,7 +394,7 @@ class Draws {
 
 const RARE_IDS = new Set([192, 193, 194, 195, 43, 196, 197])
 
-/** §3 The generated ground of one chunk, revision 2, 3 or 4: a Uint8Array of 32,768 global ids (every generated id is below 256). */
+/** §3 The generated ground of one chunk, revision 2, 3, 4 or 5: a Uint8Array of 32,768 global ids (every generated id is below 256). */
 export function generateChunk(X, Y, Z, P, detail = false, revision = 2) {
   if (!GROUND_REVISIONS.includes(revision)) throw new Error('ground: revision ' + revision + ' is not implemented')
   const L = lattices(X, Y, Z, P)
@@ -447,6 +456,33 @@ export function generateChunk(X, Y, Z, P, detail = false, revision = 2) {
   const rockInCostliest = () => rockInCube(maxCube)
   const fired = []
   const branches = []
+  // Revision 5: a weighted draw among every cell, in index order, that lies in one of the cubes `inCubes` names and
+  // passes accept, a cell on the chunk's outer layer weighing 1 and any other 2. It reads one u32 first, whatever the
+  // candidates; with none it gives -1. `picks` records each draw for the vectors.
+  const cubeOfCell = (o) => ((o & 31) >> 3) + 4 * ((((o >> 5) & 31) >> 3) + 4 * ((o >> 10) >> 3))
+  const cubeK = (c) => L.A.K[(c & 3) + 5 * (((c >> 2) & 3) + 5 * (c >> 4))]
+  const picks = []
+  const pickCell = (inCubes, accept, what) => {
+    const r = draws.u32()
+    let total = 0, n = 0, outer = 0
+    for (let o = 0; o < CELLS; o++) {
+      if (!inCubes(cubeOfCell(o)) || !accept(o)) continue
+      const w = onOuterLayer(o) ? OUTER_WEIGHT_R5 : INNER_WEIGHT_R5
+      total += w; n++; if (w === OUTER_WEIGHT_R5) outer++
+    }
+    let at = -1
+    if (total > 0) {
+      let m = r % total
+      for (let o = 0; o < CELLS && at < 0; o++) {
+        if (!inCubes(cubeOfCell(o)) || !accept(o)) continue
+        const w = onOuterLayer(o) ? OUTER_WEIGHT_R5 : INNER_WEIGHT_R5
+        if (m < w) at = o
+        else m -= w
+      }
+    }
+    picks.push({ what, candidates: n, outer_layer_candidates: outer, total_weight: total, u32: r, r: total > 0 ? r % total : null, cell: at < 0 ? null : { x: at & 31, y: at >> 10, z: (at >> 5) & 31, outer_layer: onOuterLayer(at), cube: cubeOfCell(at) } })
+    return at
+  }
   const F = revision >= 3 ? FEATURES_R3 : FEATURES
   // 1. Magmaflow.
   if (fam0.name === 'volcanic' && maxK >= F.magma.minK && draws.chance(F.magma.t)) {
@@ -526,6 +562,7 @@ export function generateChunk(X, Y, Z, P, detail = false, revision = 2) {
     for (let t = 0; t < 8; t++) {
       let x, y, z
       if (inCube === null) { x = draws.u8() & 31; y = draws.u8() & 31; z = draws.u8() & 31 }
+      else if (typeof inCube === 'function') { const o = inCube(); x = o & 31; z = (o >> 5) & 31; y = o >> 10 } // revision 5: a drawn start
       else { x = 8 * (inCube & 3) + (draws.u8() & 7); z = 8 * ((inCube >> 2) & 3) + (draws.u8() & 7); y = 8 * (inCube >> 4) + (draws.u8() & 7) }
       if (!isRock(cellIndex(x, y, z)) || kOf(x, y, z) < minK) continue
       for (let i = 0; i < size; i++) {
@@ -545,13 +582,28 @@ export function generateChunk(X, Y, Z, P, detail = false, revision = 2) {
   if (draws.chance(F.ferrovein.t)) { const n = 2 + (draws.u8() % 4); fired.push('ferrovein:' + n); for (let i = 0; i < n; i++) vein(ID.FERROVEIN, 4 + (draws.u8() % 9), 0, null) }
   if (maxK >= F.cobaltine.minK && draws.chance(F.cobaltine.t)) { const n = 1 + (draws.u8() % 2); fired.push('cobaltine:' + n); for (let i = 0; i < n; i++) vein(ID.COBALTINE, 3 + (draws.u8() % 6), F.cobaltine.minK, null) }
   if (maxK >= F.prismite.minK && draws.chance(F.prismite.t)) { fired.push('prismite'); vein(ID.PRISMITE, 4 + (draws.u8() % 7), F.prismite.minK, null) }
-  if (maxK >= F.glowcore.minK && draws.chance(F.glowcore.t)) { fired.push('glowcore'); vein(ID.GLOWCORE, 2 + (draws.u8() % (revision >= 3 ? 3 : 7)), F.glowcore.minK, maxCube) }
+  // Glowcore. Revisions 2 to 4: each try's start is a drawn cell of the first costliest cube. Revision 5: the vein's cube
+  // is the cube of a weighted draw over every cell of every costliest cube (cube K maxK), and each try's start a weighted
+  // draw over that cube's cells, the outer layer at half weight; the walk is unchanged.
+  const anyCell = () => true
+  if (maxK >= F.glowcore.minK && draws.chance(F.glowcore.t)) {
+    fired.push('glowcore')
+    const size = 2 + (draws.u8() % (revision >= 3 ? 3 : 7))
+    let start = maxCube
+    if (revision === 5) {
+      const vc = cubeOfCell(pickCell((c) => cubeK(c) === maxK, anyCell, 'glowcore:cube'))
+      start = () => pickCell((c) => c === vc, anyCell, 'glowcore:start')
+    }
+    vein(ID.GLOWCORE, size, F.glowcore.minK, start)
+  }
   // 5. The rare band. Revisions 2 and 3: gated on the costliest cube's K and placed in it. Revision 4: gated on the most
-  // extreme cube's hardness and placed in it, at the doubling curve's thresholds.
-  if (revision === 4) {
+  // extreme cube's hardness and placed in it, at the doubling curve's thresholds. Revision 5: revision 4's gates and
+  // thresholds, placed by a weighted draw over the rock of every most extreme cube (cube K extremeK), the outer layer at
+  // half weight.
+  if (revision >= 4) {
     for (const [id, minH, t] of RARE_R4) {
       if (maxH < minH || !draws.chance(t)) continue
-      const o = rockInCube(extremeCube)
+      const o = revision === 5 ? pickCell((c) => cubeK(c) === extremeK, isRock, 'rare:' + id) : rockInCube(extremeCube)
       if (o >= 0) { out[o] = id; fired.push('rare:' + id) }
     }
   } else {
@@ -562,7 +614,7 @@ export function generateChunk(X, Y, Z, P, detail = false, revision = 2) {
     }
   }
   if (!detail) return out
-  return { blocks: out, rock, L, fine, family: fam0.name, T: 3 + (L.d9[2] % 8), bandOff: L.d9[3], solid, maxK, maxCube, sumK, maxH, extremeCube, sites: sites.length, fired, branches: [...new Set(branches)], drawBytes: draws.i }
+  return { blocks: out, rock, L, fine, family: fam0.name, T: 3 + (L.d9[2] % 8), bandOff: L.d9[3], solid, maxK, maxCube, sumK, maxH, extremeK, extremeCube, sites: sites.length, fired, branches: [...new Set(branches)], drawBytes: draws.i, picks }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
