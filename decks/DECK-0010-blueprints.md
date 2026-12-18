@@ -5,8 +5,8 @@ Title: Blueprints
 Status: Draft
 Mandatory: no
 Created: 2026-11-27
-Last updated: 2026-12-16
-Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §7.2 (region keys), §7.4 (discovery scanning), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids), §8.6 (the height tag), §8.13 (the no-broadcast tag) and §11 (visualization); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table); DECK-0004 §3 (chests and doors, taking); DECK-0005 (rooms, the chat height); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-09, NIP-31, NIP-51 (mute lists), NIP-70; WCAG 2.x (relative luminance), OKLab; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
+Last updated: 2026-12-18
+Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §7.2 (region keys), §7.4 (discovery scanning), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids), §8.6 (the height tag), §8.13 (the no-broadcast tag) and §11 (visualization); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table, §1.12 constraint); DECK-0004 §3 (chests and doors, taking); DECK-0005 (rooms, the chat height); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-09, NIP-31, NIP-51 (mute lists), NIP-70; WCAG 2.x (relative luminance), OKLab; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
 
 ## Abstract
 
@@ -21,6 +21,8 @@ A smash always deletes the blocks it takes, whether or not they made a blueprint
 This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrangement as the key, PBKDF2-SHA256 at 500,000 rounds with a fixed versioned salt, fixed world axes, touching through faces, edges and corners, the reach of a smash (16 cells with the Compiler, 3 bare-handed) and that striking any block of a correct construction compiles it, the Compiler's silence before a smash, one data model with three settings, cards found like key items, re-hiding by finders with the creator's credit kept, and the Compiler's own recipe. Its §8.7 and §8.8 write down arkinox's rulings of 2026-12-11 and 2026-12-15 on the **Aurora**, a game recipe of the owner's design with an Auroric at its heart, whose prize, placed, sets the sky of the room it stands in: placing needs no proof of presence, the first Aurora placed in a room is the one everyone sees, and a mute is the remedy for abuse. It writes down as well arkinox's ruling of 2026-12-16 that an Aurora, like every object placed in cyberspace, is encrypted to its location: a placed Aurora is an entry in its owner's bag of the room, and publishes no event of its own.
 
 Its §8.9 to §8.11 write down arkinox's rulings of 2026-12-14 and 2026-12-17 on the **Swarm Pod** and its **missiles**: two more game recipes, each too large for a bare hand, so each needs the Compiler. The pod is a held tool that fires missiles; one compile of the missile's recipe makes fifty.
+
+Its §8.12 writes down arkinox's rulings of 2026-12-13 and 2026-12-16 on the **gravity well**. A player places one with the Singularity cores they hold: 1, 2, 4, 8, 16 or 32 cores pool into one well of radius 32 to 1,024 gibsons, at a strength of 0.5x, 1x or 2x. Within its radius, down points at a small solid core, so a player walks all the way round it, and the walker's up follows the pull. The pull fades smoothly to nothing at the edge, stops at the walls of the well's height 12 room, and adds up where wells overlap. Like the Aurora, a placed well is an entry in its owner's bag of the room, with no event of its own. A faint lensing ring shows where it is. A well is client physics, never a rule of the space: it moves no chain, and no verifier reads it.
 
 **Defined here:**
 
@@ -40,6 +42,8 @@ Its §8.9 to §8.11 write down arkinox's rulings of 2026-12-14 and 2026-12-17 on
 | The placement time | `placed`, the `created_at` of the entry that placed an Aurora, carried forward by every colour change; the signer's own claim, which can be backdated (§8.8.4) |
 | The first Aurora | of a room's standing, valid Auroras that the viewer has not muted, the one with the earliest placement time, then the lower owner pubkey; the sky every viewer without an Aurora of their own in the room sees (§8.8.8) |
 | The Swarm Pod and missiles | a held tool and a count of missiles for it, each from its own recipe, which only the Compiler compiles; how they behave is the client's (§8.9 to §8.11) |
+| The gravity well | 1, 2, 4, 8, 16 or 32 Singularity cores (block 196) placed together in one cell of a height 12 room, pulling walkers in its plane and room toward its centre: radius `32 × cores` gibsons, a solid core of radius `cores` gibsons, a strength of 0.5, 1 or 2 times the client's gravity, a linear fade from the core's surface to 0 at the radius, summed over wells, with the world's gravity faded under them; the walker's up follows the pull (§8.12) |
+| The gravity well entry | `kind 3345`, an item signed by the owner in the owner's bag of the room, never published on its own, with `C`, `cores`, `strength` and `placed`; marked picked up and never removed; an owner may have many (§8.12.4) |
 
 ## Terms
 
@@ -72,6 +76,7 @@ Its §8.9 to §8.11 write down arkinox's rulings of 2026-12-14 and 2026-12-17 on
 | `33343` | blueprint record | yes, in public, addressable by `(creator, 33343, lookup)` | the creator |
 | `3343` | card | never on its own: inline in a bag, a room bag or a chest, or in a sealed entry (`kind 33335`) | the placer |
 | `3344` | the Aurora entry (§8.8) | never on its own: inline in its owner's bag of the room (`kind 33330`), sealed with the room's key | the owner |
+| `3345` | the gravity well entry (§8.12) | never on its own: inline in its owner's bag of the room (`kind 33330`), sealed with the room's key | the owner |
 
 The life of a blueprint, in the client this DECK was written for:
 
@@ -842,7 +847,7 @@ No proof that an Aurora was compiled is carried. The inventory is on the honor s
 
 #### 8.8.13 Placeable objects are bag entries (non-normative)
 
-The Aurora is the first object a game recipe yields that a player places in the world, and it sets the pattern for those after it: an object a player places is an entry in the placer's bag of the place where it stands, encrypted to that place, unless there is a really good reason for it not to be (arkinox, 2026-12-16). People who arrive find it; people who read a relay without knowing where it is do not. The Singularity core's gravity well, which the owner has ruled a placeable item, will follow the same pattern. It is not specified here.
+The Aurora is the first object a game recipe yields that a player places in the world, and it sets the pattern for those after it: an object a player places is an entry in the placer's bag of the place where it stands, encrypted to that place, unless there is a really good reason for it not to be (arkinox, 2026-12-16). People who arrive find it; people who read a relay without knowing where it is do not. The gravity well, placed with Singularity cores, follows it (§8.12).
 
 ### 8.9 The Swarm Pod's recipe (normative)
 
@@ -944,6 +949,229 @@ How the Swarm Pod and its missiles behave is the client's, like everything an in
 - **Rare blocks loosen.** A block of the rare band (DECK-0009 §3.9, Voidpearl to Genesis shard) that a strike takes is never destroyed: it comes loose as a pickup, like the blocks a Quarry Charge clears (§8.6). One strike in four also brings back the struck block as a pickup.
 - **Others' homes resist.** In someone else's home (DECK-0009 §7.2), and on a block someone else placed, a missile bursts and writes nothing.
 
+### 8.12 The gravity well (normative for clients that implement it)
+
+A **gravity well** is a pull that a player places in a room with the Singularity cores they hold (DECK-0009 §2.3, block id 196). Within its radius, down points toward the well, so a player can walk all the way round it, as round a tiny planet. Wells are the owner's design, ruled by arkinox in a discussion of 2026-12-13 and 2026-12-16:
+
+- A player may place many wells, and where wells overlap their pulls add up (2026-12-13).
+- A placed well is an entry in its owner's bag of the room, encrypted to the room like the Aurora (2026-12-16).
+- Cores pool into one well, in six steps: 1, 2, 4, 8, 16 or 32 cores give a radius of 2^5 to 2^10 gibsons, and the pull stops at the room's walls (2026-12-16).
+- The pull fades smoothly to nothing at the edge (2026-12-16).
+- The placer picks its strength, 0.5x, 1x or 2x (2026-12-16).
+- The well draws a small solid core to stand on (2026-12-16).
+- A faint lensing ring shows where it is, with no text (2026-12-16).
+- The walker's up, and the first person camera's, follow the pull (2026-12-16).
+
+Like the Aurora, a well needs no proof that its owner stood in the room, and a mute is the remedy for abuse. A well is client physics: it changes how a client moves its own walker, and never what is valid (§8.12.10).
+
+#### 8.12.1 Terms
+
+- **Singularity core:** block id 196 (DECK-0009 §2.3), mined from the ground and held on the device like every block (§9, DECK-0009 §9).
+- **Room, the room's key, the room's bags:** as §8.8.1 defines them. A well's room is always at height 12, a cube of 4,096 gibsons a side. A room and its twin in the other plane share one key, one `lookup_id` and one bag per author.
+- **Well entry:** a `kind 3345` item in the list of entries of one of the room's bags (§8.12.4). A **standing entry** is live: it pulls. A **picked-up entry** is the same entry marked `["status", "out"]`, and pulls nothing (§8.12.9).
+- **Owner:** the author of the bag that holds a well entry, and the only one who may change it or pick it up.
+- **Cores:** how many Singularity cores a well holds: 1, 2, 4, 8, 16 or 32. These are the **steps**.
+- **Radius:** `R = 32 × cores` gibsons, so 32, 64, 128, 256, 512 or 1,024: 2^5 to 2^10.
+- **Core radius:** `r_c = cores` gibsons, the radius of the well's solid core: a sphere 2 gibsons across for one core, 64 across for thirty-two.
+- **Strength:** `s`, the placer's choice of 0.5, 1 or 2.
+- **Centre:** the centre of the gibson the entry's `C` names. Gibson `n` runs from `n` to `n + 1` on each axis, so its centre is at `n + 1/2`.
+- **Walker:** a client's own viewer, moved through the scene as a body that walks and falls, as DECK-0003 §1.12 uses the word. A camera that only looks, a spectate and a broadcast are not walkers.
+- **g:** the pull of the world's gravity on a walker in its client, along −Y, whatever value the client gives it. This section states every pull in units of `g`.
+- **Placement time:** `placed`, the `created_at` of the entry that placed a well, which every later entry of the same placement carries forward unchanged (§8.12.4).
+
+#### 8.12.2 Overview (non-normative)
+
+| Kind | Name | Published? | Signed by |
+|---|---|---|---|
+| `3345` | the gravity well entry | never on its own: inline in its owner's bag of the room (`kind 33330`, `d` = the room's `lookup_id`), sealed with the room's key | the owner, who also signs the bag |
+
+Nothing else is published, and no event of a well's own reaches a relay. Placing a well writes nothing to the owner's movement chain.
+
+The life of a well:
+
+1. **Gather.** The player mines Singularity cores. Each is about 1 surveyed chunk in 536, about 32 hours of surveying on average (DECK-0009 §3.9). Nothing is published.
+2. **Place.** The player places a well in a cell near where they stand, choosing how many of their cores go into it and its strength. The well takes the largest step the cores reach, and any cores left over stay held. Their client adds a standing entry to the player's bag of the room and publishes the bag. Walkers in the room who come within the radius start to feel the pull.
+3. **Change the strength.** The client replaces the entry with a new one that carries the coordinate, the cores and the placement time forward, and publishes the bag again.
+4. **Pick up.** The client marks the entry picked up, keeps it in the bag, and publishes the bag again. The cores return to the inventory.
+5. **Place again.** A new placement re-uses a picked-up entry with a new placement time.
+
+#### 8.12.3 Placing: cores pool into one well (normative)
+
+Placing a well is publishing its owner's bag of the room with a standing entry added (§8.12.4), and nothing more. There is no action on the owner's movement chain, and no proof that the owner was in the room.
+
+- **Local placement (client guidance).** A client SHOULD let its user place a well only where the user stands, exactly as §8.8.3 says of the Aurora: ONOSENDAI places within 16 gibsons of the avatar on each axis. A reader cannot tell where the owner stood, and MUST NOT ignore a well because nothing shows that its owner was in the room.
+- **The steps.** A well holds 1, 2, 4, 8, 16 or 32 cores, and no other number (arkinox, 2026-12-16). When its user offers a count of held cores, a client places the largest step that is at most that count, and the rest stay held: five cores place a well of four and keep one, and a hundred place a well of thirty-two and keep sixty-eight. Fewer than one core places nothing. A writer MUST NOT write any other count.
+- **Radius.** A well's radius is `R = 32 × cores` gibsons. It is never written: a reader computes it from `cores`. The largest radius, 1,024 gibsons, is a quarter of the room's side, so a well of thirty-two cores at least 1,024 gibsons from every wall has its whole field inside the room.
+- **Strength.** The placer picks `s`: 0.5, 1 or 2 (arkinox, 2026-12-16). A client SHOULD offer 1 first.
+- **Cores leave the inventory.** Placing takes the well's cores out of the inventory, and picking it up returns them. The inventory is on the honor system (§9, DECK-0009 §9), so nothing checks that the owner held them. A well is not the prize of a blueprint. It needs no recipe and no Compiler, and nothing is compiled: the cores themselves are placed.
+- **Many wells.** An owner may have any number of wells in a room, each its own entry (arkinox, 2026-12-13). A writer that places a well in a bag that holds a picked-up well entry of its own SHOULD re-use that entry (§8.12.9) rather than add one, so that a bag does not fill with entries that pull nothing.
+- **The placing entry's time.** The entry that places a well MUST have a `placed` equal to its own `created_at`, as §8.8.3 requires of the Aurora.
+
+#### 8.12.4 The entry: `kind 3345` in the owner's bag of the room (normative)
+
+**Where it stands.** A well stands only as an entry of its owner's bag of the room (arkinox, 2026-12-16): the `kind 33330` bag whose `d` is the room's `lookup_id` at height 12, sealed with the room's key, under every rule of `CYBERSPACE_V2.md` §7.6 and §8.6. A well entry anywhere else pulls nothing: in a bag of another region or another height, in a room bag behind a door, inside a chest, or on its own. A reader ignores it there. A writer MUST NOT publish a `kind 3345` event on its own. A writer SHOULD carry a well entry inline, and a reader MUST also read one carried in a sealed entry (`kind 33335`), as §8.8.4 says of the Aurora.
+
+**The entry** is a nostr event in the bag's list of entries, signed by the owner:
+
+| Field or tag | Value |
+|---|---|
+| `kind` | `3345`. An item kind, like the card's `3343` and the Aurora's `3344`: never published on its own |
+| `pubkey` | the owner: the bag's `pubkey` |
+| `created_at` | when this entry was written: on the entry that places a well, its placement time; on a later entry, the time of the change |
+| `content` | empty |
+| `["version", "1"]` | exactly one. The rules of this section. A reader MUST ignore an entry whose `version` it does not know |
+| `["C", "<coord_hex>"]` | exactly one. The well's coordinate, 64 lowercase hex. It MUST lie inside the room or its twin, as `CYBERSPACE_V2.md` §7.6 requires of every item's `C`. Its plane bit names the one plane the well pulls in (§8.12.5), and the well's centre is the centre of this gibson |
+| `["cores", "<n>"]` | exactly one. One of `"1"`, `"2"`, `"4"`, `"8"`, `"16"` or `"32"`, spelled exactly so |
+| `["strength", "<s>"]` | exactly one. One of `"0.5"`, `"1"` or `"2"`, spelled exactly so: not `"1.0"`, not `"0.50"` |
+| `["placed", "<seconds>"]` | exactly one. The placement time in Unix seconds, a decimal string with no sign and no leading zeros except `"0"`. On the entry that places a well it equals the entry's own `created_at`; every later entry of the same placement, the picked-up entry included, carries it forward unchanged |
+| `["status", "out"]` | exactly one on a picked-up entry (§8.12.9), none on a standing entry |
+| `["-"]` | NIP-70's protected tag, which `CYBERSPACE_V2.md` §7.6 requires on every item a writer signs into a bag |
+
+The entry carries an `id` and a `sig` as NIP-01 gives them. It is signed by the owner's identity, not a builder key, so that a viewer who mutes the owner mutes the owner's wells with them. A writer writes the tags above and no others. A reader ignores a tag it does not know.
+
+**Nothing public says there is a well.** Holding a well changes none of the bag's public tags, exactly as §8.8.4 says of the Aurora: a writer MUST NOT count a well in the bag's `contents` tags, and MUST NOT add a `hint`, sector tags, an `alt`, a `k` or any other public tag to the bag because it holds one. A relay, and anyone who reads it without the room's key, cannot tell a bag that holds wells from any other bag.
+
+**`placed` can be backdated.** It is the time its signer wrote, like every `created_at`, and nothing outside the signer witnesses it. So is the `created_at` of the bag that holds it. An owner can write either with any time in the past. For a well, the only thing either time decides is which wells a reader counts when a room holds more than it checks (§8.12.8). Wells add up, so no well displaces another, and nothing else depends on who placed first. This DECK does not guard against backdating. The remedy is a mute (§8.12.8).
+
+**No broadcast.** An owner who asks broadcasters not to show their wells adds `["no-broadcast"]` to the bag that holds them (`CYBERSPACE_V2.md` §8.13). The entry carries no such tag.
+
+**An example.** An owner's bag of a room that holds an Aurora and two wells has this plaintext (events shortened):
+
+```json
+[
+  {"kind": 3344, "pubkey": "<owner>", "created_at": 1797379200, "tags": [["version", "1"], ["C", "<coord>"], ["color", "#3a2fd0"], ["placed", "1797379200"], ["-"]], "content": "", "id": "...", "sig": "..."},
+  {"kind": 3345, "pubkey": "<owner>", "created_at": 1797600000, "tags": [["version", "1"], ["C", "<coord>"], ["cores", "4"], ["strength", "1"], ["placed", "1797600000"], ["-"]], "content": "", "id": "...", "sig": "..."},
+  {"kind": 3345, "pubkey": "<owner>", "created_at": 1797600900, "tags": [["version", "1"], ["C", "<coord>"], ["cores", "1"], ["strength", "0.5"], ["placed", "1797600300"], ["status", "out"], ["-"]], "content": "", "id": "...", "sig": "..."}
+]
+```
+
+The second well was placed at 1797600300 and picked up at 1797600900. It pulls nothing until its owner places a well again, which re-uses this entry.
+
+#### 8.12.5 Where a well pulls: its plane, its radius and the room's walls (normative)
+
+A well pulls a walker only when all three of these hold:
+
+1. **Its own plane.** The walker is in the plane the well's `C` names. A room and its twin share one bag, but a well pulls, and its core is drawn, in its own plane only, as every entry is shown only in the plane its `C` names (`CYBERSPACE_V2.md` §7.6, Planes).
+2. **Its own room.** The walker's gibson lies in the well's room: on each axis, the walker's gibson and the gibson of the well's `C` are equal when both are shifted right by 12. **The pull stops at the room's walls** (arkinox, 2026-12-16). A walker on the far side of a wall feels nothing from a well, however near it is, because a reader there never opens this room's bags. A well placed near a wall is cut off there, not moved.
+3. **Within its radius.** The walker's distance `d` from the well's centre is less than `R`.
+
+**Distance.** `d` is the straight-line distance in gibsons from the well's centre to the walker's point, as the client places its walker. Coordinates are 85 bits on each axis, more than a floating-point number holds. A client MUST subtract the gibson of the well's `C` from the walker's gibson in integers on each axis, before anything becomes a float, and add the walker's place inside its gibson after. Rule 2 has already set aside every well in another room, so each difference is under 4,096 and exact. This is the rule DECK-0003 §1.12 gives for faces, for the same reason.
+
+#### 8.12.6 The pull (normative)
+
+**Falloff.** A well's weight at distance `d` from its centre is
+
+- `f = 1` for `d ≤ r_c`, within the solid core;
+- `f = (R − d) / (R − r_c)` for `r_c < d < R`, falling in a straight line from 1 at the core's surface to 0 at the edge;
+- `f = 0` for `d ≥ R`.
+
+That is the smooth fade of the ruling (arkinox, 2026-12-16: decision 2, A, "fades linearly to 0" at the edge): no step anywhere inside the room, so walking out of a well is gentle.
+
+**One well's pull** is `s × f` in units of `g`, directed from the walker toward the well's centre. At `d = 0` it has no direction, and a well adds no pull there.
+
+**Wells add up** (arkinox, 2026-12-13). The pull of every well that §8.12.5 lets pull the walker, and that the reader keeps (§8.12.8), is summed as vectors.
+
+**The world's gravity fades under the wells.** Let `W = min(1, Σ f)`, summed over the same wells. The world's gravity on the walker is `(1 − W) × g` along −Y. So the total gravity on the walker is
+
+`G = Σ (s × f × toward its centre) + (1 − W) × (0, −1, 0)`, in units of `g`.
+
+- Outside every field, `W = 0` and `G` is the world's own gravity.
+- Standing on a well's core at 1x, `W = 1` and `G` is 1 g toward the core: normal gravity, pointing at the planet.
+- At the edge of a field, `f` and the well's pull are 0 and the world's gravity is whole, so crossing the edge changes nothing at once.
+- Between wells, the pulls can cancel. Where they cancel and `W` is 1, a walker is weightless.
+
+A client that implements wells MUST compute `G` this way for every walker it moves under gravity, so that a tiny planet behaves alike in every client. The value of `g`, and how a client integrates motion under `G`, are the client's.
+
+**Ramps.** A client SHOULD bring a well in over **2 seconds** when it starts to apply it: when it reads the well for the first time, when the well is placed or its strength changes, and when the viewer unmutes it or turns it back on. It SHOULD take a well out over 2 seconds when it stops applying it: when the well is picked up, muted or turned off. During a ramp, the well's `f`, in its pull and in `W` alike, is multiplied by a factor that moves in a straight line between 0 and 1. The walker's own movement never starts a ramp. Crossing a well's edge, or a room's wall into a room whose wells the reader already holds, gives the pull the field gives there at once.
+
+**One change a minute.** A reader applies a change in another owner's standing wells in a room (a well placed, its strength changed, a well picked up) no sooner than **60 seconds** after it applied the previous change of that owner's wells in that room. A change that arrives sooner waits, and when several wait, only the newest bag is applied. A client applies its own user's changes at once, with the ramp. A writer SHOULD NOT change one well more than once every 60 seconds. With the ramp, nobody's script can yank a room's walkers about faster than that.
+
+#### 8.12.7 Moving a walker, and the walker's up (normative for clients that walk)
+
+**Only under gravity.** A client applies wells only to a walker it moves under gravity. In ONOSENDAI that is GO with gravity on. A walker that flies, or whose client has its gravity off, feels no well, and a client MUST let its user turn gravity off at once, wherever they are, so that a walker can always leave a well (ONOSENDAI: double C, keymap #1297).
+
+**Down is `G`.** A client applies `G` to its walker wherever it would apply its world gravity. Down is the direction of `G`, and up is the opposite. A walker stands on a surface that `G` presses it against, walks across the plane square to up, and jumps along up. Blocks and the faces of objects hold a walker as they always do.
+
+**The core is solid.** A client SHOULD hold its walker at the surface of a well's core, the sphere of radius `r_c` about its centre in the well's plane, as it holds a walker at a face whose `constrain` is `"all"` (DECK-0003 §1.12). A walker that finds itself inside a core, because a well was placed round it, is put on the surface along the line from the centre, or straight up along +Y when it is exactly at the centre. Like `constrain`, the core holds only the client's own walker, and never anyone else's movement.
+
+**The walker's up follows the pull** (arkinox, 2026-12-16: "will the first person view orient up toward the gravity well's up? that would be ideal"). A client that applies wells MUST turn its walker's up, and the up of its first person camera, to follow `G`:
+
+- The target up is `−G / |G|`.
+- When `|G|` is less than **1/16 g**, as at a weightless point, the target up holds its last value.
+- A client SHOULD turn the up toward its target along the shortest arc, easing over about **0.4 seconds**, and SHOULD keep the direction the walker faces as nearly unchanged as the turn allows. It SHOULD NOT jump. Under reduced motion it MAY ease more slowly.
+- Leaving every field needs no rule of its own. `G` is then the world's gravity again, and the up eases back to +Y.
+
+The sky of a room is drawn about +Y of the world, whatever up the walker has (§8.8.9). Turning the walker's up turns the view, never the sky.
+
+How walking under a well looks, sounds and feels beyond this is the client's. Other blocks that bend down, such as walking on Ferrovein, are not part of this revision (§13).
+
+#### 8.12.8 Finding, validity and how many (normative)
+
+**Finding.** A reader finds every well of a room with the query that finds its Auroras and every other entry of its bags, `{"kinds": [33330], "#d": ["<lookup_id>"]}`, keeping per author the newest bag. It follows **Every page** and **Never older** of §8.8.5 exactly as for Auroras. A client in the room already makes this query.
+
+**Validity.** For each author's newest bag of the room, a reader reads the well entries of the bag's list of entries, and of the sealed entries the bag names, in both planes, and checks each:
+
+1. it is an item `CYBERSPACE_V2.md` §7.6 keeps: of `kind 3345`, signed, its signature verifies, and its `pubkey` is the bag's `pubkey`;
+2. it carries exactly one each of `version`, `C`, `cores`, `strength` and `placed`, and at most one `status`, each with exactly the elements shown in §8.12.4 and a well-formed value: `version` is `"1"`, `cores` and `strength` are spelled as §8.12.4 gives them, `status` is `"out"`, and its `C` lies inside the room or its twin. A reader does not drop it for carrying `-` or for lacking it, nor for a tag it does not know;
+3. the bag's `created_at` is at most 300 seconds ahead of the reader's clock;
+4. its `placed` is not later than its own `created_at`, and its `created_at` is not later than the bag's.
+
+An entry that fails any check is ignored alone. A picked-up entry pulls nothing. Every other entry that passes is a standing well. Unlike the Aurora, an owner may have many: a reader keeps every one of them.
+
+**How many a reader checks.** A reader applies at most **64** standing wells in a room and its twin together, the same number it checks of Auroras (§8.8.8), and counts them as it opens bags. It opens the newest bag of each author in the order of the bags' `created_at`, oldest first, leaving out muted owners and muted wells before it counts. Within one bag, it takes the standing wells in order of `placed`, then the lower entry `id`, compared as lowercase hex. It stops at 64. The viewer's own wells are always applied, and do not count toward the 64. Wells add up, so this order decides nothing about how any well pulls. It decides only which wells a crowded room leaves out.
+
+**Muting.** A viewer mutes an owner with the owner's pubkey in their mute list (NIP-51, `kind 10000`), which mutes that owner's wells with everything else of theirs. A viewer mutes an owner's wells in one room, and not the owner, with the tag `["gravity-well", "<owner pubkey>", "<lookup_id>"]`. That mutes every well of that owner in that room and its twin, including any the owner places there later. That tag MUST be one of the list's private items, which NIP-51 encrypts to the viewer, or a mute kept on the device only. It MUST NOT be a public tag of the list, for the reason §8.8.8 gives for the `aurora` tag. A client MAY also let its user turn a well off for a while, on the device only. A reader leaves out every muted well before it counts, and a muted or turned-off well pulls nothing and is not drawn.
+
+**Watching.** Someone watching a place without walking in it, through a spectate, a VIEW or a broadcast such as Cyberspace TV, feels no pull, and sees the wells a viewer with no wells of their own would. A broadcaster SHOULD NOT show the wells of a bag that carries `["no-broadcast"]`.
+
+#### 8.12.9 Changing, picking up and placing again (normative)
+
+Every change is a new version of the owner's bag of the room, with a `created_at` strictly greater than the bag it replaces and with every other entry carried forward, as §8.8.6 says.
+
+- **Changing the strength.** The owner's client replaces the standing entry with a new standing entry: the new `strength`, the same `C`, `cores` and `placed`, and a `created_at` of the time of the change.
+- **Moving, or changing the cores.** An entry that changes `C` or `cores` is a new placement. A writer MUST give it a new `placed` equal to its own `created_at`, and MUST NOT carry the old placement time to a new coordinate or a new count. A client changes the cores by picking the well up and placing it again.
+- **Picking up.** The owner's client writes the same entry again with `["status", "out"]` added, the same `C`, `cores`, `strength` and `placed`, and a `created_at` of the time of the pick-up, and publishes the bag again. The client returns the cores to the inventory.
+- **The entry is never removed, only marked.** A writer MUST NOT remove a well entry from a bag, and MUST NOT pick up a well with a NIP-09 deletion request, for the reasons §8.8.6 gives: a deletion leaves the bag's address empty, and anyone who kept an older bag could publish it there and stand the well again.
+- **Placing again.** A writer that places a well in a bag that holds a picked-up well entry of its owner SHOULD re-use it: it writes it again without `["status", "out"]`, with the `C`, `cores` and `strength` of the new placement and a new `placed` equal to its own `created_at`. A bag therefore holds at most as many well entries as its owner has ever had standing there at once.
+
+#### 8.12.10 The chain: a well never changes what is valid (normative)
+
+A well is client physics. It changes how a client moves its own walker, and nothing else. It is not a rule of the space, and it never changes what is valid:
+
+- **Verifiers never read a well.** A verifier checks each action of a movement chain from its endpoints, its previous event and its proof (`CYBERSPACE_V2.md` §8.7), and reads no bag. A move is valid or invalid the same with a well, without one, or against one. A well never asks a chain for an action, a tag or a proof.
+- **A well never moves anyone.** A client that walks its walker under a well records that walking exactly as it records any other: in hops and the other actions of `CYBERSPACE_V2.md` §8, which the walker proves and signs as always. Nothing a well does is published, and no action names a well.
+- **Nobody else is held to it.** A reader MUST NOT reject, hide or mark another avatar's movement for not following a well, and MUST NOT apply a well to anyone's movement but its own walker's. Another client may not implement wells, may have its gravity off, may have muted the well, or may not hold the room's key. This is the courtesy rule of DECK-0003 §1.12, applied to gravity.
+- **It is not a game verdict.** No game rule of this DECK reads a well, and a well decides nothing about liveness (`decks/README.md`, Game mechanics).
+
+None of the owner's rulings asks a well to do more. It acts on the walking body and never on a chain, and a walker can always leave it (§8.12.7).
+
+#### 8.12.11 Drawing a well: the core and the lensing ring (normative for clients that draw it)
+
+A well's core and its ring are drawn in the well's plane, inside its room, wherever the viewer is in that room. A viewer outside the room never opens its bags, so never sees them. A client SHOULD draw them for every well it applies, and for no other.
+
+- **The core** is a sphere of radius `r_c` about the well's centre, dark, in the Singularity core's look (DECK-0009 §2.3: a base of `#000000` and an accent of `#ffffff`): a black body with at most a thin pale rim. It is the surface walkers stand on (§8.12.7), so a client that holds its walker at the core MUST draw the core where it holds the walker.
+- **The lensing ring** (arkinox, 2026-12-16: decision 5, A) SHOULD be drawn as a faint, thin ring about the core that always faces the viewer, at about twice the core's radius, as light bent round a black hole draws a ring. It SHOULD be visible from about twice the well's radius, `2R` from its centre, fading out toward that distance, so that a well can be seen before it is felt and gravity never surprises anyone. It MAY bend what is drawn behind it, as a lens would. It SHOULD NOT feed a bloom or glow pass, and SHOULD stay faint at every strength, so that it never outshines the scene. It holds still under reduced motion, and SHOULD NOT pulse in any case.
+- **No text.** A client MUST NOT label a well in the scene, with its owner, its strength, its size or anything else, and MUST NOT show instructions about it in the HUD. What a well is, who placed it, and how to mute it belong to a list the viewer opens. The owner's design for ONOSENDAI lists wells with Auroras in one room chip: a sparkle icon that glows and pulses slowly while at least one is active in the room, still under reduced motion, which opens a list of each well's owner, size and strength with a switch and a mute for each (arkinox, 2026-12-16). A client MAY show a well's strength by how bright its ring is.
+
+#### 8.12.12 Nothing reveals where a rare block is (normative)
+
+Nothing a well entry carries, and nothing a client publishes for a well, may say anything about where a Singularity core is or was, exactly as §8.8.11 says of the Aurora. The entry carries no block id, no chunk, no survey and no time of mining. A client MUST NOT default the place of a well to where its cores were found, and SHOULD NOT suggest it. Where a well stands says only that its owner claims to have held that many cores, from anywhere, at any time, and only to those who have reached the room.
+
+#### 8.12.13 Why these choices (non-normative)
+
+- **An entry in the owner's bag of the room** (arkinox, 2026-12-16: "auroras should be in a bag, and so should gravity wells. people arriving will find them. people scouring the relay wont, because they dont know where the object is"). It follows the pattern of §8.8.13. A reader in the room finds every well with the one query it already makes, and to a relay a bag that holds wells is one ciphertext like every other bag.
+- **The entry's kind, 3345.** It is the next item kind after the card's 3343 and the Aurora's 3344. The census of §14, item 5, found no event of kinds 3343 to 3349 other than 3342. On 2026-12-18 neither this specification and its DECKs, ONOSENDAI, cyberspace-mcp nor cyberspace-relay used 3345 anywhere. It is never published on its own, so relays never see it.
+- **Pooled cores, six steps** (arkinox, 2026-12-16). Each step doubles the radius and the cost together, so a larger well is a real commitment of rare blocks, and cores must stay rare. Six steps keep a well's size readable at a glance, and make the largest a quarter of the room's side. Counts between the steps would make sizes that differ by a few gibsons.
+- **The room's walls.** The room's bags are read only by clients in the room, so a well's pull could not reach past the wall even if this DECK let it: a walker next door never opens the bag. Saying so makes every client cut the field at the same place, and makes the edge a known one.
+- **The falloff starts at the core's surface.** Measured from the centre, a walker standing on the core of the largest well would feel only 31/32 of its strength. Measured from the surface, `1x` means what it says: normal gravity where you stand on the planet. The line falls to zero at the edge, as ruled.
+- **The world's gravity fades under the wells.** Added at full strength, the world's gravity would pull a walker off a well's underside, so no well of 1x or less could be walked round. Switched off anywhere inside a field, it would come back whole at the edge, a step from almost nothing to 1 g. Faded by `1 − W`, it is whole at every edge, gone on every core, and gone wherever wells together weigh fully, which is what makes a weightless point between two wells.
+- **The solid core grows with the steps** (arkinox, 2026-12-16: "a 2-gibson sphere in the Singularity look; may grow with the steps"). A radius of one gibson per core keeps the planet's size and its field in one proportion at every step, so a thirty-two core well is a planet 64 gibsons across, a place to build on.
+- **One plane.** A room and its twin share a bag, as the Aurora's sky is shared. But a well is an object in a place, not a sky, and its core must be there to stand on. A pull with no core in sight is the pull toward nothing that the ruling for a solid core set out to prevent.
+- **Many wells, no first.** The Aurora needs a first, because a room has one sky. Wells add up, so a later well takes nothing from an earlier one. Order matters only when a room holds more wells than a reader applies, and then the Aurora's order is used, so that one rule serves both.
+- **60 seconds and a ramp.** The Aurora's limit is a minute so that a sky is never strobed. A well that a script switches on and off would throw walkers about, which is worse. Two seconds is short enough that a placer feels their well almost at once, and long enough that it never yanks.
+- **Client physics.** A chain proves where its signer went. It cannot prove what pulled them there, and no verifier could check a pull without reading every bag of every room the chain crosses. So a well, like a wall (DECK-0003 §1.12), is a courtesy each client applies to its own walker.
+- **The camera's up** (arkinox, 2026-12-16). Without it a walker on a planet's side sees the world on its side. The hold below 1/16 g keeps the view from spinning at a weightless point, where the direction of `G` changes fastest. 0.4 seconds is quick enough to stay under the feet and slow enough not to jar.
+
 ## 9. Inventory (non-normative)
 
 What a player carries is not part of this DECK, exactly as DECK-0009 §9 says of blocks, and as ADR-0001 of the ONOSENDAI project records (arkinox, 2026-11-25). A client keeps, on the device and per identity, on the honor system:
@@ -965,7 +1193,7 @@ Nothing checks any of it. A modified client can give itself every block, every c
 
 The canonical relay, `wss://relay.onosendai.tech`, accepts a kind only once it is on its whitelist. Since cyberspace-relay #52 (merged `d6eaf1e`, 2026-11-27) it accepts `kind 33343` with a cap of 106,496 bytes, and refuses `kind 3343` published on its own, as §7.1 and the rule above say.
 
-**The Aurora** asks nothing of a relay. It travels as an entry in a `kind 33330` bag (§8.8.4), which every Cyberspace relay already accepts, and publishes no event of its own.
+**The Aurora and the gravity well** ask nothing of a relay. Each travels as an entry in a `kind 33330` bag (§8.8.4, §8.12.4), which every Cyberspace relay already accepts, and publishes no event of its own.
 
 **The relay cap (non-normative arithmetic).** A record's canonical serialization is at most 98,304 bytes (§5.2). A relay that escapes characters NIP-01 does not can count it as longer, but only in free text, since every other value is ASCII hex, digits, a fixed word or base64. Free text is at most 64 + 280 + 280 + 64 = 688 characters (§5.3; the `alt` is at most 280 bytes, so at most 280 characters). The worst character costs 4 bytes in UTF-8 and 12 when a relay writes it as a pair of `\u` escapes, 8 bytes more; `<`, `>` and `&` written as six-byte escapes cost 5 more. So a valid record is at most 98,304 + 8 × 688 = 103,808 bytes as any such relay counts it, under 106,496.
 
@@ -995,6 +1223,22 @@ Some single values, for a quick check:
 - The Swarm Pod's recipe (§8.9): encoding of 466 bytes, key `0a11c4a3c3ccf8a26f11b0052c00f01d2e98633fc3030cfab84183d6676d7be0`, lookup `11f9dfe72b4f154e3a4164cc76d3d311be0e85bb111fa660022351e98546baaf`. Mirrored across Z: lookup `fadcdc358d549c01ea87161c7f181b010294de65d4e8677d61d0a2d5ba1db7cd`.
 - The Missile's recipe (§8.10): encoding `435942455253504143455f424c55455052494e545f56310101040007000900060008` (34 bytes), key `2cfd6f4babc465db642c975cfd16507997958dbfc588cd6108a013ce02b29530`, lookup `7130c1f0776a53730dfb8961e1269a6d0078008679ee5e57d540eeea0f6b02ae`. Upside down: lookup `190bf61af36f41e589e77ca553ad0fbe1720c45f3fa6c4d1aa34abb2803c8531`.
 
+**The gravity well (§8.12).** `gravity-well-vectors.json`, beside this DECK, is produced by `gravity-well-vectors.mjs` (Node 18 or later, no dependencies) from `gravity-well-reference.mjs`. It is not normative either. Pulls are in units of `g`, distances in gibsons, and every number is rounded to 9 decimal places, so a port agrees when it is within 1e-6 of each.
+
+| Section | What it holds |
+|---|---|
+| `constants` | the entry kind, the core's block id, the six steps, 32 gibsons per core, the three strengths, the room's height, the 64 a reader applies and the hold of the walker's up at 1/16 g |
+| `pooling` | counts of held cores from 0 to 100, each with the step it places, the radius, the core radius and the cores kept |
+| `falloff` | for each step, the weight `f` and the pull at each strength at the centre, the core's surface, a quarter, half and three quarters of the way to the edge, a gibson inside the edge, the edge and a gibson past it |
+| `field` | bodies and wells given by coordinate, each with what each well contributes, `W`, `G` and the walker's up: no well; one core above, below and beside the body; on the core at 1x and 0.5x; four cores at 2x; inside the core and at the very centre (the up holds); two wells with the body half way between them (weightless, the up holds) and off the midpoint; two eight-core wells whose weights sum past 1; beyond the radius; thirty-two cores; a well near a room's wall with the body just outside the room (nothing) and just inside it; the body in the twin's plane (nothing); a room near 2^84 on every axis (the same field); and a weak pull just above the hold |
+| `entries` | well entries checked against their room and bag (signatures left out): a standing entry, a changed strength, a picked-up entry, an unknown tag and a missing `-` (all kept), the twin's plane (kept), and fourteen a reader drops, each with the check it fails |
+
+Some single values, for a quick check:
+
+- One core at 1x, the body 10 gibsons below its centre: `f` = 22/31, `G` = (0, 13/31, 0), about (0, 0.419, 0), and the walker's up is −Y.
+- Four cores at 2x, the body 35 gibsons along +X: `f` = 0.75, `G` = (−1.5, −0.25, 0).
+- Two one-core wells at 1x, 16 gibsons apart, the body half way between: `W` = 1, `G` = 0, and the walker's up holds.
+
 ## 12. Security and privacy considerations
 
 - **Guessing.** The lookup is public, so anyone can test guesses offline; each guess costs one PBKDF2 of 500,000 rounds (§3.6). How hard a blueprint is to guess depends on how many blocks it hides and of how many kinds. For reference, at about half a second a guess on a phone, and about 140,000 guesses a second on a rented rig of eight GPUs: 2 hidden blocks of known kinds, 2 possibilities, a second on a phone; 8 hidden blocks of 4 known kinds, 2 of each, 2,520 possibilities, about 20 minutes on a phone; 16 hidden blocks of 4 known kinds, 4 of each, about 63 million possibilities, about 8 minutes on the rig; 24 hidden blocks of 6 known kinds, 4 of each, about 3.2 quadrillion possibilities, about 700 years on the rig. A large build that hides one or two rare blocks is hardly a secret, and does not need to be: its challenge is gathering the blocks. A small build that hides everything is a puzzle whose misses are cheap. This revision shows creators no strength meter and no warning (arkinox, 2026-11-26: "allow all").
@@ -1019,6 +1263,12 @@ Some single values, for a quick check:
 - **What a relay sees.** A relay sees the owner's bag of the room, its `d`, its public tags and its size, and when each version was signed. Holding an Aurora adds no public tag (§8.8.4). A bag rewritten every minute for an hour, as a scripted sunrise rewrites it, shows that something in it changes often; it does not show what, or where.
 - **Floods.** Anyone can publish many bags with a room's `d`, as they could before Auroras existed. Readers read every page of the room's bags (§8.8.5), so a flood of newer bags cannot hide the first Aurora, and a reader checks at most 64 Auroras (§8.8.8), so a flood of Auroras costs it no more than that.
 
+- **Wells placed to annoy.** A client places a well only where its user stands (§8.12.3), but a modified client can place one in any room whose key it derives: on someone's build, at a spawn, beside a hyperspace port. Every walker there whose client applies wells feels it. A well can never hold anyone. Gravity off always frees a walker (§8.12.7), a walker inside a core is put on its surface, and nothing a well does touches a chain (§8.12.10). A viewer who does not want a well mutes it, its owner or the owner's wells in that room, or turns it off on the device (§8.12.8).
+- **Cores on the honor system.** Singularity cores are rare, and placing them is the cost of a well, but the inventory is on the honor system (§9). A modified client can place wells of thirty-two cores without having mined one. The cost paces honest players, as every cost of this DECK does. It is not security. What bounds a reader's work is the 64 wells it applies in a room (§8.12.8), and mutes answer the rest.
+- **Backdating wells.** A well's `placed`, and the `created_at` of its bag, are whatever its signer wrote. For a well they decide only which wells a reader leaves out of a room that holds more than 64 (§8.12.8). Wells add up, so a backdated well displaces nobody's pull. Muting removes it before the count.
+- **What a well says.** In public, nothing: it has no event and no public tag of its own (§8.12.4). Whoever derives the room's key reads the owner, the coordinate, the cores, the strength and the placement time. Nothing a well carries says where its cores were found (§8.12.12).
+- **Comfort.** A view whose up turns can unsettle some people. The up eases rather than jumps, holds at a weightless point, and may ease more slowly under reduced motion (§8.12.7). A user who does not want it turns gravity off, or turns wells off.
+
 ## 13. Out of scope (non-normative)
 
 - **Paid blueprints.** A purchase secret, delivered by Fanfares, mixed into the key as a third kind of lock, so that a non-buyer who guesses the shape cannot find or open it. It needs a Fanfares team ruling and its content policy (no adult content).
@@ -1028,6 +1278,7 @@ Some single values, for a quick check:
 - **Wake recipes**, structures that are tapped to start working rather than smashed (a kiln, a cabinet, a beacon). They delete nothing, so they are not blueprints in this DECK's sense.
 - **"Built it" notes**, public proof that someone built a blueprint (a hash of the key and the builder's pubkey), for build counts and, later, ratings. Ratings are parked (arkinox, 2026-11-26).
 - **More hints**: block counts, a palette, riddles, blocks revealed at a Bitcoin block height, and partial checks that smash part of a build alone. Whatever is added, an automatic "you are getting closer" signal stays out, because it would be an answer key that guessers could climb one cell at a time.
+- **Other blocks that act on walkers**: walking on Ferrovein, floating in Tidewater, the updraft over Magmaflow, Voidpearl windows and Chronite motion, and which of them wins where one meets a gravity well. The design notes rank Ferrovein contact above a well, and a well above Tidewater and updrafts. They need a revision of their own.
 - **The smash animation**, the Compiler's look and sound, the EXAMINE sheet, the recipe book, the build cage and the stencil. These are the client's. The ONOSENDAI design page for blueprints describes the ones it builds.
 
 ## 14. Open questions (non-normative)
@@ -1052,8 +1303,23 @@ Each of these was decided by Claude on delegation while writing this draft, and 
 16. **The Aurora's tie-break** (§8.8.8): two Auroras of a room with the same placement time are ordered by the lower owner pubkey. The placing entry's id would also be deterministic, but it changes with every colour change and relays keep only the newest bag, so most readers never hold it once the colour has changed.
 17. **Which 64 Auroras a reader checks** (§8.8.8): the Aurora entries of the room's bags, the newest bag of each author taken oldest first by `created_at`, after mutes, until 64 are checked, with the viewer's own always checked. `placed` is sealed, so a reader cannot order a room before opening its bags, and some order has to be fixed for every reader to agree.
 
+18. **The gravity well's kind, 3345** (§8.12.4): the next item kind after 3343 and 3344, unused anywhere as of 2026-12-18 (§8.12.13).
+19. **No recipe for a well** (§8.12.3): cores are placed straight from the inventory, with no blueprint and no Compiler, as "odd counts round down, extra cores stay held" (2026-12-16) reads.
+20. **The core's radius, `cores` gibsons** (§8.12.1): a 2-gibson sphere at one core, growing in step with the radius to 64 gibsons across at thirty-two. The ruling said only that it "may grow with the steps".
+21. **The falloff measured from the core's surface** (§8.12.6), so that 1x is normal gravity where a walker stands on the core. Measured from the centre, the line would be `1 − d / R`.
+22. **The world's gravity faded under the wells by `1 − min(1, Σ f)`** (§8.12.6). The rulings did not say how a well's pull meets the world's own. The two other readings, the world's gravity whole everywhere or off inside any field, are set out in §8.12.13.
+23. **A well pulls in its own plane only** (§8.12.5), although the room and its twin share one bag, as they share one Aurora sky.
+24. **64 wells applied per room and its twin**, counted in the Aurora's order, with no limit per owner beyond it (§8.12.8).
+25. **A 2-second ramp, and one change a minute for others' wells** (§8.12.6).
+26. **The walker's up holds below 1/16 g, and eases over about 0.4 seconds** (§8.12.7). The 0.4 seconds is from the plan given to the owner on 2026-12-16; the hold threshold is new.
+27. **Wells act only under gravity, and gravity off always escapes** (§8.12.7). This was proposed to the owner on 2026-12-13 and 2026-12-16, and not ruled on its own.
+28. **Muting an owner's wells per room, not one well**, with the private tag `["gravity-well", "<owner>", "<lookup_id>"]` (§8.12.8). An owner may have many wells in a room, and an entry's id changes with every change, so there is no stable name for one well short of its coordinate.
+29. **The strength may change after placing; the cores and the coordinate may not** without a new placement (§8.12.9). A client offers 1x first (§8.12.3).
+30. **The ring's size and reach** (§8.12.11): about twice the core's radius, visible from about `2R`, faint, with no bloom.
+
 ## 15. Implementations (non-normative)
 
 - `blueprints-reference.mjs` (this directory): the encoding, key and lookup, gathering and isolation, regions for the location lock, the sheet and its runs, the prize seal, the record's own checks and the order of §6.2, in JavaScript with no dependencies beyond `node:crypto`.
 - An implementation in Python written by an independent reviewer from the prose of §3, §4 and §5.3 alone, before seeing the reference code, the generator or the vectors, which reproduced every encoding, key and lookup in `arrangements` and `location`, every case in `gather`, and every accepted and rejected sheet in `sheets`: 35 cases, no mismatch (2026-11-27). Its notes on the prose were folded into this draft: the window's coverage (§4.1), one height on all axes and the cost of high heights (§3.5), world coordinates of a smashed box (§3.5), and the spelling of integers and runs (§5.3). Its gathering follows the first draft's window (the hit's minus 8 to plus 7), which the owner's rule of 2026-11-27 replaced (§4.1), so it no longer reproduces the `gather` cases; everything else still matches.
-- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The Swarm Pod and missiles (§8.9 to §8.11) are built (ONOSENDAI #1301, merged 2026-12-16); its tests check both recipes' keys and lookups against the derivation of §3.4. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.
+- `gravity-well-reference.mjs` (this directory): the gravity well's pooling, falloff, room clamp, summed pull, walker's up and entry checks (§8.12), in JavaScript with no dependencies.
+- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The gravity well (§8.12) is not built yet. The Swarm Pod and missiles (§8.9 to §8.11) are built (ONOSENDAI #1301, merged 2026-12-16); its tests check both recipes' keys and lookups against the derivation of §3.4. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.
