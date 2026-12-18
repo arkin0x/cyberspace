@@ -1,0 +1,2262 @@
+{
+  "about": "Test vectors for DECK-0010 §8.12, the gravity well. Not normative: where they disagree with the DECK, the DECK is right. Pulls are in g, the client's walking gravity; distances in gibsons; every number rounded to 9 decimal places.",
+  "room": {
+    "base": {
+      "x": "12288",
+      "y": "8192",
+      "z": "28672"
+    },
+    "note": "Every case but one is in this height 12 room, in dataspace. Each offset_in_gibson is where the body is inside its gibson, from 0 to 1 on each axis; a well stands at the centre of the gibson its C names."
+  },
+  "constants": {
+    "entry_kind": 3345,
+    "core_block": 196,
+    "core_steps": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "gibsons_per_core": 32,
+    "strengths": [
+      "1",
+      "2",
+      "0.5"
+    ],
+    "room_height": 12,
+    "max_checked": 64,
+    "up_hold": 0.0625
+  },
+  "pooling": [
+    {
+      "held": 0,
+      "places": null
+    },
+    {
+      "held": 1,
+      "cores": 1,
+      "radius": 32,
+      "core_radius": 1,
+      "kept": 0
+    },
+    {
+      "held": 2,
+      "cores": 2,
+      "radius": 64,
+      "core_radius": 2,
+      "kept": 0
+    },
+    {
+      "held": 3,
+      "cores": 2,
+      "radius": 64,
+      "core_radius": 2,
+      "kept": 1
+    },
+    {
+      "held": 4,
+      "cores": 4,
+      "radius": 128,
+      "core_radius": 4,
+      "kept": 0
+    },
+    {
+      "held": 5,
+      "cores": 4,
+      "radius": 128,
+      "core_radius": 4,
+      "kept": 1
+    },
+    {
+      "held": 7,
+      "cores": 4,
+      "radius": 128,
+      "core_radius": 4,
+      "kept": 3
+    },
+    {
+      "held": 8,
+      "cores": 8,
+      "radius": 256,
+      "core_radius": 8,
+      "kept": 0
+    },
+    {
+      "held": 9,
+      "cores": 8,
+      "radius": 256,
+      "core_radius": 8,
+      "kept": 1
+    },
+    {
+      "held": 15,
+      "cores": 8,
+      "radius": 256,
+      "core_radius": 8,
+      "kept": 7
+    },
+    {
+      "held": 16,
+      "cores": 16,
+      "radius": 512,
+      "core_radius": 16,
+      "kept": 0
+    },
+    {
+      "held": 17,
+      "cores": 16,
+      "radius": 512,
+      "core_radius": 16,
+      "kept": 1
+    },
+    {
+      "held": 31,
+      "cores": 16,
+      "radius": 512,
+      "core_radius": 16,
+      "kept": 15
+    },
+    {
+      "held": 32,
+      "cores": 32,
+      "radius": 1024,
+      "core_radius": 32,
+      "kept": 0
+    },
+    {
+      "held": 33,
+      "cores": 32,
+      "radius": 1024,
+      "core_radius": 32,
+      "kept": 1
+    },
+    {
+      "held": 40,
+      "cores": 32,
+      "radius": 1024,
+      "core_radius": 32,
+      "kept": 8
+    },
+    {
+      "held": 64,
+      "cores": 32,
+      "radius": 1024,
+      "core_radius": 32,
+      "kept": 32
+    },
+    {
+      "held": 100,
+      "cores": 32,
+      "radius": 1024,
+      "core_radius": 32,
+      "kept": 68
+    }
+  ],
+  "falloff": [
+    {
+      "cores": 1,
+      "radius": 32,
+      "core_radius": 1,
+      "samples": [
+        {
+          "d": 0,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 1,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 8.75,
+          "f": 0.75,
+          "pull": {
+            "1": 0.75,
+            "2": 1.5,
+            "0.5": 0.375
+          }
+        },
+        {
+          "d": 16.5,
+          "f": 0.5,
+          "pull": {
+            "1": 0.5,
+            "2": 1,
+            "0.5": 0.25
+          }
+        },
+        {
+          "d": 24.25,
+          "f": 0.25,
+          "pull": {
+            "1": 0.25,
+            "2": 0.5,
+            "0.5": 0.125
+          }
+        },
+        {
+          "d": 31,
+          "f": 0.032258065,
+          "pull": {
+            "1": 0.032258065,
+            "2": 0.064516129,
+            "0.5": 0.016129032
+          }
+        },
+        {
+          "d": 32,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        },
+        {
+          "d": 33,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        }
+      ]
+    },
+    {
+      "cores": 2,
+      "radius": 64,
+      "core_radius": 2,
+      "samples": [
+        {
+          "d": 0,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 2,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 17.5,
+          "f": 0.75,
+          "pull": {
+            "1": 0.75,
+            "2": 1.5,
+            "0.5": 0.375
+          }
+        },
+        {
+          "d": 33,
+          "f": 0.5,
+          "pull": {
+            "1": 0.5,
+            "2": 1,
+            "0.5": 0.25
+          }
+        },
+        {
+          "d": 48.5,
+          "f": 0.25,
+          "pull": {
+            "1": 0.25,
+            "2": 0.5,
+            "0.5": 0.125
+          }
+        },
+        {
+          "d": 63,
+          "f": 0.016129032,
+          "pull": {
+            "1": 0.016129032,
+            "2": 0.032258065,
+            "0.5": 0.008064516
+          }
+        },
+        {
+          "d": 64,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        },
+        {
+          "d": 65,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        }
+      ]
+    },
+    {
+      "cores": 4,
+      "radius": 128,
+      "core_radius": 4,
+      "samples": [
+        {
+          "d": 0,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 4,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 35,
+          "f": 0.75,
+          "pull": {
+            "1": 0.75,
+            "2": 1.5,
+            "0.5": 0.375
+          }
+        },
+        {
+          "d": 66,
+          "f": 0.5,
+          "pull": {
+            "1": 0.5,
+            "2": 1,
+            "0.5": 0.25
+          }
+        },
+        {
+          "d": 97,
+          "f": 0.25,
+          "pull": {
+            "1": 0.25,
+            "2": 0.5,
+            "0.5": 0.125
+          }
+        },
+        {
+          "d": 127,
+          "f": 0.008064516,
+          "pull": {
+            "1": 0.008064516,
+            "2": 0.016129032,
+            "0.5": 0.004032258
+          }
+        },
+        {
+          "d": 128,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        },
+        {
+          "d": 129,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        }
+      ]
+    },
+    {
+      "cores": 8,
+      "radius": 256,
+      "core_radius": 8,
+      "samples": [
+        {
+          "d": 0,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 8,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 70,
+          "f": 0.75,
+          "pull": {
+            "1": 0.75,
+            "2": 1.5,
+            "0.5": 0.375
+          }
+        },
+        {
+          "d": 132,
+          "f": 0.5,
+          "pull": {
+            "1": 0.5,
+            "2": 1,
+            "0.5": 0.25
+          }
+        },
+        {
+          "d": 194,
+          "f": 0.25,
+          "pull": {
+            "1": 0.25,
+            "2": 0.5,
+            "0.5": 0.125
+          }
+        },
+        {
+          "d": 255,
+          "f": 0.004032258,
+          "pull": {
+            "1": 0.004032258,
+            "2": 0.008064516,
+            "0.5": 0.002016129
+          }
+        },
+        {
+          "d": 256,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        },
+        {
+          "d": 257,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        }
+      ]
+    },
+    {
+      "cores": 16,
+      "radius": 512,
+      "core_radius": 16,
+      "samples": [
+        {
+          "d": 0,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 16,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 140,
+          "f": 0.75,
+          "pull": {
+            "1": 0.75,
+            "2": 1.5,
+            "0.5": 0.375
+          }
+        },
+        {
+          "d": 264,
+          "f": 0.5,
+          "pull": {
+            "1": 0.5,
+            "2": 1,
+            "0.5": 0.25
+          }
+        },
+        {
+          "d": 388,
+          "f": 0.25,
+          "pull": {
+            "1": 0.25,
+            "2": 0.5,
+            "0.5": 0.125
+          }
+        },
+        {
+          "d": 511,
+          "f": 0.002016129,
+          "pull": {
+            "1": 0.002016129,
+            "2": 0.004032258,
+            "0.5": 0.001008065
+          }
+        },
+        {
+          "d": 512,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        },
+        {
+          "d": 513,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        }
+      ]
+    },
+    {
+      "cores": 32,
+      "radius": 1024,
+      "core_radius": 32,
+      "samples": [
+        {
+          "d": 0,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 32,
+          "f": 1,
+          "pull": {
+            "1": 1,
+            "2": 2,
+            "0.5": 0.5
+          }
+        },
+        {
+          "d": 280,
+          "f": 0.75,
+          "pull": {
+            "1": 0.75,
+            "2": 1.5,
+            "0.5": 0.375
+          }
+        },
+        {
+          "d": 528,
+          "f": 0.5,
+          "pull": {
+            "1": 0.5,
+            "2": 1,
+            "0.5": 0.25
+          }
+        },
+        {
+          "d": 776,
+          "f": 0.25,
+          "pull": {
+            "1": 0.25,
+            "2": 0.5,
+            "0.5": 0.125
+          }
+        },
+        {
+          "d": 1023,
+          "f": 0.001008065,
+          "pull": {
+            "1": 0.001008065,
+            "2": 0.002016129,
+            "0.5": 0.000504032
+          }
+        },
+        {
+          "d": 1024,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        },
+        {
+          "d": 1025,
+          "f": 0,
+          "pull": {
+            "1": 0,
+            "2": 0,
+            "0.5": 0
+          }
+        }
+      ]
+    }
+  ],
+  "field": [
+    {
+      "name": "no well",
+      "note": "Nothing pulls: the world gravity alone, down -Y, up +Y.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa000001c70",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [],
+      "W": 0,
+      "G": [
+        0,
+        -1,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "above one core",
+      "note": "One core at 1x, the body 10 gibsons straight above its centre: f = 22/31, and the well and the faded world gravity both pull down, 1 g in all.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffae020",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 10,
+          "f": 0.709677419,
+          "pull": [
+            0,
+            -0.709677419,
+            0
+          ]
+        }
+      ],
+      "W": 0.709677419,
+      "G": [
+        0,
+        -1,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "below one core",
+      "note": "The same well, the body 10 gibsons below: the well pulls up by 22/31 and the world down by 9/31, so up points to -Y and the walker stands on the underside.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fff8e920",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 10,
+          "f": 0.709677419,
+          "pull": [
+            0,
+            0.709677419,
+            0
+          ]
+        }
+      ],
+      "W": 0.709677419,
+      "G": [
+        0,
+        0.419354839,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        -1,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "beside one core",
+      "note": "The same well, the body 10 gibsons along +X: the pull leans toward the core.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffab840",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 10,
+          "f": 0.709677419,
+          "pull": [
+            -0.709677419,
+            0,
+            0
+          ]
+        }
+      ],
+      "W": 0.709677419,
+      "G": [
+        -0.709677419,
+        -0.290322581,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0.925546956,
+        0.378632846,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "on the core",
+      "note": "The body on the surface of the solid core, 1 gibson along +X: f = 1, the world gravity is gone, up is +X.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa808",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 1,
+          "f": 1,
+          "pull": [
+            -1,
+            0,
+            0
+          ]
+        }
+      ],
+      "W": 1,
+      "G": [
+        -1,
+        0,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        1,
+        0,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "half strength on the core",
+      "note": "The same at 0.5x: a pull of 0.5 g toward the core.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa808",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 1,
+          "strength": "0.5",
+          "felt": true,
+          "d": 1,
+          "f": 1,
+          "pull": [
+            -0.5,
+            0,
+            0
+          ]
+        }
+      ],
+      "W": 1,
+      "G": [
+        -0.5,
+        0,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        1,
+        0,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "four cores at 2x",
+      "note": "Four cores (radius 128, core radius 4) at 2x, the body 35 gibsons along +X: f = 93/124 = 0.75.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffea848",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 4,
+          "strength": "2",
+          "felt": true,
+          "d": 35,
+          "f": 0.75,
+          "pull": [
+            -1.5,
+            0,
+            0
+          ]
+        }
+      ],
+      "W": 0.75,
+      "G": [
+        -1.5,
+        -0.25,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0.986393924,
+        0.164398987,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "inside the body's own gibson",
+      "note": "The body inside the gibson of the well's C, off its centre by a quarter on X: d = 0.25, inside the solid core, where a client puts the walker back on the surface.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+        "offset_in_gibson": [
+          0.75,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 0.25,
+          "f": 1,
+          "pull": [
+            -1,
+            0,
+            0
+          ]
+        }
+      ],
+      "W": 1,
+      "G": [
+        -1,
+        0,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        1,
+        0,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "at the centre",
+      "note": "The body exactly at the well's centre: no direction, so the well adds no pull but still fades the world gravity out. Up holds.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 0,
+          "f": 1,
+          "pull": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "W": 1,
+      "G": [
+        0,
+        0,
+        0
+      ],
+      "previous_up": [
+        1,
+        0,
+        0
+      ],
+      "up": [
+        1,
+        0,
+        0
+      ],
+      "up_held": true
+    },
+    {
+      "name": "binary midpoint",
+      "note": "Two one-core wells at 1x, 16 gibsons apart on X, the body half way: each f = 24/31, W = 1, the pulls cancel. Weightless: up holds its last value.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffa3800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 8,
+          "f": 0.774193548,
+          "pull": [
+            -0.774193548,
+            0,
+            0
+          ]
+        },
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffab800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 8,
+          "f": 0.774193548,
+          "pull": [
+            0.774193548,
+            0,
+            0
+          ]
+        }
+      ],
+      "W": 1,
+      "G": [
+        0,
+        0,
+        0
+      ],
+      "previous_up": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "up_held": true
+    },
+    {
+      "name": "binary off the midpoint",
+      "note": "The same two wells, the body 3 gibsons along +X from the midpoint: the nearer well wins.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa848",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffa3800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 11,
+          "f": 0.677419355,
+          "pull": [
+            -0.677419355,
+            0,
+            0
+          ]
+        },
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffab800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 5,
+          "f": 0.870967742,
+          "pull": [
+            0.870967742,
+            0,
+            0
+          ]
+        }
+      ],
+      "W": 1,
+      "G": [
+        0.193548387,
+        0,
+        0
+      ],
+      "previous_up": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        -1,
+        0,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "two wells, weights capped",
+      "note": "Two eight-core wells (radius 256) at 1x, 40 gibsons apart on Y, the body 20 gibsons along +Z from their midpoint: the weights sum past 1, so W is 1 and the world gravity is gone.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffb8880",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fff8e100",
+          "cores": 8,
+          "strength": "1",
+          "felt": true,
+          "d": 28.284271247,
+          "f": 0.918208584,
+          "pull": [
+            0,
+            -0.649271516,
+            -0.649271516
+          ]
+        },
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffae900",
+          "cores": 8,
+          "strength": "1",
+          "felt": true,
+          "d": 28.284271247,
+          "f": 0.918208584,
+          "pull": [
+            0,
+            0.649271516,
+            -0.649271516
+          ]
+        }
+      ],
+      "W": 1,
+      "G": [
+        0,
+        0,
+        -1.298543032
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "up_held": false
+    },
+    {
+      "name": "beyond the radius",
+      "note": "One core, the body 40 gibsons away: outside the field, the world gravity alone.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffeb800",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 1,
+          "strength": "1",
+          "felt": false,
+          "why": "beyond the radius"
+        }
+      ],
+      "W": 0,
+      "G": [
+        0,
+        -1,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "the top step",
+      "note": "Thirty-two cores (radius 1,024, core radius 32) at 1x, the body 500 gibsons along -Z.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2effaac80",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 32,
+          "strength": "1",
+          "felt": true,
+          "d": 500,
+          "f": 0.528225806,
+          "pull": [
+            0,
+            0,
+            0.528225806
+          ]
+        }
+      ],
+      "W": 0.528225806,
+      "G": [
+        0,
+        -0.471774194,
+        0.528225806
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        0.666128903,
+        -0.745836634
+      ],
+      "up_held": false
+    },
+    {
+      "name": "the wall, outside",
+      "note": "A 32-core well 40 gibsons inside the room's low X wall; the body 5 gibsons past the wall, in the next room, 45 gibsons from the well and well inside its radius. The field stops at the wall: nothing.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000f32fffeb848",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa0b6de3800",
+          "cores": 32,
+          "strength": "1",
+          "felt": false,
+          "why": "other room"
+        }
+      ],
+      "W": 0,
+      "G": [
+        0,
+        -1,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "the wall, inside",
+      "note": "The same well; the body in the room's first gibson on X, 40 gibsons from the well: f = 984/992.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa0b6da2800",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa0b6de3800",
+          "cores": 32,
+          "strength": "1",
+          "felt": true,
+          "d": 40,
+          "f": 0.991935484,
+          "pull": [
+            0.991935484,
+            0,
+            0
+          ]
+        }
+      ],
+      "W": 0.991935484,
+      "G": [
+        0.991935484,
+        -0.008064516,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        -0.999966953,
+        0.008129813,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "the other plane",
+      "note": "A well in dataspace; the body at the same X, Y, Z in ideaspace (the room's twin). A well pulls only in its own plane.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffae021",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+          "cores": 1,
+          "strength": "1",
+          "felt": false,
+          "why": "other plane"
+        }
+      ],
+      "W": 0,
+      "G": [
+        0,
+        -1,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "far out in the lattice",
+      "note": "A room near 2^84 on every axis: the offsets are taken in integers first, so the field is the same as in any room.",
+      "body": {
+        "coord": "e0000000000000000000000000000000000000000000000000000002fffae020",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "e0000000000000000000000000000000000000000000000000000002fffaa800",
+          "cores": 1,
+          "strength": "1",
+          "felt": true,
+          "d": 10,
+          "f": 0.709677419,
+          "pull": [
+            0,
+            -0.709677419,
+            0
+          ]
+        }
+      ],
+      "W": 0.709677419,
+      "G": [
+        0,
+        -1,
+        0
+      ],
+      "previous_up": [
+        0,
+        1,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "up_held": false
+    },
+    {
+      "name": "weak, not held",
+      "note": "Two one-core wells at 0.5x either side of the body on X, 4 gibsons from each, and the body offset so a little pull remains: just above the hold threshold of 1/16 g.",
+      "body": {
+        "coord": "00000000000000000000000000000000000000000000000000000fa2fffaa800",
+        "offset_in_gibson": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "wells": [
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffa3a00",
+          "cores": 1,
+          "strength": "0.5",
+          "felt": true,
+          "d": 4,
+          "f": 0.903225806,
+          "pull": [
+            -0.451612903,
+            0,
+            0
+          ]
+        },
+        {
+          "coord": "00000000000000000000000000000000000000000000000000000fa2fffaaa04",
+          "cores": 1,
+          "strength": "0.5",
+          "felt": true,
+          "d": 4.123105626,
+          "f": 0.899254657,
+          "pull": [
+            0.436202581,
+            0.109050645,
+            0
+          ]
+        }
+      ],
+      "W": 1,
+      "G": [
+        -0.015410323,
+        0.109050645,
+        0
+      ],
+      "previous_up": [
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0.139923254,
+        -0.990162352,
+        0
+      ],
+      "up_held": false
+    }
+  ],
+  "entries": [
+    {
+      "name": "standing",
+      "note": "A standing well of four cores at 1x, the placing entry: placed equals created_at.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "strength changed",
+      "note": "A later entry of the same placement: the strength changed to 2x, created_at later, placed carried forward.",
+      "bag_created_at": 1797600600,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600600,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "2"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "picked up",
+      "note": "The same entry marked picked up.",
+      "bag_created_at": 1797600900,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600900,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "status",
+            "out"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": false
+    },
+    {
+      "name": "unknown tag",
+      "note": "An unknown tag is ignored.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ],
+          [
+            "x-later",
+            "anything"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "no protected tag",
+      "note": "Lacking the - tag is not a reason to drop it.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "three cores",
+      "note": "cores is not one of the six steps.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "3"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "cores not a step"
+    },
+    {
+      "name": "sixty-four cores",
+      "note": "cores above the top step.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "64"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "cores not a step"
+    },
+    {
+      "name": "strength 1.0",
+      "note": "strength is spelled exactly 0.5, 1 or 2.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1.0"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "strength not a step"
+    },
+    {
+      "name": "strength 1.5",
+      "note": "strength between the steps.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1.5"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "strength not a step"
+    },
+    {
+      "name": "placed with a leading zero",
+      "note": "placed is a decimal with no leading zeros.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "01797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "placed malformed"
+    },
+    {
+      "name": "placed after created_at",
+      "note": "placed is later than the entry's own created_at.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600001"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "placed after created_at"
+    },
+    {
+      "name": "created_at after the bag",
+      "note": "The entry is newer than the bag that holds it.",
+      "bag_created_at": 1797599999,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "created_at after the bag"
+    },
+    {
+      "name": "C in the next room",
+      "note": "C names a gibson of the next room on X.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000002b20b6da2800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "C outside the room and its twin"
+    },
+    {
+      "name": "C in the twin",
+      "note": "C names the twin room (ideaspace): inside the room or its twin, so it is kept.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa801"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "version 2",
+      "note": "An unknown version.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "2"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "unknown version"
+    },
+    {
+      "name": "missing cores",
+      "note": "No cores tag.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "missing cores"
+    },
+    {
+      "name": "cores twice",
+      "note": "Two cores tags.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ],
+          [
+            "cores",
+            "4"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "cores twice"
+    },
+    {
+      "name": "status in",
+      "note": "A status tag other than out.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ],
+          [
+            "status",
+            "in"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "status malformed"
+    },
+    {
+      "name": "other signer",
+      "note": "Signed by someone other than the bag's author.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "signer is not the bag author"
+    },
+    {
+      "name": "aurora kind",
+      "note": "Kind 3344 is the Aurora entry, not a well.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3344,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "kind"
+    }
+  ]
+}
