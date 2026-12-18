@@ -1080,7 +1080,7 @@ That is the smooth fade of the ruling (arkinox, 2026-12-16: decision 2, A, "fade
 - At the edge of a field, `f` and the well's pull are 0 and the world's gravity is whole, so crossing the edge changes nothing at once.
 - Between wells, the pulls can cancel. Where they cancel and `W` is 1, a walker is weightless.
 
-A client that implements wells MUST compute `G` this way for every walker it moves under gravity, so that a tiny planet behaves alike in every client. The value of `g`, and how a client integrates motion under `G`, are the client's.
+A client that implements wells MUST compute `G` this way for every walker it moves under gravity, except a walker standing on a core, which that core alone holds (§8.12.7), so that a tiny planet behaves alike in every client. The value of `g`, and how a client integrates motion under `G`, are the client's.
 
 **Ramps.** A client SHOULD bring a well in over **2 seconds** when it starts to apply it: when it reads the well for the first time, when the well is placed or its strength changes, and when the viewer unmutes it or turns it back on. It SHOULD take a well out over 2 seconds when it stops applying it: when the well is picked up, muted or turned off. During a ramp, the well's `f`, in its pull and in `W` alike, is multiplied by a factor that moves in a straight line between 0 and 1. The walker's own movement never starts a ramp. Crossing a well's edge, or a room's wall into a room whose wells the reader already holds, gives the pull the field gives there at once.
 
@@ -1093,6 +1093,12 @@ A client that implements wells MUST compute `G` this way for every walker it mov
 **Down is `G`.** A client applies `G` to its walker wherever it would apply its world gravity. Down is the direction of `G`, and up is the opposite. A walker stands on a surface that `G` presses it against, walks across the plane square to up, and jumps along up. Blocks and the faces of objects hold a walker as they always do.
 
 **The core is solid.** A client SHOULD hold its walker at the surface of a well's core, the sphere of radius `r_c` about its centre in the well's plane, as it holds a walker at a face whose `constrain` is `"all"` (DECK-0003 §1.12). A walker that finds itself inside a core, because a well was placed round it, is put on the surface along the line from the centre, or straight up along +Y when it is exactly at the centre. Like `constrain`, the core holds only the client's own walker, and never anyone else's movement.
+
+**The core you stand on holds you alone** (arkinox, 2026-12-18: "stick to my gravity well i was walking on until I jumped"). While a walker stands on a well's core, that is while the core holds it at its surface and that well's pull presses it there, `G` is that well's own pull, `s × f` toward its centre by the falloff of §8.12.6, and nothing else: no other well, and none of the world's gravity. The lock ends when the walker leaves the surface: it jumps, gravity is turned off, the well stops pulling it (picked up, muted, turned off or ramped out), or anything else lifts it off. From then on `G` is the sum of §8.12.6 again, and a walker that lands on any core, the same one or another, is held by that core alone until it leaves it. Without this, wells close together pull a walker off the side of one core toward the others, and a walker cannot walk round its own planet.
+
+- The lock never changes the falloff law, the ramp or which wells a reader keeps. It only chooses, while a walker stands on a core, which of the wells' pulls is `G`.
+- A walker on a lone well feels no difference: on its core the world's gravity is already faded out (`W = 1`), and its pull is the whole of `G`.
+- The lock holds only the client's own walker, as the core does, and gravity off still frees the walker at once.
 
 **The walker's up follows the pull** (arkinox, 2026-12-16: "will the first person view orient up toward the gravity well's up? that would be ideal"). A client that applies wells MUST turn its walker's up, and the up of its first person camera, to follow `G`:
 
@@ -1170,6 +1176,7 @@ Nothing a well entry carries, and nothing a client publishes for a well, may say
 - **Many wells, no first.** The Aurora needs a first, because a room has one sky. Wells add up, so a later well takes nothing from an earlier one. Order matters only when a room holds more wells than a reader applies, and then the Aurora's order is used, so that one rule serves both.
 - **60 seconds and a ramp.** The Aurora's limit is a minute so that a sky is never strobed. A well that a script switches on and off would throw walkers about, which is worse. Two seconds is short enough that a placer feels their well almost at once, and long enough that it never yanks.
 - **Client physics.** A chain proves where its signer went. It cannot prove what pulled them there, and no verifier could check a pull without reading every bag of every room the chain crosses. So a well, like a wall (DECK-0003 §1.12), is a courtesy each client applies to its own walker.
+- **The core you stand on holds you alone** (arkinox, 2026-12-18, from play: three wells of four cores at 1x in one chunk, and the walker was pulled off the one it walked on toward the others). On a crowded patch of planets, the sum of every pull points between them, so a walker standing on one is dragged across its surface or off it, and the planet it chose cannot be walked round. Holding a standing walker to its own core alone keeps each planet a place to walk. Leaving the surface brings the sum back, so a jump between planets still feels every well and can be caught by another, and landing on that one makes it the walker's ground. The world's gravity is left out while locked because on a core of `1x` or more it is already gone, and on a weaker core it would pull the walker off the underside.
 - **The camera's up** (arkinox, 2026-12-16). Without it a walker on a planet's side sees the world on its side. The hold below 1/16 g keeps the view from spinning at a weightless point, where the direction of `G` changes fastest. 0.4 seconds is quick enough to stay under the feet and slow enough not to jar.
 
 ## 9. Inventory (non-normative)
@@ -1316,6 +1323,7 @@ Each of these was decided by Claude on delegation while writing this draft, and 
 28. **Muting an owner's wells per room, not one well**, with the private tag `["gravity-well", "<owner>", "<lookup_id>"]` (§8.12.8). An owner may have many wells in a room, and an entry's id changes with every change, so there is no stable name for one well short of its coordinate.
 29. **The strength may change after placing; the cores and the coordinate may not** without a new placement (§8.12.9). A client offers 1x first (§8.12.3).
 30. **The ring's size and reach** (§8.12.11): about twice the core's radius, visible from about `2R`, faint, with no bloom.
+31. **What ends the core lock** (§8.12.7): leaving the surface for any reason. The ruling of 2026-12-18 names the jump ("until I jumped"); walking off, gravity off and the well going away are added so that no walker is ever held by a core it no longer stands on. Leaving out the world's gravity while locked is new.
 
 ## 15. Implementations (non-normative)
 
