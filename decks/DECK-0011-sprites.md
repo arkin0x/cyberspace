@@ -22,7 +22,7 @@ A sprite is one thing even when it is a swarm: its genome says how many lights i
 
 A **sighting** is a chain action that stood within sight of a sprite at the action's own time. Anyone can check one from public data. The **first** sighting of a sprite is derived from the chains that already exist: the earliest sighting wins, and nobody posts a claim.
 
-"Sprite" is a working name. No hash, tag or field depends on it except the draft domain strings, which change anyway when the construction is ratified (§2, §13).
+The name is **sprites** (ruled by arkinox, 2026-12-19). No hash, tag or field depends on it except the draft domain strings, which change anyway when the construction is ratified (§2, §13).
 
 **Defined here:**
 
@@ -471,7 +471,7 @@ Single values for a quick check:
 
 ## 13. Open questions (non-normative)
 
-1. **The name.** Sprites, or wisps, hitodama, eidolons. No hash depends on it.
+1. **The name.** Ruled 2026-12-19 (arkinox): **sprites**.
 2. **DECK or client-only.** Answered by this DECK: firsts and bookmarks are only meaningful if every client computes the same positions.
 3. **New families.** Ruled for later (arkinox, 2026-12-17). Landfall swarms (block data only) and wall dwellers (coordinates only) fit the ruling; each will be its own revision with its own domain strings, and touches no resident defined here. Subdividing the three habitat families, for example into twenty kinds of drifter, reads `lineage` (§3.5) and moves no sprite.
 4. **Reactions to hops.** Left out by the ruling (§9). If ever wanted, only as look: never part of the centre, a sighting or a first.

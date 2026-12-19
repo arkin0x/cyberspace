@@ -234,7 +234,7 @@ def expected_table():
         per_chunk = p * (2.0 ** (15 - 3 * n))       # chunk = 2^15 gibsons^3
         rows.append({
             "class": n, "range_gibsons": 1 << n,
-            "range_words": ("1 cube" if n == 3 else f"{(1 << n) / 32:g} chunks" if n >= 5 else f"{1 << (n - 3)} cubes"),
+            "range_words": ("1 cube" if n == 3 else (f"{(1 << n) / 32:g} chunk" + ("" if n == 5 else "s")) if n >= 5 else f"{1 << (n - 3)} cubes"),
             "odds_per_region": f"1 in {1 << n}",
             "share_of_sprites_covering_a_point": f"1 in {1 << (n - 2)}",
             "expected_per_chunk": per_chunk,

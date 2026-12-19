@@ -55,7 +55,7 @@
   {
    "class": 5,
    "range_gibsons": 32,
-   "range_words": "1 chunks",
+   "range_words": "1 chunk",
    "odds_per_region": "1 in 32",
    "share_of_sprites_covering_a_point": "1 in 8",
    "expected_per_chunk": 0.03125,
