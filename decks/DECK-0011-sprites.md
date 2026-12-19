@@ -5,7 +5,7 @@ Title: Sprites
 Status: Draft
 Mandatory: no
 Created: 2026-12-17
-Last updated: 2026-12-17
+Last updated: 2026-12-19
 Requires: `CYBERSPACE_V2.md` §2.2 and §2.3 (coordinates), §4.4 and §4.5 (LCA height, aligned regions), §5.2 (terrain `K`), §8 (the movement chain, for sightings), §10 (sector tags, for finding sightings); DECK-0001 §2.5 (header times only from verified headers); DECK-0008 §4.1 (the clock), §4.2 (median time past) and §5.1 (fixed-point arithmetic and the sine table); DECK-0009 §2.2 and Terms (chunks, the cube of 8, hardness).
 
 ---
@@ -14,7 +14,7 @@ Requires: `CYBERSPACE_V2.md` §2.2 and §2.3 (coordinates), §4.4 and §4.5 (LCA
 
 **Sprites** are the wildlife of cyberspace. They are geology: every sprite follows from the coordinates, terrain `K` and Bitcoin block headers, and from nothing else. A sprite has no author, no key and no event. Nobody plants one, nobody runs one and nobody can remove one. Every client that looks at a place computes the same sprites there, and they all agree, exactly as they agree on terrain. This DECK defines no event kind.
 
-Every aligned region of cyberspace, at every height from 3 to 15, rolls once for a resident. A region that rolls under its odds holds one sprite for as long as cyberspace exists, so a sprite is a permanent resident that can be bookmarked. Its **class** is the height of its region, and it roams that region and never leaves it: a class-3 sprite hovers in its cube of 8, and a class-15 sprite crosses 1,024 chunks. Each class is half as common as the one below it.
+Every aligned region of cyberspace, at every height from 3 to 15, rolls once for a resident. A region that rolls under its odds holds one sprite for as long as cyberspace exists, so a sprite is a permanent resident that can be bookmarked. Its **class** is the height of its region, and it roams that region and never leaves it: a class-3 sprite hovers in its cube of 8, and a class-15 sprite crosses 1,024 chunks. Each class is half as common as the one below it, and all of them are rare: about one chunk in eight of ordinary ground holds a sprite, so each one feels like a find.
 
 Each settled Bitcoin block sends every sprite toward a new **target**, its home plus a vector drawn from that block's hash. Between targets the sprite glides, timed by block header times, so it never jumps. Its home drifts along a closed path, one lap per 2,016 blocks, so herds shift with the seasons. Sprite time runs six hours behind the wall clock. Its position at any block, or at any moment, is computed in one step from at most two block hashes and a few headers, with no history replayed.
 
@@ -31,7 +31,7 @@ The name is **sprites** (ruled by arkinox, 2026-12-19). No hash, tag or field de
 | A sprite | the resident of an aligned region of height `n`, 3 to 15, whose roll is under its odds (§3) |
 | Its class | `n`, the height of its region: its range is the region, `2^n` gibsons on a side (§3.1) |
 | Its id | its class and the base coordinate of its region, which includes the plane (§4) |
-| Its odds | `2^-n` per region, times a habitat multiplier from terrain hardness (§3.3, §3.4) |
+| Its odds | `2^-(n + ODDS_SHIFT)` = `2^-(n + 6)` per region, times a habitat multiplier from terrain hardness (§3.3, §3.4) |
 | Its genome | the bytes of its resident digest (§3.5) |
 | Its target at block `h` | home at `h` plus a vector from block `h`'s hash, inside its region by construction (§5.2, §5.3) |
 | Its position at time `t` | a smoothstep glide between two targets, timed by median time past, six hours behind the wall clock (§5.4 to §5.6) |
@@ -54,9 +54,10 @@ Each of these holds everywhere in this DECK. The rounds named in rulings 1 to 8 
 7. Position at any block or time is computable in one step, with no fold and no replay of history (round 4).
 8. Sprites are permanent residents and can be bookmarked in SAVED, so a sprite has a stable id (round 6).
 9. Firsts are derived from chains: the earliest proven chain point within sight of the sprite's computed position. There is no claim event (codex ruling, 2026-12-14).
-10. "Each class about half as common" means half as often **met**: a region of height `n` holds a resident with odds `2^-n`, so the sprites whose range covers any point halve per class (arkinox, 2026-12-16; §3.3, §3.7).
+10. "Each class about half as common" means half as often **met**: the odds per region halve per class, `2^-n` as first drafted and `2^-(n + 6)` since ruling 13, so the sprites whose range covers any point halve per class (arkinox, 2026-12-16; §3.3, §3.7).
 11. Sprite time runs **six hours** behind the wall clock, `LAG` = 21,600 seconds (arkinox, 2026-12-16; §5.4).
 12. Families come from **habitat only**: drifters, nebula flocks and core sprites. Genome byte 24 is reserved as `lineage`, so that a later revision can subdivide a family without moving any sprite. Landfall swarms and wall dwellers come later, each as its own revision with its own domain strings (arkinox, 2026-12-17; §3.5, §13).
+13. Sprites are **rare**: the base odds are `2^-(n + 6)` per region, 64 times below the draft's `2^-n`, for every class alike, so the halving ladder and the habitat multipliers stand. Ordinary ground then holds about one sprite per 7.5 chunks (arkinox, 2026-12-19: "1 sprite per chunk seems like too many even. i was thinking 1 sprite per, idk, 8 chunks. then they feel more special"; §2, §3.3, §3.6).
 
 ---
 
@@ -85,7 +86,7 @@ The design talk of 2026-12-14 drew one line for making cyberspace more engaging:
 
 Sprites are the one kind of life that sits wholly on the geology side. They read coordinates, terrain and Bitcoin headers, and nothing a person chose. That is why they need no event, no key and no server, why they cost nothing to store, and why every client agrees on them without talking to any other. It is also what they give up: a sprite cannot be written, owned, fed, tamed or bred. Life that people write is **animals** (SEEDO plus THERMO, DECK-0012); life that people run is **agents**; independent AIs are **Oni**.
 
-The goal is the one from the talk: something interesting on the horizon at every zoom. Homebodies hover in the ground at your feet; nebulas hold their own tinted flocks; far rangers cross the sky as slow streaks; and once in a long while a legend passes through.
+The goal is the one from the talk, something interesting on the horizon, kept rare enough that each sighting feels special (ruling 13). Now and then a homebody hovers in the ground at your feet; nebulas hold their own tinted flocks; far rangers cross the sky as slow streaks; and once in a long while a legend passes through.
 
 ---
 
@@ -100,6 +101,7 @@ The goal is the one from the talk: something interesting on the horizon at every
 | `SEASON` | `2016` | blocks per lap of the home path: one difficulty period (§5.2) |
 | `CANDIDATES` | `3` | vectors drawn per block, of which the sprite grazes toward one (§5.3) |
 | `LAG` | `21600` seconds | how far sprite time runs behind the wall clock (§5.4) |
+| `ODDS_SHIFT` | `6` | how far the base odds sit below `2^-n`: a region of height `n` holds a resident with odds `2^-(n + ODDS_SHIFT)` on ordinary ground (§3.3; ruling 13) |
 | `HABITAT` | `[1, 1, 1, 1, 1, 2, 2, 4, 4]` | odds multiplier by hardness 0 to 8 (§3.4) |
 | `LIGHTS` | `[1, 1, 2, 3, 5, 8, 13, 21]` | number of lights by the top three bits of genome byte 4 (§3.5) |
 
@@ -147,12 +149,12 @@ This is the layout of a terrain digest (`CYBERSPACE_V2.md` §5.2: a domain, one 
 `roll` is the unsigned 32-bit big-endian integer of `D[0..3]`. The region holds a resident when
 
 ```
-roll < HABITAT[hardness] << (32 - n)
+roll < HABITAT[hardness] << (32 - n - ODDS_SHIFT)
 ```
 
-where `hardness` is the habitat hardness of §3.4. Without the habitat multiplier, a region of height `n` holds a resident with odds exactly `2^-n`.
+where `hardness` is the habitat hardness of §3.4. Without the habitat multiplier, a region of height `n` holds a resident with odds exactly `2^-(n + 6)`. The shift is at least 11 (at class 15), so every threshold is an exact integer, the largest `2^25` (class 3, multiplier 4).
 
-A reader MAY first compare `roll` with `HABITAT[8] << (32 - n)`, the largest threshold any hardness gives. A region whose roll is at or above it has no resident, and the reader need not compute its `K`. That skips the four terrain hashes for all but `1` in `2^(n - 2)` regions.
+A reader MAY first compare `roll` with `HABITAT[8] << (32 - n - ODDS_SHIFT)`, the largest threshold any hardness gives. A region whose roll is at or above it has no resident, and the reader need not compute its `K`. That skips the four terrain hashes for all but `1` in `2^(n + 4)` regions.
 
 ### 3.4 Habitat
 
@@ -186,34 +188,37 @@ A sprite's **family** is not a genome trait. It follows from habitat hardness: *
 
 ### 3.6 The class table
 
-With the base odds `2^-n` (ordinary ground, multiplier 1):
+With the base odds `2^-(n + 6)` (ordinary ground, multiplier 1):
 
 | Class | Range | Odds per region of its own size | Share of the sprites whose range covers a given point | Expected per chunk | One per this many chunks | Expected per height-12 region (128 chunks a side) |
 |---|---|---|---|---|---|---|
-| 3 | 1 cube | 1 in 8 | 1 in 2 | 8 | 0.125 | 16,777,216 |
-| 4 | 2 cubes | 1 in 16 | 1 in 4 | 0.5 | 2 | 1,048,576 |
-| 5 | 1 chunk | 1 in 32 | 1 in 8 | 0.031 | 32 | 65,536 |
-| 6 | 2 chunks | 1 in 64 | 1 in 16 | 0.002 | 512 | 4,096 |
-| 7 | 4 chunks | 1 in 128 | 1 in 32 | 1.2 × 10^-4 | 8,192 | 256 |
-| 8 | 8 chunks | 1 in 256 | 1 in 64 | 7.6 × 10^-6 | 131,072 | 16 |
-| 9 | 16 chunks | 1 in 512 | 1 in 128 | 4.8 × 10^-7 | 2.1 million | 1 |
-| 10 | 32 chunks | 1 in 1,024 | 1 in 256 | 3.0 × 10^-8 | 34 million | 0.06 |
-| 11 | 64 chunks | 1 in 2,048 | 1 in 512 | 1.9 × 10^-9 | 537 million | 0.004 |
-| 12 | 128 chunks | 1 in 4,096 | 1 in 1,024 | 1.2 × 10^-10 | 8.6 billion | 2.4 × 10^-4 |
-| 13 | 256 chunks | 1 in 8,192 | 1 in 2,048 | 7.3 × 10^-12 | 137 billion | 1.5 × 10^-5 |
-| 14 | 512 chunks | 1 in 16,384 | 1 in 4,096 | 4.5 × 10^-13 | 2.2 trillion | 9.5 × 10^-7 |
-| 15 | 1,024 chunks | 1 in 32,768 | 1 in 8,192 | 2.8 × 10^-14 | 35 trillion | 6.0 × 10^-8 |
+| 3 | 1 cube | 1 in 512 | 1 in 2 | 0.125 | 8 | 262,144 |
+| 4 | 2 cubes | 1 in 1,024 | 1 in 4 | 0.0078 | 128 | 16,384 |
+| 5 | 1 chunk | 1 in 2,048 | 1 in 8 | 4.9 × 10^-4 | 2,048 | 1,024 |
+| 6 | 2 chunks | 1 in 4,096 | 1 in 16 | 3.1 × 10^-5 | 32,768 | 64 |
+| 7 | 4 chunks | 1 in 8,192 | 1 in 32 | 1.9 × 10^-6 | 524,288 | 4 |
+| 8 | 8 chunks | 1 in 16,384 | 1 in 64 | 1.2 × 10^-7 | 8.4 million | 0.25 |
+| 9 | 16 chunks | 1 in 32,768 | 1 in 128 | 7.5 × 10^-9 | 134 million | 0.016 |
+| 10 | 32 chunks | 1 in 65,536 | 1 in 256 | 4.7 × 10^-10 | 2.1 billion | 9.8 × 10^-4 |
+| 11 | 64 chunks | 1 in 131,072 | 1 in 512 | 2.9 × 10^-11 | 34 billion | 6.1 × 10^-5 |
+| 12 | 128 chunks | 1 in 262,144 | 1 in 1,024 | 1.8 × 10^-12 | 550 billion | 3.8 × 10^-6 |
+| 13 | 256 chunks | 1 in 524,288 | 1 in 2,048 | 1.1 × 10^-13 | 8.8 trillion | 2.4 × 10^-7 |
+| 14 | 512 chunks | 1 in 1,048,576 | 1 in 4,096 | 7.1 × 10^-15 | 141 trillion | 1.5 × 10^-8 |
+| 15 | 1,024 chunks | 1 in 2,097,152 | 1 in 8,192 | 4.4 × 10^-16 | 2.3 quadrillion | 9.3 × 10^-10 |
+| All | | | | 0.133 | 7.5 | 279,616 |
 
-"Counts per cell": a region holds at most one resident per class, so the odds column is also the expected count per cell of the class's own size. Every point of cyberspace lies in exactly one region of each height, so it lies in the range of about `sum(2^-n) ≈ 0.25` sprites in all, half of them homebodies. The share column is the design page's round 5 table, exactly: 1 in 2 homebodies, 1 in 8 at one chunk, 1 in 64 at 8 chunks, 1 in 512 at 64 chunks, 1 in 8,192 at 1,024 chunks.
+"Counts per cell": a region holds at most one resident per class, so the odds column is also the expected count per cell of the class's own size. Every point of cyberspace lies in exactly one region of each height, so it lies in the range of about `sum(2^-(n + 6)) ≈ 1/256` sprites in all, half of them homebodies. The share column is the design page's round 5 table, exactly: 1 in 2 homebodies, 1 in 8 at one chunk, 1 in 64 at 8 chunks, 1 in 512 at 64 chunks, 1 in 8,192 at 1,024 chunks.
 
-What a player sees (non-normative, with ONOSENDAI's view of 19 cells a side at `2^e` gibsons per cell): at the closest zoom, a view about 19 gibsons wide, about two homebodies; at zoom 1, a dozen homebodies and about one class 4; at a zoom whose view spans a height-12 region, about sixteen class-8 sprites and one class 9. A legend's range covers one point in 32,768, so it is rarely seen, and rarely seen twice.
+**Density.** Summed over the classes, ordinary ground holds about 0.133 sprites per chunk, one in about 7.5 chunks, and nearly all of them homebodies (class 3 alone is one per 8 chunks). The habitat multipliers of §3.4 raise that to about one per 4 chunks in faint and soft nebulas (hardness 5 and 6) and about one per 2 chunks in bright nebulas and cores (7 and 8).
+
+What a player sees (non-normative, on ordinary ground, with ONOSENDAI's view of 19 cells a side at `2^e` gibsons per cell, counting every sprite in view before §10's level of detail): at the closest zoom, a view about 19 gibsons wide holds a homebody about one time in 38; at zoom 1, about one time in 4 or 5; at zoom 2, a view about 76 gibsons wide, about two sprites; a view spanning a height-12 region holds about four class-7 sprites, and a class 8 about one time in four. A legend's range covers one point in 2,097,152, so most players never see one, and nobody sees one twice by chance.
 
 ### 3.7 Why "half as common" is measured at a point (non-normative)
 
 Round 7 of the design page says regions of height `n` are half as common as those of height `n - 1`. Along one axis that is true; in three dimensions there are **eight** times fewer, because the region is twice as wide on every axis. So the ruling "each class about half as common as the one below" can be read two ways, and they give opposite worlds:
 
 - **Half as many sprites in existence, by count.** Then the odds per region must rise fourfold per class (`8 / 2`), and a legend's region holds `4^12`, about 16.8 million, times the odds of a homebody's cube. Because a legend's range is `2^36` times the volume, any point would lie in the range of millions of times more legends than homebodies. Legends would be the sprites you meet most, which is the opposite of the design page's "a legend: rarely seen twice". With odds capped at one per region, it also leaves the ground almost empty: about one sprite per 16,000 chunks.
-- **Half as often met, at any point.** Then the odds per region halve per class, `2^-n`, and the sprites whose range covers any given point halve per class. This reproduces the design page's share table exactly, makes legends rare to meet, and keeps eight homebodies in every chunk.
+- **Half as often met, at any point.** Then the odds per region halve per class, `2^-n`, and the sprites whose range covers any given point halve per class. This reproduces the design page's share table exactly, makes legends rare to meet, and at the draft's base odds kept eight homebodies in every chunk. Ruling 13 then divided every class's odds by 64 (`ODDS_SHIFT`), which keeps the halving per class and leaves about one sprite per 7.5 chunks (§3.6).
 
 This DECK takes the second reading, as arkinox ruled on 2026-12-16 (ruling 10).
 
@@ -433,26 +438,27 @@ Sprites never change `K`, a hop's cost, a proof, the chain or any rule of the ba
 
 | Section | What it holds |
 |---|---|
-| `constants` | every constant of §2 |
+| `constants` | every constant of §2, `ODDS_SHIFT` among them |
 | `expected` | the class table of §3.6 |
 | `hold_rate` | the share of time a live reader must rest a sprite, for lags of 2, 3, 4, 5 and 6 hours (§5.4) |
 | `mtp_ties` | heights whose median time past equals the one before, in the embedded range: none |
 | `no_resident` | a region whose roll fails before `K` is needed |
-| `sprites` | one resident each of classes 3, 4, 5, 8, 10 and 15, all in dataspace: its digest, roll, threshold, habitat, genome (with `lineage`, byte 24); its home, step digest, three candidates with their `K` and scores, the chosen candidate and `T(h)` for blocks 970,500 to 970,503; its centre at four wall times for a reader at clock 970,600, one of them in the next glide; and three sighting checks |
+| `scan` | for each class of `sprites`, how many regions the walk checked before its first resident |
+| `sprites` | one resident each of classes 3, 4, 5, 8, 10 and 15, all in dataspace, each the first found walking the `z = 0` slab, x first (64 regions a row), then y: its digest, roll, threshold, habitat, genome (with `lineage`, byte 24); its home, step digest, three candidates with their `K` and scores, the chosen candidate and `T(h)` for blocks 970,500 to 970,503; its centre at four wall times for a reader at clock 970,600, one of them in the next glide; and three sighting checks |
 | `hold_example` | a reader whose clock is too low for the glide in progress |
 
 Single values for a quick check:
 
-- **Class 3, id `0000000000000000000000000000000000000000000000000000000000200000:3`**, the cube of 8 at base `(64, 0, 0)` in dataspace. `D = 15dfb60dd086abffc553878e2ef342f8b814e6a4ac8cd6a0a6bf40dc2263c7da`. `roll = 366982669`, under the threshold `536870912` (`2^29`, habitat multiplier 1). Habitat `K` 9, hardness 1, side pale, family drifter, `lineage` 166, 13 lights, `reach_q` 195, `pref` 0, `amp` `[197, 83, 135]`, `phase` `[110, 1794, 1176]`, `freq` `[1, 1, 1]`.
-  - At block 970,500 (hash `00000000000000000001190ed1dcc169460315b60f7271ffc8d85dd41b63f363`): home `[291417, 303884, 254345]`, step digest `2d7e4cb580ebba175bc7206e8b6f1452c96f1ac5dbaa31c011500db83d0e32fc`, candidate 0's vector `[-64357, -40009, 716]`, `T(970500) = [227060, 263875, 255061]`, that is gibson `(67, 4, 3)` plus `(30452, 1731, 58453) / 65536`.
-  - At wall time `1791502849000` ms: `MTP(970520) = 1791481249` is the last at or below sprite time, so `k = 970520`, `f = 0`, and the centre is `T(970519) = [226515, 233922, 357984]`.
-  - At `1791502986000` ms: `f = 13360`, `e = 7060`, centre `[225841, 250981, 356649]`.
-  - At `1791504349000` ms: `k = 970521`, `f = 41517`, `e = 45579`, centre `[322812, 360882, 334345]`. The glide toward 970,520 ended at `T(970520) = [220259, 392280, 345595]`, and the glide toward 970,521 starts there.
-  - Sightings at `created_at` `1791502986`: an action at `(67, 3, 5)` in dataspace is within sight (deltas `[3535, -21605, 3799]` sprite units, each at most `2^19`); `(76, 3, 5)` is not (`593359 > 524288` on X); `(67, 3, 5)` in ideaspace is not (another plane).
-- **No resident:** the class-3 cube at base `(0, 0, 0)` in dataspace has `roll = 3412989260`, above `2^31`, the largest threshold at class 3, so no `K` is computed.
-- **Grazing, class 8,** id `…9264000000:8`, base `(7680, 768, 0)`: `roll = 2346926 < 16777216`, habitat `K` 8, `pref` 0. At block 970,502 its candidates stand on `K` 6, 5 and 8, scoring 2, 3 and 0, so it takes candidate 2: `T(970502) = [9940646, 7383385, 5636243]`.
-- **A legend, class 15,** id `…101360800000000000:15`, base `(917504, 4620288, 0)`: `roll = 47205 < 131072`, 21 lights. Finding two along a slab took 61,768 regions.
-- **A hold:** a reader at clock 970,560, at sprite time 5 seconds past `MTP(970560)`, rests the class-3 sprite at `T(970559) = [357531, 208705, 240892]`.
+- **Class 3, id `000000000000000000000000000000000000000000000000000000000804d800:3`**, the cube of 8 at base `(312, 24, 0)` in dataspace, the first class-3 resident of the walk, after 232 regions. `D = 0016276f6bd646826985b02cd046db77aaae389bdae1098708ee0fc96fc9f518`. `roll = 1451887`, under the threshold `8388608` (`2^23`, habitat multiplier 1). Habitat `K` 8, hardness 0, side pale, family drifter, `lineage` 8, 3 lights, `reach_q` 235, `pref` 0, `amp` `[105, 133, 176]`, `phase` `[1392, 2011, 394]`, `freq` `[1, 1, 2]`.
+  - At block 970,500 (hash `00000000000000000001190ed1dcc169460315b60f7271ffc8d85dd41b63f363`): home `[291015, 303734, 258189]`, step digest `b9cadac92d72d78d8f4eb413b0243da7d4a9147ad411d3d9c08fea47e2bf8248`, candidate 0's vector `[54321, 85338, -77602]`, `T(970500) = [345336, 389072, 180587]`, that is gibson `(317, 29, 2)` plus `(17656, 61392, 49515) / 65536`.
+  - At wall time `1791502849000` ms: `MTP(970520) = 1791481249` is the last at or below sprite time, so `k = 970520`, `f = 0`, and the centre is `T(970519) = [259166, 280121, 276683]`.
+  - At `1791502986000` ms: `f = 13360`, `e = 7060`, centre `[264236, 283084, 283988]`.
+  - At `1791504349000` ms: `k = 970521`, `f = 41517`, `e = 45579`, centre `[309253, 251662, 352903]`. The glide toward 970,520 ended at `T(970520) = [306235, 307627, 344498]`, and the glide toward 970,521 starts there.
+  - Sightings at `created_at` `1791502986`: an action at `(316, 28, 4)` in dataspace is within sight (deltas `[30676, 11828, 10924]` sprite units, each at most `2^19`); `(325, 28, 4)` is not (`620500 > 524288` on X); `(316, 28, 4)` in ideaspace is not (another plane).
+- **No resident:** the class-3 cube at base `(0, 0, 0)` in dataspace has `roll = 3412989260`, above `2^25`, the largest threshold at class 3, so no `K` is computed.
+- **Grazing, class 8,** id `…061b6c000000:8`, base `(12032, 12032, 0)`: `roll = 2397 < 262144`, habitat `K` 4, `pref` 4. At block 970,501 its candidates stand on `K` 7, 7 and 4, scoring 3, 3 and 0, so it takes candidate 2: `T(970501) = [4791632, 8405053, 8168830]`.
+- **A legend, class 15,** id `…020900929b00000000000000:15`, base `(1835008, 753664000, 0)`: `roll = 168 < 2048`, habitat `K` 5, 1 light. Finding it along the slab took 1,472,057 regions.
+- **A hold:** a reader at clock 970,560, at sprite time 5 seconds past `MTP(970560)`, rests the class-3 sprite at `T(970559) = [300129, 303976, 174531]`.
 
 ---
 
@@ -478,21 +484,21 @@ Single values for a quick check:
 5. **Seasonal visitors.** Round 6 mentioned rare sprites that appear for one difficulty period. They would need a roll that reads the period's first block, which the ruling allows (block time), but they would not be permanent and could not be bookmarked for long.
 6. **Firsts by kind.** World firsts per codex kind are not derivable (§8.4). A per-kind first could be defined over a bounded area (for example, the first of a kind within a landfall's neighbourhood), or left personal.
 7. **A class in a cyberspace link.** `cyberspace:` links can carry no parameter (`CYBERSPACE_V2.md` §2.6). Sharing a sprite as a link that every reader understands needs a parameter defined there, so that readers that ignore it still open the place.
-8. **The dials.** The odds `2^-n`, `HABITAT`, `LIGHTS`, the reach range, `CANDIDATES`, `LAG` and the sight distance are tunable. A change to any of them after ratification is a new revision with new domain strings, because it moves every sprite.
+8. **The dials.** The odds `2^-(n + ODDS_SHIFT)`, `HABITAT`, `LIGHTS`, the reach range, `CANDIDATES`, `LAG` and the sight distance are tunable. A change to any of them after ratification is a new revision with new domain strings, because it moves every sprite.
 9. **Ranked firsts.** If a game ever ranks players by sprite firsts, it needs a Bitcoin-anchored time for a sighting rather than `created_at` (§12).
 
 ---
 
 ## 14. Choices made in drafting (non-normative)
 
-The rulings left these open. Rows 1, 6 and 18 are now ruled (rulings 10 to 12). Every other row was decided by Claude while drafting, as recommended, and is the owner's to change.
+The rulings left these open. Rows 1, 4, 6 and 18 are now ruled (rulings 10 to 13). Every other row was decided by Claude while drafting, as recommended, and is the owner's to change.
 
 | # | Choice | Options | Recommendation |
 |---|---|---|---|
-| 1 | What "half as common" counts (§3.7) | A. sprites in existence (odds rise fourfold per class); B. sprites whose range covers a point (odds `2^-n`) | **Ruled 2026-12-16: half as often met**, odds `2^-n` per region (B in this table) |
+| 1 | What "half as common" counts (§3.7) | A. sprites in existence (odds rise fourfold per class); B. sprites whose range covers a point (odds `2^-n`) | **Ruled 2026-12-16: half as often met**, odds `2^-n` per region (B in this table), shifted to `2^-(n + 6)` by ruling 13 |
 | 2 | What "1 cube" means | A. one gibson; B. the cube of 8 (DECK-0009) | **B**: the design page's table halves twice from 1 cube to 1 chunk, which is 8 gibsons to 32; ladder h3 to h15, 13 classes |
 | 3 | Residents per region | A. at most one per class; B. several slots | **A**: a sprite's id is then its class and region, as the design page's bookmark says |
-| 4 | Overall density | odds `2^-n` per region (8 homebodies a chunk, a legend in 1 region of 32,768), or a higher or lower base | **`2^-n`**, tuned after seeing it drawn |
+| 4 | Overall density | odds `2^-n` per region (8 homebodies a chunk, a legend in 1 region of 32,768), or a higher or lower base | **Ruled 2026-12-19: `2^-(n + 6)`**, about 1 sprite per 8 chunks on ordinary ground, owner: "then they feel more special" (the draft recommended `2^-n`) |
 | 5 | Habitat effect | multipliers by hardness (1, 2, 4) at the region's centre, or none | **multipliers**, so nebulas hold flocks and cores their own sprites |
 | 6 | Glide timing | MTP knots with a lag, or raw header times, or a fixed 600-second schedule | **Ruled 2026-12-16: MTP with `LAG` = 6 hours** (the draft recommended 4): never runs backwards, reads nothing above the clock, no measurable holds |
 | 7 | Equal median times past | start the next glide where the last nonzero glide ended (`k_lo`), or allow a jump | **`k_lo`**, so the ruling "never a jump" holds exactly |
