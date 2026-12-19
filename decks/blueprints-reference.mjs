@@ -74,6 +74,11 @@ export const SWARM_POD_RECIPE = POD_LAYERS.flatMap((rows, y) => rows.flatMap((ro
 export const MISSILE_RECIPE = [
   [0, 0, 0, 7], [0, 1, 0, 9], [0, 2, 0, 6], [0, 3, 0, 8],
 ]
+// The Missile Battery's recipe (DECK-0010 §8.13, owner 2026-12-18): four Missile columns side by side in a square of
+// two by two, each column upright, bottom to top Cinderrock (7), Basaltine (9), Frostshale (6) and Prismite (8), so
+// every layer of the box is one block type. Box 2 (X) by 4 (Y) by 2 (Z), 16 blocks, every cell of the box filled.
+export const MISSILE_BATTERY_RECIPE = [[0, 0], [1, 0], [0, 1], [1, 1]].flatMap(([x, z]) =>
+  MISSILE_RECIPE.map(([, y, , id]) => [x, y, z, id]))
 // The game recipes (§8.4): the only blueprints whose prize may be a tool.
 export const GAME_RECIPES = [
   { name: 'compiler', cells: COMPILER_RECIPE, prize: { type: 'tool', tool: 'compiler' } },
@@ -81,6 +86,7 @@ export const GAME_RECIPES = [
   { name: 'aurora', cells: AURORA_RECIPE, prize: { type: 'tool', tool: 'aurora' } },
   { name: 'swarm-pod', cells: SWARM_POD_RECIPE, prize: { type: 'tool', tool: 'swarm-pod' } },
   { name: 'missile', cells: MISSILE_RECIPE, prize: { type: 'tool', tool: 'missile', count: 50 } },
+  { name: 'missile-battery', cells: MISSILE_BATTERY_RECIPE, prize: { type: 'tool', tool: 'missile', count: 400 } },
 ]
 
 // ---------- primitives ----------

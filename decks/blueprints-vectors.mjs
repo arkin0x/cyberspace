@@ -69,6 +69,9 @@ const arrangements = [
   arrVector('swarm-pod-mirrored-z', 'The Swarm Pod mirrored across Z, the backpack\'s back toward +Z: a different arrangement; it compiles nothing. A half turn about Y gives the same build.', B.SWARM_POD_RECIPE.map(([x, y, z, id]) => [x, y, 4 - z, id])),
   arrVector('missile', 'The Missile\'s recipe (§8.10): a column of four, bottom to top Cinderrock, Basaltine, Frostshale, Prismite. Box 1 (X) by 4 (Y) by 1 (Z).', B.MISSILE_RECIPE),
   arrVector('missile-upside-down', 'The Missile\'s recipe upside down, the Prismite at the bottom: a different arrangement; it compiles nothing.', B.MISSILE_RECIPE.map(([x, y, z, id]) => [x, 3 - y, z, id])),
+  arrVector('missile-battery', 'The Missile Battery\'s recipe (§8.13): four Missile columns side by side in a square of two by two, each bottom to top Cinderrock, Basaltine, Frostshale, Prismite. Box 2 (X) by 4 (Y) by 2 (Z), 16 blocks, every cell filled. Every quarter turn about Y and every mirror across X or Z gives the same arrangement.', B.MISSILE_BATTERY_RECIPE),
+  arrVector('missile-battery-upside-down', 'The Missile Battery upside down, the Prismite at the bottom: a different arrangement; it compiles nothing.', B.MISSILE_BATTERY_RECIPE.map(([x, y, z, id]) => [x, 3 - y, z, id])),
+  arrVector('missile-battery-row', 'The same four columns in a row along X, touching side by side, box 4 (X) by 4 (Y) by 1 (Z): a different arrangement; it compiles nothing.', [0, 1, 2, 3].flatMap((x) => B.MISSILE_RECIPE.map(([, y, , id]) => [x, y, 0, id]))),
   arrVector('one-gridstone', 'A single Gridstone: the shortest encoding, 28 bytes.', [[0, 0, 0, G]]),
   arrVector('L', 'Four Ferrovein in an L in the XZ plane: three along X, one more along Z at the +X end.', L),
   arrVector('L-turned', 'The L turned a quarter turn about Y: a different key (§3.1).', Lturned),
@@ -91,15 +94,23 @@ check(arrangements.find((a) => a.name === 'swarm-pod-mirrored-x').lookup === pod
 check(arrangements.find((a) => a.name === 'swarm-pod-mirrored-z').lookup !== pod.lookup, 'the Swarm Pod mirrored across Z differs')
 const mis = arrangements.find((a) => a.name === 'missile')
 check(arrangements.find((a) => a.name === 'missile-upside-down').lookup !== mis.lookup, 'the Missile upside down differs')
+const bat = arrangements.find((a) => a.name === 'missile-battery')
+check(arrangements.find((a) => a.name === 'missile-battery-upside-down').lookup !== bat.lookup, 'the Missile Battery upside down differs')
+check(arrangements.find((a) => a.name === 'missile-battery-row').lookup !== bat.lookup, 'the Missile Battery in a row differs')
+check(bat.lookup !== mis.lookup, 'the Missile Battery is not the Missile')
+check(hex(B.encodeArrangement(B.arrangementFrom(B.MISSILE_BATTERY_RECIPE.map(([x, y, z, id]) => [z, y, 1 - x, id])))) === bat.encoding, 'the Missile Battery turned a quarter turn about Y is the same')
 const SAME = ['quarry-charge-mirrored-z', 'aurora-turned', 'swarm-pod-mirrored-x']
 check(new Set(arrangements.filter((a) => !SAME.includes(a.name)).map((a) => a.lookup)).size === arrangements.length - SAME.length, 'every other lookup differs')
 check(B.readPrize(B.GAME_RECIPES[1].prize, true)?.count === 7 && B.readPrize(B.GAME_RECIPES[1].prize, false) === null, 'a tool prize only from a game recipe')
 check(B.readPrize(B.GAME_RECIPES[2].prize, true)?.tool === 'aurora' && B.readPrize(B.GAME_RECIPES[2].prize, false) === null, 'the Aurora only from its game recipe')
 check(B.readPrize(B.GAME_RECIPES[3].prize, true)?.tool === 'swarm-pod' && B.readPrize(B.GAME_RECIPES[3].prize, false) === null, 'the Swarm Pod only from its game recipe')
 check(B.readPrize(B.GAME_RECIPES[4].prize, true)?.count === 50 && B.readPrize(B.GAME_RECIPES[4].prize, false) === null, 'fifty missiles only from their game recipe')
+check(B.readPrize(B.GAME_RECIPES[5].prize, true)?.count === 400 && B.readPrize(B.GAME_RECIPES[5].prize, false) === null, 'four hundred missiles only from the Missile Battery\'s game recipe')
+check(new Set(B.GAME_RECIPES.map((r) => B.lookupOf(B.arrangementKey(B.encodeArrangement(B.arrangementFrom(r.cells)))))).size === B.GAME_RECIPES.length, 'every game recipe has its own lookup')
 check(aur.lookup === '7a3cf68036b4b6d9c897a68e3edb979acde394ca5326244965a096815fc6d96d', 'aurora lookup')
 check(pod.encoding_length === 466 && pod.lookup === '11f9dfe72b4f154e3a4164cc76d3d311be0e85bb111fa660022351e98546baaf', 'swarm pod lookup')
 check(mis.encoding_length === 34 && mis.lookup === '7130c1f0776a53730dfb8961e1269a6d0078008679ee5e57d540eeea0f6b02ae', 'missile lookup')
+check(bat.encoding_length === 58, 'missile battery encoding length')
 check(byName.compiler.lookup === '84b131f9c9fd4fe30f118e8c115e7dfd86c7debd3d2f7cef26ddddae053f8564', 'compiler lookup')
 
 // ---------- location ----------
@@ -169,6 +180,9 @@ const gatherCases = [
   gatherVector('swarm-pod-compiler', 'The Swarm Pod\'s recipe at (600..610, 80..83, 600..604), struck with the Compiler on its Chronite at (605, 81, 601): all 44 blocks connect, isolated, the recipe\'s lookup (§8.9).', placed(B.SWARM_POD_RECIPE, 600, 80, 600), [605, 81, 601], { isolated: true, arrangement: true, group: 44, lookup: byName['swarm-pod'].lookup }),
   gatherVector('missile-compiler', 'The Missile\'s recipe at (500, 70..73, 500), struck with the Compiler on its Prismite: the whole column, isolated, the recipe\'s lookup (§8.10).', placed(B.MISSILE_RECIPE, 500, 70, 500), [500, 73, 500], { isolated: true, arrangement: true, group: 4, lookup: byName.missile.lookup }),
   gatherVector('missile-bare', 'The same column struck bare-handed on its Cinderrock: the window is y 68..72, so the group is 3 cells and the Prismite at y 73 touches it from outside: not isolated, no arrangement. The Missile needs the Compiler (§8.2).', placed(B.MISSILE_RECIPE, 500, 70, 500), [500, 70, 500], { bare: true, isolated: false, arrangement: false, group: 3 }),
+  gatherVector('missile-battery-compiler', 'The Missile Battery\'s recipe at (520..521, 70..73, 520..521), struck with the Compiler on a Cinderrock at (520, 70, 520): all 16 blocks connect, isolated, the recipe\'s lookup (§8.13).', placed(B.MISSILE_BATTERY_RECIPE, 520, 70, 520), [520, 70, 520], { isolated: true, arrangement: true, group: 16, lookup: byName['missile-battery'].lookup }),
+  gatherVector('missile-battery-bare', 'The same battery struck bare-handed on that Cinderrock: the window is y 68..72, so the group is the 12 cells below the Prismite and the four Prismite at y 73 touch it from outside: not isolated, no arrangement. The Missile Battery needs the Compiler (§8.2).', placed(B.MISSILE_BATTERY_RECIPE, 520, 70, 520), [520, 70, 520], { bare: true, isolated: false, arrangement: false, group: 12 }),
+  gatherVector('missiles-apart', 'Four Missile columns at (540, 70..73, 540), (542, 70..73, 540), (540, 70..73, 542) and (542, 70..73, 542), an empty cell between each two, struck with the Compiler on the first one\'s Cinderrock: the columns touch nowhere, so the group is that one column, isolated, the Missile\'s lookup, not the battery\'s.', [[0, 0], [2, 0], [0, 2], [2, 2]].flatMap(([x, z]) => placed(B.MISSILE_RECIPE, 540 + x, 70, 540 + z)), [540, 70, 540], { isolated: true, arrangement: true, group: 4, lookup: byName.missile.lookup }),
   gatherVector('bare-player-L', 'A player\'s L of four Ferrovein, 3 by 1 by 2, struck bare-handed on its corner: an arrangement within the bare reach, with the lookup of the arrangement L.', placed(L, 300, 50, 300), [302, 50, 300], { bare: true, isolated: true, arrangement: true, group: 4, lookup: byName.L.lookup }),
   gatherVector('compiler-corner-stray', 'A Driftsilt (3) at (102, 49, 201), touching the T only at a corner of the lower Ferrovein: in the group, isolated, an arrangement with a different lookup.', [...comp, [102, 49, 201, 3]], [101, 50, 200], { isolated: true, arrangement: true, group: 6 }),
   gatherVector('compiler-clear-above', 'A Gridstone at (101, 54, 200), two cells above the Glowcore: it touches no block of the T, so it is not in the group and does not matter; still the recipe.', [...comp, [101, 54, 200, G]], [101, 50, 200], { isolated: true, arrangement: true, group: 5, lookup: byName.compiler.lookup }),
