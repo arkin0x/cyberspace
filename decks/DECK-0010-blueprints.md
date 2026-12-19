@@ -5,8 +5,8 @@ Title: Blueprints
 Status: Draft
 Mandatory: no
 Created: 2026-11-27
-Last updated: 2026-12-16
-Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §7.2 (region keys), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids), §8.6 (the height tag), §8.13 (the no-broadcast tag) and §11 (visualization); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table); DECK-0004 §3 (chests and doors, taking); DECK-0005 (rooms, the chat height); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-09, NIP-31, NIP-51 (mute lists), NIP-70; WCAG 2.x (relative luminance), OKLab; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
+Last updated: 2026-12-18
+Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §7.2 (region keys), §7.4 (discovery scanning), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids), §8.6 (the height tag), §8.13 (the no-broadcast tag) and §11 (visualization); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table, §1.12 constraint); DECK-0004 §3 (chests and doors, taking); DECK-0005 (rooms, the chat height); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-09, NIP-31, NIP-51 (mute lists), NIP-70; WCAG 2.x (relative luminance), OKLab; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
 
 ## Abstract
 
@@ -18,7 +18,11 @@ The **blueprint record**, `kind 33343`, is public and signed by its creator. It 
 
 A smash always deletes the blocks it takes, whether or not they made a blueprint. It is an edit in the smasher's own block layer (DECK-0009), so it changes the world only for the smasher and for readers who rank the smasher first. What a player carries stays on the player's device, on the honor system (DECK-0009 §9).
 
-This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrangement as the key, PBKDF2-SHA256 at 500,000 rounds with a fixed versioned salt, fixed world axes, touching through faces, edges and corners, the reach of a smash (16 cells with the Compiler, 3 bare-handed) and that striking any block of a correct construction compiles it, the Compiler's silence before a smash, one data model with three settings, cards found like key items, re-hiding by finders with the creator's credit kept, and the Compiler's own recipe. Its §8.7 and §8.8 write down arkinox's rulings of 2026-12-11 and 2026-12-15 on the **Aurora**, a game recipe of the owner's design with an Auroric at its heart, whose prize, placed, sets the sky of the room it stands in (`kind 33344`): placing is one event with no proof of presence, the first Aurora placed in a room is the one everyone sees, and a mute is the remedy for abuse.
+This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrangement as the key, PBKDF2-SHA256 at 500,000 rounds with a fixed versioned salt, fixed world axes, touching through faces, edges and corners, the reach of a smash (16 cells with the Compiler, 3 bare-handed) and that striking any block of a correct construction compiles it, the Compiler's silence before a smash, one data model with three settings, cards found like key items, re-hiding by finders with the creator's credit kept, and the Compiler's own recipe. Its §8.7 and §8.8 write down arkinox's rulings of 2026-12-11 and 2026-12-15 on the **Aurora**, a game recipe of the owner's design with an Auroric at its heart, whose prize, placed, sets the sky of the room it stands in: placing needs no proof of presence, the first Aurora placed in a room is the one everyone sees, and a mute is the remedy for abuse. It writes down as well arkinox's ruling of 2026-12-16 that an Aurora, like every object placed in cyberspace, is encrypted to its location: a placed Aurora is an entry in its owner's bag of the room, and publishes no event of its own.
+
+Its §8.9 to §8.11 write down arkinox's rulings of 2026-12-14 and 2026-12-17 on the **Swarm Pod** and its **missiles**: two more game recipes, each too large for a bare hand, so each needs the Compiler. The pod is a held tool that fires missiles; one compile of the missile's recipe makes fifty.
+
+Its §8.12 writes down arkinox's rulings of 2026-12-13 and 2026-12-16 on the **gravity well**. A player places one with the Singularity cores they hold: 1, 2, 4, 8, 16 or 32 cores pool into one well of radius 32 to 1,024 gibsons, at a strength of 0.5x, 1x or 2x. Within its radius, down points at a small solid core, so a player walks all the way round it, and the walker's up follows the pull. The pull fades smoothly to nothing at the edge, stops at the walls of the well's height 12 room, and adds up where wells overlap. Like the Aurora, a placed well is an entry in its owner's bag of the room, with no event of its own. A faint lensing ring shows where it is. A well is client physics, never a rule of the space: it moves no chain, and no verifier reads it.
 
 **Defined here:**
 
@@ -32,11 +36,14 @@ This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrang
 | The card | `kind 3343`, a bag item or chest entry, signed by whoever placed it, whose `content` is the creator's signed record (§7) |
 | The Compiler | a held tool, kept on the device, made only from its own recipe; it extends a smash's reach from 3 to 16 (§8) |
 | A starter recipe | a blueprint whose record reveals every block, so that its arrangement is public (§8.4) |
-| A game recipe | a starter recipe this DECK defines, which every client knows built in and which alone may yield a tool: the Compiler's (§8.3), the Quarry Charge's (§8.5) and the Aurora's (§8.7) |
+| A game recipe | a starter recipe this DECK defines, which every client knows built in and which alone may yield a tool: the Compiler's (§8.3), the Quarry Charge's (§8.5), the Aurora's (§8.7), the Swarm Pod's (§8.9) and the Missile's (§8.10) |
 | The Aurora | a held item from its own recipe; placed, it sets the sky of its height 12 room to a gradient in its owner's colour until its owner picks it up (§8.8) |
-| The Aurora's event | `kind 33344`, addressable, `d` = the room's `lookup_id`, sealed with the room key; one per owner per room, replaced by every colour change, ended by an out version (§8.8.4). Placing is publishing its first version, and nothing else (§8.8.3) |
-| The placement time | `placed`, the `created_at` of an Aurora's first version, carried forward by every colour change; the signer's own claim, which can be backdated (§8.8.5) |
+| The Aurora entry | `kind 3344`, an item signed by the owner in the owner's bag of the room (`kind 33330`, `d` = the room's height 12 `lookup_id`, sealed with the room's region key), never published on its own; at most one per owner for a room and its twin together, replaced in the bag by every colour change, marked picked up by a pick-up and never removed (§8.8.4, §8.8.6). Placing is publishing the bag with the entry added, and nothing else (§8.8.3) |
+| The placement time | `placed`, the `created_at` of the entry that placed an Aurora, carried forward by every colour change; the signer's own claim, which can be backdated (§8.8.4) |
 | The first Aurora | of a room's standing, valid Auroras that the viewer has not muted, the one with the earliest placement time, then the lower owner pubkey; the sky every viewer without an Aurora of their own in the room sees (§8.8.8) |
+| The Swarm Pod and missiles | a held tool and a count of missiles for it, each from its own recipe, which only the Compiler compiles; how they behave is the client's (§8.9 to §8.11) |
+| The gravity well | 1, 2, 4, 8, 16 or 32 Singularity cores (block 196) placed together in one cell of a height 12 room, pulling walkers in its plane and room toward its centre: radius `32 × cores` gibsons, a solid core of radius `cores` gibsons, a strength of 0.5, 1 or 2 times the client's gravity, a linear fade from the core's surface to 0 at the radius, summed over wells, with the world's gravity faded under them; the walker's up follows the pull (§8.12) |
+| The gravity well entry | `kind 3345`, an item signed by the owner in the owner's bag of the room, never published on its own, with `C`, `cores`, `strength` and `placed`; marked picked up and never removed; an owner may have many (§8.12.4) |
 
 ## Terms
 
@@ -68,7 +75,8 @@ This DECK writes down arkinox's rulings of 2026-11-26 and 2026-11-27: the arrang
 |---|---|---|---|
 | `33343` | blueprint record | yes, in public, addressable by `(creator, 33343, lookup)` | the creator |
 | `3343` | card | never on its own: inline in a bag, a room bag or a chest, or in a sealed entry (`kind 33335`) | the placer |
-| `33344` | the Aurora (§8.8) | yes, addressable by `(owner, 33344, lookup_id)`, sealed with the room key | the owner |
+| `3344` | the Aurora entry (§8.8) | never on its own: inline in its owner's bag of the room (`kind 33330`), sealed with the room's key | the owner |
+| `3345` | the gravity well entry (§8.12) | never on its own: inline in its owner's bag of the room (`kind 33330`), sealed with the room's key | the owner |
 
 The life of a blueprint, in the client this DECK was written for:
 
@@ -374,7 +382,7 @@ The prize is a JSON object, UTF-8, sealed with the key under the cipher of `CYBE
 | `type` | Fields | The prize |
 |---|---|---|
 | `"sno"` | `payload`: a SNO object payload (DECK-0003 §1.1) | the object. A reader validates the payload as DECK-0003 §1.9 says. The pubkey that counts for its objects table (DECK-0003 §1.10) is the record's creator |
-| `"tool"` | `tool`: `"compiler"`, `"quarry-charge"` or `"aurora"`; `count`: OPTIONAL, a positive integer, 1 when absent | that many of the tool: the Compiler (§8.3), Quarry Charges (§8.5), or Auroras (§8.7, §8.8). A tool prize is honoured only from a game recipe (§8.4) |
+| `"tool"` | `tool`: `"compiler"`, `"quarry-charge"`, `"aurora"`, `"swarm-pod"` or `"missile"`; `count`: OPTIONAL, a positive integer, 1 when absent | that many of the tool: the Compiler (§8.3), Quarry Charges (§8.5), Auroras (§8.7, §8.8), Swarm Pods (§8.9), or missiles (§8.10). A tool prize is honoured only from a game recipe (§8.4) |
 
 A reader MUST keep a prize whose `type` or `tool` it does not know, and say that it holds a prize it cannot show, because a later revision may define it. Made blocks as prizes, and other tools, are for later revisions (§13).
 
@@ -414,7 +422,7 @@ For each lookup it computed, the smasher's client gathers the candidate records:
 
 Every prize that opens is the smasher's. A client SHOULD show all of them, in the order of §6.2 (arkinox, 2026-11-27: several prizes from one smash should feel abundant). It MAY present them in a picker when there are more than 8. It MAY bound how many records it fetches for one lookup, to bound the work of one smash, and SHOULD then say that there are more.
 
-The lookups of the game recipes (§8.4) are the exception. A smash whose lookup is a game recipe's yields that recipe's prize from the client's own copy of the recipe: the Compiler (§8.3), seven Quarry Charges (§8.5), or an Aurora (§8.7). The client SHOULD ignore records from relays under a game recipe's lookup, so that nobody can attach a stranger's prize to every player's game recipe.
+The lookups of the game recipes (§8.4) are the exception. A smash whose lookup is a game recipe's yields that recipe's prize from the client's own copy of the recipe: the Compiler (§8.3), seven Quarry Charges (§8.5), an Aurora (§8.7), a Swarm Pod (§8.9), or fifty missiles (§8.10). The client SHOULD ignore records from relays under a game recipe's lookup, so that nobody can attach a stranger's prize to every player's game recipe.
 
 ### 6.2 Order
 
@@ -510,7 +518,7 @@ A **bare-hand smash** is a smash made with no Compiler in hand. A bare hand comp
 
 - A client SHOULD ask for a longer hold before a bare-hand smash strikes than with the Compiler. The suggested hold is 7 seconds (arkinox, 2026-11-27), a client's tuning like the Compiler's (§8.1).
 - A bare-hand smash has a reach of 3 (§4.1): its window is the 5 by 5 by 5 cells centred on the hit cell, and its arrangement is at most 3 cells on every axis. Otherwise it gathers, checks and deletes exactly as any smash does (§4.1 to §4.3), and makes the standard key and lookup of an arrangement.
-- Its arrangement is unsealed exactly as any smash's is (§6): the game recipes (§8.4) and every record whose arrangement is at most 3 cells on every axis compile bare-handed, player blueprints included. The Compiler's recipe (3 by 3 by 1), the Quarry Charge's (3 by 3 by 3) and the Aurora's (3 by 3 by 3) all fit.
+- Its arrangement is unsealed exactly as any smash's is (§6): the game recipes (§8.4) and every record whose arrangement is at most 3 cells on every axis compile bare-handed, player blueprints included. The Compiler's recipe (3 by 3 by 1), the Quarry Charge's (3 by 3 by 3) and the Aurora's (3 by 3 by 3) all fit. The Swarm Pod's (11 by 4 by 5) and the Missile's (1 by 4 by 1) do not: each needs the Compiler.
 - A group longer than 3 cells on an axis is not an arrangement for a bare hand (§4.2), so it compiles nothing, even when it would be an arrangement with the Compiler. A client MUST NOT tell its user, after such a smash, that the build would have compiled with the Compiler, which would be the pre-check that §4.4 forbids, after the fact.
 
 The long hold and the short reach are on purpose: they make the Compiler feel like an upgrade the moment a player has one.
@@ -550,17 +558,19 @@ A **starter recipe** is a blueprint whose arrangement is public: its record reve
 - A client MAY show the starter recipes it knows in a recipe book, whether or not its user holds a card for them.
 - A record of a starter recipe MAY be published and carried on cards like any record, for example the Compiler's recipe on a card in a tutorial chest. Under a game recipe's lookup, its prize is still the game recipe's own (§6.1).
 
-A **game recipe** is a starter recipe that this DECK defines. Every client that implements smashing knows each one built in: its arrangement, its lookup and its prize. Game recipes are the only blueprints whose prize may be a tool (§5.5). This revision defines three:
+A **game recipe** is a starter recipe that this DECK defines. Every client that implements smashing knows each one built in: its arrangement, its lookup and its prize. Game recipes are the only blueprints whose prize may be a tool (§5.5). This revision defines five:
 
 | Game recipe | Box (X, Y, Z) | Prize | Section |
 |---|---|---|---|
 | The Compiler | 3, 3, 1 | `{"type": "tool", "tool": "compiler"}` | §8.3 |
 | The Quarry Charge | 3, 3, 3 | `{"type": "tool", "tool": "quarry-charge", "count": 7}` | §8.5 |
 | The Aurora | 3, 3, 3 | `{"type": "tool", "tool": "aurora"}` | §8.7 |
+| The Swarm Pod | 11, 4, 5 | `{"type": "tool", "tool": "swarm-pod"}` | §8.9 |
+| The Missile | 1, 4, 1 | `{"type": "tool", "tool": "missile", "count": 50}` | §8.10 |
 
 A later revision may add game recipes. Each one needs a tool or a prize of its own defined in §5.5, a lookup that no other game recipe has, and a section here. Further starter recipes whose prizes are made blocks come with the revisions that define made blocks (§13).
 
-**Showing game recipes (non-normative).** A client may hold a game recipe back from its recipe book until its user is ready for it. ONOSENDAI shows a game recipe's blueprint to a player once they have collected any one of its block types (arkinox, 2026-11-27). Holding it back hides nothing: the arrangement is in this DECK.
+**Showing game recipes (non-normative).** A client may hold a game recipe back from its recipe book until its user is ready for it. ONOSENDAI shows a game recipe's blueprint to a player once they have collected any one of its block types (arkinox, 2026-11-27), with two exceptions. It shows the Swarm Pod's once the player has collected a Chronite, because Gridstone is everywhere and the usual rule would show it to everyone at once; and it shows the Missile's once the player has made a Swarm Pod. Holding it back hides nothing: the arrangement is in this DECK.
 
 ### 8.5 The Quarry Charge's recipe (normative)
 
@@ -658,117 +668,140 @@ Its encoding is 80 bytes; its key is `7d2a621d01796534ff928fba303dd18c943705bc9e
 
 ### 8.8 The Aurora (normative for clients that implement it)
 
-The **Aurora** is a held item, kept on the device like every item of the inventory (§9). Its owner places it in a cell, and while it stands it sets the sky of the room it stands in: a gradient in a colour its owner picks, deepest overhead and fading toward near black at the horizon, with a faint, slow shimmer. It stays until its owner picks it up, and has no expiry. Its owner may change its colour at any time, and everyone who sees it watches the sky fade from the old colour to the new one, never jump. An agent can therefore play a sunrise and a sunset by changing the colour through the day. These are arkinox's rulings of 2026-12-11. Placing is a single event with no proof that the owner was in the room, the first Aurora placed in a room is the one everyone sees, and muting an Aurora's owner is the remedy for abuse: arkinox's rulings of 2026-12-15.
+The **Aurora** is a held item, kept on the device like every item of the inventory (§9). Its owner places it in a cell, and while it stands it sets the sky of the room it stands in: a gradient in a colour its owner picks, deepest overhead and fading toward near black at the horizon, with a faint, slow shimmer. It stays until its owner picks it up, and has no expiry. Its owner may change its colour at any time, and everyone who sees it watches the sky fade from the old colour to the new one, never jump. An agent can therefore play a sunrise and a sunset by changing the colour through the day. These are arkinox's rulings of 2026-12-11. Placing needs no proof that the owner was in the room, the first Aurora placed in a room is the one everyone sees, and muting an Aurora's owner is the remedy for abuse: arkinox's rulings of 2026-12-15. A placed Aurora is an entry in its owner's bag of the room, encrypted to the room like everything else hidden there, so that people who arrive in the room find it and people who read a relay without knowing where the room is do not: arkinox's ruling of 2026-12-16.
 
 #### 8.8.1 Terms
 
-- **Room:** as DECK-0005 defines it: one aligned region at one height, identified by its `lookup_id` (`CYBERSPACE_V2.md` §7.2). An Aurora's room is always at **height 12**, a cube of 4,096 gibsons a side: the chat height, and the reach of a passive scan, so every client that stands in a room already holds its key (DECK-0005 §4). A room and its twin in the other plane share one `lookup_id` and one key (`CYBERSPACE_V2.md` §2.4).
-- **Owner:** the identity that placed an Aurora, and the only one that may change its colour or pick it up.
+- **Room:** as DECK-0005 defines it: one aligned region at one height, identified by its `lookup_id` (`CYBERSPACE_V2.md` §7.2). An Aurora's room is always at **height 12**, a cube of 4,096 gibsons a side: the chat height, and the reach of a passive scan, so every client that stands in a room already holds its key (DECK-0005 §4). A room and its twin in the other plane share one `lookup_id` and one key (`CYBERSPACE_V2.md` §2.4), so they share one bag per author (`CYBERSPACE_V2.md` §7.6, Planes), and one sky (§8.8.8).
+- **The room's key:** the region key of `CYBERSPACE_V2.md` §7.2 for the room's region at height 12. It is not the room key of a door (DECK-0004 §3.7.2), which needs the door's secret as well, and which this section never uses.
+- **The room's bags:** the bags (`kind 33330`, `CYBERSPACE_V2.md` §7.6, §8.6) whose `d` is the room's `lookup_id`, each sealed with the room's key. A bag is addressable, so there is at most one per author. A room bag behind a door (DECK-0004 §3.7.2) is not one of them.
+- **Owner:** the identity that placed an Aurora: the author of the bag that holds it, and the only one who may change its colour or pick it up.
 - **Viewer:** a client's user, standing in a room, in one plane.
-- **Version:** one `kind 33344` event. A placement's first version and every colour change after it are versions at one address; relays and readers keep the newest.
-- **First version:** the version that places an Aurora: the first at its address, or the first after an out version or a deletion request (§8.8.6).
-- **Placement time:** the `created_at` of an Aurora's first version, which every later version carries forward unchanged in its `placed` field (§8.8.5).
-- **Standing:** an Aurora whose newest valid version is not an out version (§8.8.7).
+- **Aurora entry:** a `kind 3344` item in the list of entries of one of the room's bags (§8.8.4). A **standing entry** is live: it sets the sky. A **picked-up entry** is the same entry marked `["status", "out"]`, and stands for nothing (§8.8.6).
+- **Placement time:** `placed`, the `created_at` of the Aurora entry that placed an Aurora, which every later entry of the same placement carries forward unchanged (§8.8.4).
+- **Standing:** an Aurora whose owner's newest bag of the room holds a valid standing entry for it, the one §8.8.7 keeps for that owner.
 
 #### 8.8.2 Overview (non-normative)
 
 | Kind | Name | Published? | Signed by |
 |---|---|---|---|
-| `33344` | the Aurora, addressable, `d` = the room's `lookup_id` | yes, at every placement, colour change and pick-up, sealed with the room key | the owner |
+| `3344` | the Aurora entry | never on its own: inline in its owner's bag of the room (`kind 33330`, `d` = the room's `lookup_id`), sealed with the room's key | the owner, who also signs the bag |
 
-Nothing else is published. Placing an Aurora writes nothing to the owner's movement chain.
+Nothing else is published, and no event of an Aurora's own reaches a relay. A relay holds the owner's bag of the room, which looks like every other bag. Placing an Aurora writes nothing to the owner's movement chain.
 
 The life of an Aurora:
 
 1. **Compile.** The player builds the recipe (§8.7) and smashes it. The Aurora joins the inventory. Nothing is published.
-2. **Place.** The player places it in a cell near where they stand. Their client publishes the Aurora's first version, whose `placed` is its own `created_at`. The room's sky starts its fade.
-3. **Change the colour.** The owner picks a new colour. The client publishes a new version at the same address, carrying the coordinate and the placement time forward unchanged. Viewers fade to the new colour.
-4. **Pick up.** The owner picks it up. The client publishes an out version at the same address. The Aurora returns to the inventory, and viewers fade to the sky they see without it.
-5. **Move.** Moving is picking up and placing again: a new first version, and a new placement time.
+2. **Place.** The player places it in a cell near where they stand. Their client adds a standing entry to the player's bag of the room, whose `placed` is the entry's own `created_at`, and publishes the bag. The room's sky starts its fade.
+3. **Change the colour.** The owner picks a new colour. The client replaces the entry with a new one that carries the coordinate and the placement time forward unchanged, and publishes the bag again. Viewers fade to the new colour.
+4. **Pick up.** The owner picks it up. The client marks the entry picked up, keeps it in the bag, and publishes the bag again. The Aurora returns to the inventory, and viewers fade to the sky they see without it.
+5. **Place again, or move.** Placing again, here or at another coordinate in the room or its twin, re-uses the same entry: the client clears the mark and gives it a new placement time.
 
 #### 8.8.3 Placing (normative)
 
-Placing an Aurora is publishing its first version (§8.8.4), and nothing more. There is no action on the owner's movement chain, no reference to the chain and no proof that the owner was in the room (arkinox, 2026-12-15: "it isnt necessary for the owner to be in the room").
+Placing an Aurora is publishing its owner's bag of the room with a standing entry added (§8.8.4), and nothing more. There is no action on the owner's movement chain, no reference to the chain and no proof that the owner was in the room (arkinox, 2026-12-15: "it isnt necessary for the owner to be in the room").
 
 - **Local placement (client guidance).** A client SHOULD let its user place an Aurora only where the user stands: in a cell of the room the user is in, in the user's plane, near the user's avatar, by the client's ordinary way of placing a block. ONOSENDAI places it within 16 gibsons of the avatar on each axis. This is guidance for clients that offer placing, not a rule readers check: a reader cannot tell where the owner stood, and MUST NOT ignore an Aurora because nothing shows that its owner was in the room.
-- **The first version's time.** The first version's `placed` MUST equal its own `created_at`, and a writer SHOULD set `created_at` to the time of signing, as any Nostr event does.
+- **The placing entry's time.** The entry that places an Aurora MUST have a `placed` equal to its own `created_at`. A writer SHOULD set that `created_at` to the time of signing, as any Nostr event does, and SHOULD give the bag that first carries the entry the same `created_at`.
 - **First one wins.** The order of §8.8.8 puts the earliest placement first, so an Aurora that already stands in a room cannot be pushed aside by a later one: a player who places after it sees their own sky, and every other viewer still sees the first.
 - **The remedy is a mute.** A viewer who does not want an Aurora mutes it or its owner (§8.8.8), and sees the next in the order.
 
-#### 8.8.4 The event: `kind 33344` (normative)
+#### 8.8.4 The entry: `kind 3344` in the owner's bag of the room (normative)
+
+**Where it stands.** An Aurora stands only as an entry of its owner's bag of the room (arkinox, 2026-12-16): the `kind 33330` bag whose `d` is the room's `lookup_id` at height 12, sealed with the room's key, under every rule of `CYBERSPACE_V2.md` §7.6 and §8.6. The owner's client adds the entry to the bag the owner already has there, carrying every other entry forward as §7.6 requires, or starts that bag if there is none. An Aurora entry anywhere else stands for nothing: in a bag of another region or at another height, in a room bag behind a door, inside a chest, or on its own. A reader ignores it there. A writer MUST NOT publish a `kind 3344` event on its own.
+
+**Inline.** A writer SHOULD carry an Aurora entry inline in the bag's list of entries. It is small, and a reader of the room then reads it with the bag that holds it, with no query of its own. A reader MUST also read one carried in a sealed entry (`kind 33335`, `CYBERSPACE_V2.md` §7.6), as it reads every item there.
+
+**One per owner and region.** An owner has at most one Aurora in a room and its twin together, and it sets the sky of both (arkinox, 2026-12-16). A room and its twin share one bag per author (§8.8.1), so the owner's one Aurora entry for the region is in that bag, whichever plane its `C` names, and a viewer in either plane finds it with the same query (§8.8.5). A writer MUST NOT add a second Aurora entry to a bag that holds one, standing or picked up: placing again re-uses the existing entry (§8.8.6). A reader that finds more than one keeps one, by the rule of §8.8.7, and ignores the rest (arkinox, 2026-12-16: "If you open a bag and it has two auroras by the same person in it, you just ignore the second one").
+
+**The entry** is a nostr event in the bag's list of entries, signed by the owner:
 
 | Field or tag | Value |
 |---|---|
-| `kind` | `33344`. NIP-01 addressable: a relay keeps the newest event per `(pubkey, kind, d)`, so an owner has at most one Aurora per room |
-| `pubkey` | the owner |
+| `kind` | `3344`. An item kind, like the card's `3343`: never published on its own |
+| `pubkey` | the owner: the bag's `pubkey` |
+| `created_at` | when this entry was written: on the entry that places an Aurora, its placement time; on a later entry, the time of the change |
 | `content` | empty |
-| `["d", "<lookup_id>"]` | exactly one. The room's `lookup_id` at height 12, 64 lowercase hex |
-| `["version", "1"]` | exactly one. The rules of this section. A reader MUST ignore a version whose `version` it does not know |
-| `["H", "12"]` | exactly one. The room's height, as the height tag of `CYBERSPACE_V2.md` §8.6. Any other height is invalid |
-| `["encrypted", "aes-256-gcm", "<payload>"]` | exactly one on a standing version, none on an out version. The payload of §8.8.5, sealed with the room's key under the cipher of `CYBERSPACE_V2.md` §7.6 |
-| `["status", "out"]` | exactly one on an out version (§8.8.6), none on a standing version |
-| `["alt", "<text>"]` | OPTIONAL, at most one. A NIP-31 description, at most 280 bytes, such as `A Cyberspace Aurora: the sky of a room` |
-| `["no-broadcast"]` | OPTIONAL. The owner asks broadcasters not to show the Aurora (`CYBERSPACE_V2.md` §8.13) |
+| `["version", "1"]` | exactly one. The rules of this section. A reader MUST ignore an entry whose `version` it does not know |
+| `["C", "<coord_hex>"]` | exactly one. The Aurora's coordinate, 64 lowercase hex. It MUST lie inside the room or its twin, as `CYBERSPACE_V2.md` §7.6 requires of every item's `C`, and its plane bit names the plane the Aurora itself stands in. It is where a client draws the Aurora, in that plane only, as for every item; the sky it sets is the sky of the room and its twin alike (§8.8.8) |
+| `["color", "#rrggbb"]` | exactly one. The colour the owner picked: `#` and six lowercase hex digits, an sRGB colour. It is the colour of the sky overhead before the cap (§8.8.9) |
+| `["placed", "<seconds>"]` | exactly one. The placement time in Unix seconds, a decimal string with no sign and no leading zeros except `"0"`. On the entry that places an Aurora it equals the entry's own `created_at`; every later entry of the same placement, the picked-up entry included, carries it forward unchanged |
+| `["status", "out"]` | exactly one on a picked-up entry (§8.8.6), none on a standing entry |
+| `["-"]` | NIP-70's protected tag, which `CYBERSPACE_V2.md` §7.6 requires on every item a writer signs into a bag |
 
-A writer MUST NOT add a `C`, a `hint`, sector tags, `contents` or any tag that says where the Aurora is. Only the room's `lookup_id` is public, as for a chat envelope (DECK-0005 §2), and the coordinate travels sealed. The event is signed by the owner's identity, not a builder key, so that a viewer who mutes the owner, the identity they know, mutes the owner's Auroras with them.
+The entry carries an `id` and a `sig` as NIP-01 gives them. It is signed, not a rumor, as `CYBERSPACE_V2.md` §7.6 asks of every item that is not a message or hidden audio. It is signed by the owner's identity, not a builder key, so that a viewer who mutes the owner mutes the owner's Auroras with them. A writer writes the tags above and no others. A reader ignores a tag it does not know, because a later revision may add one, and nothing a reader draws depends on such a tag.
 
-**Twins.** A room and its twin share a `lookup_id`, so they share one address: an owner has one Aurora per room and its twin together, and the payload's `C` says which plane it stands in. Placing one in the twin replaces the other, which the owner's client SHOULD say before it does.
+**Nothing public says there is an Aurora.** The bag that holds an Aurora is an ordinary bag, and holding one changes none of its public tags. A writer MUST NOT count an Aurora in the bag's `contents` tags: `CYBERSPACE_V2.md` §7.7 names no row for it, and a writer MUST NOT count it as any other kind. A writer MUST NOT add a `hint`, sector tags, an `alt`, a `k` or any other public tag to the bag because it holds an Aurora; a hint the bag's author chose for the bag is the author's, as before. A relay, and anyone who reads it without the room's key, then cannot tell a bag that holds an Aurora from any other bag, and cannot tell where any bag is (`CYBERSPACE_V2.md` §7.7).
 
-#### 8.8.5 The payload (normative)
+**`placed` can be backdated.** It is the time its signer wrote, like every `created_at`, and nothing outside the signer witnesses it: no chain link, no relay stamp and no timestamp proof. An owner can write an entry with any `placed` in the past and claim an earlier placement than someone who placed honestly before them. This DECK does not guard against it (arkinox, 2026-12-15). The remedy is a mute (§8.8.8).
 
-The plaintext of the `encrypted` tag is a JSON object, UTF-8:
+**No broadcast.** An owner who asks broadcasters not to show their Aurora adds `["no-broadcast"]` to the bag that holds it, which is where `CYBERSPACE_V2.md` §8.13 puts the tag for everything a bag holds. The entry carries no such tag.
 
-| Field | Value |
-|---|---|
-| `v` | `1` |
-| `C` | the Aurora's coordinate, 64 lowercase hex. It MUST lie inside the room, in the plane its plane bit names. It is where the Aurora is drawn |
-| `color` | the colour the owner picked: `#` and six lowercase hex digits, an sRGB colour (`#rrggbb`). It is the colour of the sky overhead before the cap (§8.8.9) |
-| `placed` | the placement time: the `created_at` of the Aurora's first version, a non-negative integer of Unix seconds. On the first version it equals the version's own `created_at`; every later version carries it forward unchanged |
+**An example.** An owner's bag of a room that holds a message and an Aurora has this plaintext (events shortened):
 
-A writer writes these four fields and no others. A reader ignores a field it does not know, because a later revision may add one; nothing a reader draws depends on such a field.
+```json
+[
+  {"kind": 1, "pubkey": "<owner>", "tags": [["C", "<coord>"], ["-"]], "content": "Look up.", "id": "..."},
+  {"kind": 3344, "pubkey": "<owner>", "created_at": 1797379200, "tags": [["version", "1"], ["C", "<coord>"], ["color", "#3a2fd0"], ["placed", "1797379200"], ["-"]], "content": "", "id": "...", "sig": "..."}
+]
+```
 
-**`placed` can be backdated.** It is the time its signer wrote, like every `created_at`, and nothing outside the signer witnesses it: no chain link, no relay stamp and no timestamp proof. An owner can write a first version with any `created_at` in the past and claim an earlier placement than someone who placed honestly before them. This DECK does not guard against it (arkinox, 2026-12-15). The remedy is a mute (§8.8.8).
+The bag around it is the owner's `kind 33330` event with `["d", "<the room's lookup_id>"]`, as every bag of the room is.
+
+#### 8.8.5 Finding a room's Auroras (normative)
+
+A reader finds every Aurora of a room with the query that finds the room's bags, `{"kinds": [33330], "#d": ["<lookup_id>"]}`, which returns the bag of every author who has hidden anything in the room. A client that scans the room for hidden things (`CYBERSPACE_V2.md` §7.4) already makes it, and reads its Auroras from the same bags. The reader keeps per author the newest bag by `created_at`, then the lower event id, as `CYBERSPACE_V2.md` §7.6 requires, opens each with the room's key, and reads the Aurora entries in its list.
+
+- **Every page.** Relays cap how many events one query returns, often at 500. A reader MUST read past the cap: while a query may have been cut short, it asks again with `until` set to the oldest `created_at` it has received, keeps each event once, and stops when a query brings no event it does not already hold. A room flooded with bags therefore cannot hide its first Aurora behind newer bags.
+- **Never older.** A reader that has seen a bag of an author in a room MUST NOT go back to an older bag of that author there, even when the older one reaches it later, from the same relay or another. A reader SHOULD remember, for as long as it remembers the room, the `created_at` of the newest bag it has seen of each author there. A republished old bag therefore cannot stand a picked-up Aurora again, or bring back an old colour, for any reader that has seen the newer bag.
 
 #### 8.8.6 Changing the colour and picking up (normative)
 
-**Changing the colour.** The owner publishes a new standing version at the same address, with a `created_at` strictly greater than the version it replaces, the new `color`, and the same `C` and `placed`. A colour change never touches the placement time, so an Aurora keeps its place in the order of §8.8.8 however often its colour changes. A version that changes `C` is a move: a writer MUST treat it as a new placement, whose `placed` is its own `created_at` (§8.8.3), and MUST NOT carry the old placement time to a new coordinate.
+Every change is a new version of the owner's bag of the room, with a `created_at` strictly greater than the bag it replaces, as `CYBERSPACE_V2.md` §7.6 requires of every rewrite, and with every other entry carried forward.
 
-**Picking up.** The owner publishes an **out version** at the same address: the `d`, `version` and `H` tags, `["status", "out"]`, no `encrypted` tag, empty `content`, and a `created_at` strictly greater than the version it replaces. The Aurora no longer stands. A NIP-09 deletion request from the owner naming the address (`["a", "33344:<owner>:<lookup_id>"]`, `["k", "33344"]`) also picks it up, for every version whose `created_at` is not later than the request's. What happens to the item in the inventory is the client's; ONOSENDAI returns it to the bag.
+**Changing the colour.** The owner's client replaces the standing entry with a new standing entry: the new `color`, the same `C` and the same `placed`, and a `created_at` of the time of the change. A colour change never touches the placement time, so an Aurora keeps its place in the order of §8.8.8 however often its colour changes. An entry that changes `C` is a move: a writer MUST treat it as a new placement, whose `placed` is its own `created_at` (§8.8.3), and MUST NOT carry the old placement time to a new coordinate.
 
-A reader that has seen an out version, or a deletion request, at an address SHOULD remember its `created_at`, and MUST NOT count a standing version at that address whose `created_at` is not later than it, even when that older version reaches the reader later. The next version after a pick-up is a first version, a new placement with a new placement time (§8.8.3).
+**Picking up.** The owner's client marks the entry picked up: it writes the same entry again, with `["status", "out"]` added, the same `C`, `color` and `placed`, and a `created_at` of the time of the pick-up, signs it, and publishes the bag again (arkinox, 2026-12-16). A reader ignores a picked-up entry (§8.8.7). What happens to the item in the inventory is the client's; ONOSENDAI returns it to the inventory.
+
+**The entry is never removed, only marked.** A writer MUST NOT remove an Aurora entry from a bag, and MUST NOT pick up an Aurora with a NIP-09 deletion request, of the bag or of anything else. A bag that holds an Aurora entry is therefore never empty, so it is never deleted (`CYBERSPACE_V2.md` §7.6, Lifecycle), and its address always holds the owner's newest bag. A deletion would leave the address empty, and anyone who kept an older version of the bag could publish it again: a relay that holds nothing newer at that address would accept it, and the Aurora would stand again there. A writer that rewrites the bag for any other reason carries the entry forward, marked or not, as `CYBERSPACE_V2.md` §7.6 requires of every entry.
+
+**Placing again.** Placing an Aurora in a room where the owner's bag already holds an Aurora entry, picked up or standing, re-uses that entry: the writer writes it again without `["status", "out"]`, with the `C` and `color` of the new placement, and with a new placement time, `placed` equal to the entry's own `created_at`, as for every placement (§8.8.3). It MUST NOT carry the old `placed` into a new placement. Otherwise a picked-up Aurora would keep its claim on the room's first place while it was away, and its owner could place it again at any later time and push aside an Aurora that someone placed in the meantime, which is the griefing that first one wins exists to prevent. Moving a standing Aurora is placing again.
 
 #### 8.8.7 Validity for readers (normative)
 
-A reader reads a room's Auroras with one filter, `{"kinds": [33344], "#d": ["<lookup_id>"]}`, keeps per owner the newest version by `created_at` (then the lower event id), and for each newest version checks:
+For each author's newest bag of the room (§8.8.5), a reader reads the Aurora entries of the bag's list of entries, and of the sealed entries the bag names, in both planes, and checks each:
 
-1. it carries exactly the tags of §8.8.4 for its kind of version, each with exactly the elements shown, and its `d` is the room's `lookup_id`;
-2. its `created_at` is at most 300 seconds ahead of the reader's clock;
-3. an out version: nothing more. The owner's Aurora in that room is picked up;
-4. a standing version: its payload opens with the room's key and holds the four fields of §8.8.5, well formed, with `C` inside the room;
-5. `placed` is not later than the version's `created_at`, and no out version or deletion request the reader has seen at the address is as late as the version (§8.8.6).
+1. it is an item `CYBERSPACE_V2.md` §7.6 keeps: of `kind 3344`, signed, its signature verifies, and its `pubkey` is the bag's `pubkey`;
+2. it carries exactly one of each tag §8.8.4 requires of a standing entry (`version`, `C`, `color` and `placed`) or of a picked-up entry (the same and `status`), and none that §8.8.4 forbids it, each with exactly the elements shown and a well-formed value, and its `C` lies inside the room or its twin. A reader does not drop it for carrying `-` or for lacking it (`CYBERSPACE_V2.md` §7.6), nor for a tag it does not know;
+3. the bag's `created_at` is at most 300 seconds ahead of the reader's clock;
+4. its `placed` is not later than its own `created_at`, and its `created_at` is not later than the bag's.
 
-A version that fails any check is ignored alone, and the reader treats that owner as having no Aurora in the room. A reader SHOULD NOT show an error to its user for it; a client MAY show its own user why their own Aurora does not count.
+An entry that fails any check is ignored alone. A reader SHOULD NOT show an error to its user for it; a client MAY show its own user why their own Aurora does not count.
 
-A reader does not check where the owner stood, does not read the owner's chain, and does not check that `placed` is the true time of the first version, which it often cannot see, because relays keep only the newest version. Opening the payload is the whole of the check.
+**One Aurora per owner.** A reader keeps at most one standing Aurora per owner for a room and its twin together. It first leaves out every picked-up entry, then every entry that failed a check. Among the owner's entries that remain, in either plane, it keeps the one with the earliest `placed`, then the lower entry `id`, compared as lowercase hex, and ignores the rest. A writer never writes more than one (§8.8.4), so this matters only for a bag written against the rules. When none remains, the owner has no Aurora in the room.
+
+A picked-up entry, or an entry that failed a check, never makes a reader ignore the owner's other entries.
+
+A reader does not check where the owner stood, does not read the owner's chain, and does not check that `placed` is the true time of the placing entry, which it often cannot see, because a relay keeps only the newest bag. Opening the bag and checking the entry is the whole of the check.
 
 #### 8.8.8 Which Aurora a viewer sees (normative)
 
-Among the standing, valid Auroras of a room whose `C` is in the viewer's plane, leaving out every Aurora the viewer has muted and every Aurora of an owner the viewer has muted, the **first** is the one with the smallest `placed`; between two with the same `placed`, the one whose owner's pubkey is lower, compared as lowercase hex. An owner has at most one Aurora per room (§8.8.4), so no two Auroras of a room share an owner, and the order is total and the same for every reader that holds the same events. First one wins (arkinox, 2026-12-15).
+A room and its twin have one sky. Among the standing Auroras of a room and its twin, in either plane, one per owner (§8.8.7), leaving out every Aurora the viewer has muted and every Aurora of an owner the viewer has muted, the **first** is the one with the smallest `placed`; between two with the same `placed`, the one whose owner's pubkey is lower, compared as lowercase hex. A reader keeps at most one Aurora per owner for the room and its twin (§8.8.7), so no two of them share an owner, and the order is total and the same for every reader that holds the same bags. First one wins (arkinox, 2026-12-15).
 
-- **A viewer who owns a standing Aurora in the room sees their own sky there**, whatever its place in the order.
+- **A viewer who owns a standing Aurora in the room or its twin sees their own sky there**, in either plane, whatever its place in the order.
 - **Every other viewer sees the first.**
-- A viewer of a room with no standing, valid Aurora sees the client's own sky, black in ONOSENDAI.
-- Someone watching a place without standing in it, through a spectate, a VIEW or a broadcast such as Cyberspace TV, sees what a viewer with no Aurora of their own sees. A broadcaster SHOULD NOT show an Aurora whose standing version carries `["no-broadcast"]`, and shows the next in the order instead.
+- A viewer of a room with no standing, valid Aurora in either plane sees the client's own sky, black in ONOSENDAI.
+- Someone watching a place without standing in it, through a spectate, a VIEW or a broadcast such as Cyberspace TV, sees what a viewer with no Aurora of their own sees. A broadcaster SHOULD NOT show an Aurora whose bag carries `["no-broadcast"]` (§8.8.4), and shows the next in the order instead.
 
-**Muting.** A viewer mutes an owner with the owner's pubkey in their mute list (NIP-51, `kind 10000`), as for any identity. A viewer mutes one Aurora, and not its owner, with the Aurora's address in the same list, as an `a` tag: `["a", "33344:<owner>:<lookup_id>"]`. NIP-51 names `p`, `t`, `word` and `e` tags in a mute list; the `a` tag is this DECK's addition, which clients that do not implement it ignore. A client MAY instead keep a mute of one Aurora on the device only. A reader MUST leave out both before it orders. Muting is the remedy for every abuse this section does not stop: an Aurora placed in a room its owner never stood in, a backdated `placed` (§8.8.5), or a sky the viewer does not want.
+**Muting.** A viewer mutes an owner with the owner's pubkey in their mute list (NIP-51, `kind 10000`), as for any identity. A viewer mutes one Aurora, and not its owner, with the tag `["aurora", "<owner pubkey>", "<lookup_id>"]` in the same list, which mutes that owner's Aurora in that room and its twin, including any the owner places there later (arkinox, 2026-12-16). That tag MUST be one of the list's private items, which NIP-51 encrypts to the viewer, or a mute kept on the device only, and MUST NOT be a public tag of the list: a public tag would tell anyone who reads the relay that the owner keeps an Aurora in the room with that `lookup_id`, which the bag keeps from everyone who has not reached the room. NIP-51 names `p`, `t`, `word` and `e` tags in a mute list; the `aurora` tag is this DECK's addition, which clients that do not implement it ignore. A reader MUST leave out both kinds of mute before it orders. Muting is the remedy for every abuse this section does not stop: an Aurora placed in a room its owner never stood in, a backdated `placed` (§8.8.4), or a sky the viewer does not want.
 
-**How many a reader checks.** A reader checks at most **64** Auroras in one room. Because `placed` is sealed, a reader cannot order a room's Auroras before opening them, so it opens the newest versions in the order of their `created_at`, oldest first, leaving out muted owners and muted Auroras before it counts, and stops after 64. The first is chosen among those it checked. The viewer's own Aurora is always checked, and does not count toward the 64. Oldest first favours Auroras whose owners have let them stand without a change. A room with more than 64 Auroras is one its viewers are expected to clear with mutes.
+**How many a reader checks.** A reader checks at most **64** Auroras in one room. Because `placed` is sealed, a reader cannot order a room's Auroras before opening the room's bags, so it opens the newest bag of each author in the order of the bags' `created_at`, oldest first, leaving out muted owners and muted Auroras before it counts, and stops after it has checked 64 Aurora entries. A bag that holds no Aurora entry does not count. The first is chosen among those it checked. The viewer's own Aurora is always checked, and does not count toward the 64. Oldest first favours owners who have let their bag of the room stand without a change; any rewrite of the bag, for a colour change or for anything else hidden in it, makes it newer. A room with more than 64 Auroras is one its viewers are expected to clear with mutes.
 
 #### 8.8.9 Drawing the sky (normative for clients that draw it)
 
 **The gradient.** Overhead is +Y of the world axes (`CYBERSPACE_V2.md` §2, §11.1), whatever frame of gravity the viewer walks in, so that every viewer of a room sees the same sky. At elevation `e` above the horizontal plane, from 0 at the horizon to 90 degrees overhead, the sky's colour in linear sRGB is the zenith colour times a factor that rises monotonically from at most **1/16** at the horizon to 1 overhead. The suggested factor is `1/16 + (15/16) × sin(e)²`. Below the horizon the sky keeps the horizon's colour. The zenith colour is the Aurora's `color` after the cap below.
 
-**The brightness cap.** The brightest point of the sky, at any moment of its shimmer, MUST have a relative luminance of at most **0.10**, computed as WCAG 2.x computes it: each sRGB channel linearized, then `0.2126 R + 0.7152 G + 0.0722 B`. That keeps white text over the sky at a contrast of at least 7 to 1, WCAG's highest level, keeps the black sun's ring readable against it, and leaves the scene's glowing blocks the brightest things in view. A reader whose `color` is brighter scales its three linear channels by one factor, which keeps its hue, until the peak, shimmer included, is at the cap. A writer MAY write any colour; the cap is a reader's rule, so that every viewer draws the same sky from the same event. An owner's colour picker SHOULD show the colour as viewers will draw it.
+**The brightness cap.** The brightest point of the sky, at any moment of its shimmer, MUST have a relative luminance of at most **0.10**, computed as WCAG 2.x computes it: each sRGB channel linearized, then `0.2126 R + 0.7152 G + 0.0722 B`. That keeps white text over the sky at a contrast of at least 7 to 1, WCAG's highest level, keeps the black sun's ring readable against it, and leaves the scene's glowing blocks the brightest things in view. A reader whose `color` is brighter scales its three linear channels by one factor, which keeps its hue, until the peak, shimmer included, is at the cap. A writer MAY write any colour; the cap is a reader's rule, so that every viewer draws the same sky from the same entry. An owner's colour picker SHOULD show the colour as viewers will draw it.
 
 **No glow.** The sky MUST NOT feed a bloom or glow pass. ONOSENDAI blooms everything above a luminance of 0.001 at an intensity of 2.6, so a sky drawn through it would turn into a glare at any colour. The sky is drawn behind the scene, as the background, and the HUD, the black sun and every object are drawn over it.
 
@@ -782,29 +815,383 @@ Among the standing, valid Auroras of a room whose `C` is in the viewer's plane, 
 
 #### 8.8.10 Limits (normative)
 
-- **One colour change a minute.** A reader applies a new version of an Aurora no sooner than **60 seconds** after it applied the previous one. A version that arrives sooner waits; if several arrive, only the newest is applied, when the 60 seconds are up. A writer SHOULD NOT publish versions of one Aurora more often than once every 60 seconds. With the 60-second fade, a script that changes the colour at the fastest rate readers honour gets one continuous, unbroken change, and nothing faster can strobe the sky.
-- **The first version is drawn at once**, with the fades of §8.8.9, whenever a reader first meets an Aurora.
+- **One colour change a minute.** A reader applies a change of an Aurora (a new colour, a pick-up, a move) no sooner than **60 seconds** after it applied the previous change of that Aurora. A change that arrives sooner waits; if several arrive, only the newest is applied, when the 60 seconds are up. A new bag whose Aurora entry is the same entry as before, because its owner changed something else in the bag, is no change of the Aurora. A writer SHOULD NOT change one Aurora more often than once every 60 seconds. With the 60-second fade, a script that changes the colour at the fastest rate readers honour gets one continuous, unbroken change, and nothing faster can strobe the sky.
+- **The placing entry is drawn at once**, with the fades of §8.8.9, whenever a reader first meets an Aurora.
 - **A reader checks at most 64 Auroras in one room** (§8.8.8).
-- **A placement is one first version.** An owner who picks up and places again in quick succession publishes an out version and a first version each time, and each change of what viewers see is held to the 60 seconds above.
+- **A placement is one entry.** An owner who picks up and places again in quick succession publishes a bag for each, and each change of what viewers see is held to the 60 seconds above.
 
 #### 8.8.11 Nothing reveals where a rare block is (normative)
 
-Nothing an Aurora publishes may say anything about where a rare block is or was. The event carries no block id, no chunk, no survey and no time of the smash. A client publishes nothing when an Aurora is compiled; the smash is an edit in the smasher's own layer like any other (§4.3), and §12 already advises smashing within the session in which the build was placed. The colour is the owner's choice and MUST NOT be derived from a block, a chunk or a place. A client MUST NOT default the place of an Aurora to where its Auroric was found, and SHOULD NOT suggest it. Where an Aurora stands says only that its owner once held an Auroric, from anywhere, at any time.
+Nothing an Aurora entry carries, and nothing a client publishes for an Aurora, may say anything about where a rare block is or was. The entry carries no block id, no chunk, no survey and no time of the smash. A client publishes nothing when an Aurora is compiled; the smash is an edit in the smasher's own layer like any other (§4.3), and §12 already advises smashing within the session in which the build was placed. The colour is the owner's choice and MUST NOT be derived from a block, a chunk or a place. A client MUST NOT default the place of an Aurora to where its Auroric was found, and SHOULD NOT suggest it. Where an Aurora stands says only that its owner once held an Auroric, from anywhere, at any time, and only to those who have reached the room.
 
 No proof that an Aurora was compiled is carried. The inventory is on the honor system (§9, DECK-0009 §9), so a proof could prove nothing, and any proof of a smash would carry the smash's place and its blocks. The Beacon flare carries none either.
 
 #### 8.8.12 Why these choices (non-normative)
 
-- **An addressable kind, with the room as `d`.** One Aurora per owner per room is exactly what NIP-01 keeps for `(pubkey, kind, d)`: a colour change is a new version that replaces the old one on every relay, a pick-up is a version that says so, and a reader finds every Aurora of a room with one `#d` filter, as it finds the room's chat. A replaceable kind (10000 to 19999) would give an owner one Aurora in all of cyberspace; a regular kind would keep every colour change forever.
-- **Kind 33344.** It follows the blueprint record, 33343, beside the other Cyberspace kinds (33330 to 33343). A census on 2026-12-11 of `relay.damus.io`, `nos.lol`, `relay.primal.net`, `relay.nostr.net`, `nostr.mom`, `offchain.pub`, `relay.snort.social` and `relay.onosendai.tech` found no event of kinds 33344 to 33347, and the NIP index lists none of them. This specification, its DECKs and ONOSENDAI use none of them.
-- **Sealed with the room key.** Everything placed in v2 is sealed to its place, and the room key is the one a client in the room already holds. Sealing keeps the colour and the coordinate from relays and from anyone who has not reached the room. It is not privacy: the room's key costs about 30 ms to derive.
+- **An entry in the owner's bag of the room** (arkinox, 2026-12-16: "any object that exists in Cyberspace should be encrypted to its location unless theres a really good reason not to. auroras should be in a bag, and so should gravity wells. people arriving will find them. people scouring the relay wont, because they dont know where the object is"). A bag of the room is sealed with the key every client in the room already holds, and the query by `d` that finds the room's bags returns every author's bag at once, so a reader in the room finds every Aurora with a query it already makes, and with no kind of its own. The bag is addressable per author and room, so it holds an owner's one Aurora of a room and its twin, and a colour change or a pick-up is a rewrite, which every relay replaces as it replaces any bag. To a relay, a bag that holds an Aurora is one ciphertext like every other bag.
+- **Kind 33344 is withdrawn.** The revision merged as `56f2aeb` published each Aurora as an event of its own kind, which told anyone who read a relay that an Aurora stood in the room with that `lookup_id`. That is what the owner's location rule of 2026-12-16 forbids. No client was built on it.
+- **The entry's kind, 3344.** Every entry of a bag is a nostr event of some kind, and a reader skips a kind it does not know (`CYBERSPACE_V2.md` §7.6), so the entry needs a kind of its own, as the card has `3343`. It is never published on its own, so relays never see it. The census of §14, item 5, found no event of kinds 3343 to 3349 other than 3342, and this specification, its DECKs, ONOSENDAI and cyberspace-mcp use none of 3344.
+- **Signed by the owner, in the owner's own bag.** A reader keeps an Aurora entry only when its signer is the bag's signer, so nobody can copy someone else's Aurora into a bag of their own, in that room or in another, and have it stand.
+- **Marked, never removed** (arkinox, 2026-12-16). A deletion leaves an address empty, and an empty address takes the next copy anyone publishes there, however old, so an Aurora picked up by deletion could be stood again by anyone who kept the old bag. A rewrite keeps a newer bag at the address, which every relay that has it prefers to any older copy. A bag may not be published empty (`CYBERSPACE_V2.md` §7.6), and an entry that is only ever marked keeps the bag from ever being empty, so the owner's bag of a room is never deleted. This follows the relay review of 2026-12-16.
+- **A new placement time on placing again.** A picked-up entry keeps its `placed`, but placing again sets a new one (§8.8.6). An Aurora that could be picked up and placed again under its first time would hold the room's first place while absent, and push aside whoever placed while it was away.
+- **Reading every page.** The room's bags are one query, and a relay answers it newest first up to its cap. A flood of new bags in a room would otherwise push the older bags, which may hold the first Aurora, out of every reader's view.
+- **One Aurora per owner for a room and its twin, one sky for both** (arkinox, 2026-12-16). A room and its twin share a key, a `lookup_id` and so one bag per author, so no choice of bag is needed: whichever plane an owner stands in, the entry goes into the same bag, and a viewer in either plane reads it with the same query. Only the Aurora itself, as an object, is drawn in the plane its `C` names. When a bag holds more than one anyway, the earliest `placed` is kept, which is the owner's own first-one-wins applied within one bag.
+- **Not privacy.** The room's key costs about 30 ms to derive at height 12, and anyone who derives it reads every bag of the room. Sealing keeps the colour and the coordinate, and the fact of an Aurora at all, from relays and from anyone who has not reached the room, as everything hidden in v2 is kept.
 - **No proof of presence** (arkinox, 2026-12-15: "it isnt necessary for the owner to be in the room, but the ui limits it so they can only be placed locally by traditional means.. aurora can be muted as well as their owners, and the first one wins so they cant be griefed if they already exist"). An earlier draft signed a marker action on the owner's chain at each placement, so that placing behind one's own head was a fork. It cost a signature per placement, a relay query per Aurora for every reader, and a dependency on the chain for a sky. The ruling trades all of it for three simpler things: clients place locally, the first Aurora cannot be griefed by a later one, and a mute answers the rest.
-- **The placement time is the first version's own `created_at`.** It needs nothing outside the event, and a colour change carries it forward, so changing the colour never moves an Aurora in the order. It can be backdated (§8.8.5), and the ruling is that a mute is the remedy. A witness of time, such as an OpenTimestamps proof (NIP-03) or a relay that refuses old `created_at` values, would bound it; neither is part of this revision.
-- **Ties go to the lower pubkey.** Two Auroras of one room with the same `placed` need a tie-break that every reader computes from what it holds. The first version's id would be one, but a relay keeps only the newest version of an address, so after a colour change most readers never see the first version. The owner's pubkey is on every version, and an owner has one Aurora per room, so the pubkey decides every tie. It favours some pubkeys over others in ties, but a tie needs two placements in the same second, and anyone can claim an earlier second anyway.
+- **The placement time is the placing entry's own `created_at`.** It needs nothing outside the entry, and a colour change carries it forward, so changing the colour never moves an Aurora in the order. It can be backdated (§8.8.4), and the ruling is that a mute is the remedy. A witness of time, such as an OpenTimestamps proof (NIP-03), would bound it; none is part of this revision.
+- **Ties go to the lower pubkey.** Two Auroras of one room with the same `placed` need a tie-break that every reader computes from what it holds. The placing entry's id would be one, but the entry's id changes with every colour change and a relay keeps only the newest bag, so after a colour change most readers never see the placing entry. The owner's pubkey is on every entry, and a reader keeps one Aurora per owner for a room and its twin, so the pubkey decides every tie. It favours some pubkeys over others in ties, but a tie needs two placements in the same second, and anyone can claim an earlier second anyway.
 - **60 seconds.** The fade and the limit on colour changes are the same length on purpose: a script that steps the colour once a minute gets a sky that is always moving smoothly, with no pause at each step and no visible corner, and a sunrise over half an hour takes thirty steps. A fade of a few seconds would make every step a visible pulse. A fade longer than the limit would leave the sky always behind its owner's colour. A person who changes the colour by hand sees it settle within a minute; the picker shows the colour at once.
 - **A relative luminance of 0.10.** The cap is set by the HUD: white text over the brightest point keeps a contrast of 7 to 1. At the cap a saturated colour still reads plainly as that colour, and a dark one is drawn as written.
 - **The numbers.** The 60-second fade, one change a minute, the 0.10 cap, the 1/16 horizon, the 8% shimmer with no cycle under 10 seconds and 64 Auroras per room are arkinox's of 2026-12-15, accepted as proposed and to be tuned in testing before this DECK leaves draft. Every reader should share them, so that viewers of one room see one sky.
 - **The recipe** is the owner's own (arkinox, 2026-12-15), the same from every side. It gives Driftsilt its first use in a recipe.
+
+#### 8.8.13 Placeable objects are bag entries (non-normative)
+
+The Aurora is the first object a game recipe yields that a player places in the world, and it sets the pattern for those after it: an object a player places is an entry in the placer's bag of the place where it stands, encrypted to that place, unless there is a really good reason for it not to be (arkinox, 2026-12-16). People who arrive find it; people who read a relay without knowing where it is do not. The gravity well, placed with Singularity cores, follows it (§8.12).
+
+### 8.9 The Swarm Pod's recipe (normative)
+
+The owner's design (arkinox, 2026-12-14): 44 blocks in a box of 11 cells along X, 4 along Y and 5 along Z, in four layers. At the centre is a backpack: a frame of Gridstone (id 1) round an open slot, a Chronite (id 195) at its back, and above the cell behind the Chronite a Cobaltine (id 41) and then a Glowcore (id 42). On either side is a launcher, joined to the backpack by an arm of two Gridstone: a Magmaflow (id 12) under a plus of five Basaltine (id 9), capped with a plus of five Prismite (id 8). The backpack's back, with the Chronite, is toward −Z; its front is toward +Z, the sun. In box offsets `(x, y, z)`:
+
+| Cell | Block | Part |
+|---|---|---|
+| `(4, 0, 2)`, `(5, 0, 2)`, `(6, 0, 2)`, `(5, 0, 3)`, `(5, 0, 4)` | Gridstone, 1 | the backpack, under the frame |
+| `(4, 1, 2)`, `(6, 1, 2)`, `(4, 1, 3)`, `(6, 1, 3)`, `(5, 1, 4)` | Gridstone, 1 | the backpack, the frame round the open slot at `(5, 1, 2)` and `(5, 1, 3)` |
+| `(5, 1, 1)` | Chronite, 195 | the backpack, at its back |
+| `(4, 1, 1)`, `(6, 1, 1)`, `(5, 1, 0)` | Basaltine, 9 | the backpack, either side of the Chronite and behind it |
+| `(5, 2, 0)` | Cobaltine, 41 | the backpack, above the Basaltine behind |
+| `(5, 3, 0)` | Glowcore, 42 | the backpack, on top |
+| `(4, 0, 1)`, `(6, 0, 1)` | Magmaflow, 12 | under the backpack's sides |
+| `(3, 1, 1)`, `(3, 2, 1)`, `(7, 1, 1)`, `(7, 2, 1)` | Gridstone, 1 | the arms |
+| `(1, 1, 1)`, `(9, 1, 1)` | Magmaflow, 12 | the launchers' thrusters |
+| `(1, 2, 0)`, `(0, 2, 1)`, `(1, 2, 1)`, `(2, 2, 1)`, `(1, 2, 2)`, `(9, 2, 0)`, `(8, 2, 1)`, `(9, 2, 1)`, `(10, 2, 1)`, `(9, 2, 2)` | Basaltine, 9 | the launchers, a plus of five each |
+| `(1, 3, 0)`, `(0, 3, 1)`, `(1, 3, 1)`, `(2, 3, 1)`, `(1, 3, 2)`, `(9, 3, 0)`, `(8, 3, 1)`, `(9, 3, 1)`, `(10, 3, 1)`, `(9, 3, 2)` | Prismite, 8 | the launchers' caps, a plus of five each |
+
+Each layer drawn from above (looking along −Y, +X to the right, +Z up, the `y` view of §5.3), with `.` for an empty cell and a letter for each block: `G` Gridstone, `B` Basaltine, `P` Prismite, `M` Magmaflow, `C` Chronite, `O` Cobaltine, `W` Glowcore:
+
+```
+y = 0 (the lowest layer)
+z = 4   . . . . . G . . . . .
+z = 3   . . . . . G . . . . .
+z = 2   . . . . G G G . . . .
+z = 1   . . . . M . M . . . .
+z = 0   . . . . . . . . . . .
+x =     0 1 2 3 4 5 6 7 8 9 10
+
+y = 1
+z = 4   . . . . . G . . . . .
+z = 3   . . . . G . G . . . .
+z = 2   . . . . G . G . . . .
+z = 1   . M . G B C B G . M .
+z = 0   . . . . . B . . . . .
+x =     0 1 2 3 4 5 6 7 8 9 10
+
+y = 2
+z = 4   . . . . . . . . . . .
+z = 3   . . . . . . . . . . .
+z = 2   . B . . . . . . . B .
+z = 1   B B B G . . . G B B B
+z = 0   . B . . . O . . . B .
+x =     0 1 2 3 4 5 6 7 8 9 10
+
+y = 3 (the top layer)
+z = 4   . . . . . . . . . . .
+z = 3   . . . . . . . . . . .
+z = 2   . P . . . . . . . P .
+z = 1   P P P . . . . . P P P
+z = 0   . P . . . W . . . P .
+x =     0 1 2 3 4 5 6 7 8 9 10
+```
+
+The recipe holds 14 Gridstone, 13 Basaltine, 10 Prismite, 4 Magmaflow, 1 Chronite, 1 Cobaltine and 1 Glowcore, and every block is joined to the rest through faces, edges or corners. Every other cell of the box is empty. The recipe is standard (no location lock). Its box is 11 cells along X, more than the bare hand's reach of 3, so it compiles only with the Compiler (§8.1, §8.2). Its prize is `{"type": "tool", "tool": "swarm-pod"}`: one Swarm Pod (§8.11).
+
+**Which way it faces.** The recipe is the same under the mirror across X, which swaps its two launchers, so a builder cannot get that wrong. Mirrored across Z, with the Chronite on the slot's +Z side, the build is a different arrangement with a different key, and compiles nothing; so is the build turned a half turn about Y, which here is the same build as that mirror, and so is the build upside down or turned a quarter turn about Y. The vectors hold the recipe, its mirror image across X (the same key) and its mirror image across Z (§11).
+
+**What it costs.** The Chronite is the cost. Revision 4 of the ground places one in about 1 surveyed chunk in 128, about eight hours of surveying on average (DECK-0009 §3.9). The Glowcore is the block a newcomer hunts for the Compiler (§8.3), Prismite is found as §8.7 says, and Magmaflow lies in volcanic chunks (DECK-0009 §3.9).
+
+Its encoding is 466 bytes; its key is `0a11c4a3c3ccf8a26f11b0052c00f01d2e98633fc3030cfab84183d6676d7be0` and its lookup `11f9dfe72b4f154e3a4164cc76d3d311be0e85bb111fa660022351e98546baaf`. Mirrored across Z, its lookup is `fadcdc358d549c01ea87161c7f181b010294de65d4e8677d61d0a2d5ba1db7cd`. The vectors also hold the recipe struck with the Compiler on its Chronite (§11).
+
+### 8.10 The Missile's recipe (normative)
+
+A column of four blocks (arkinox, 2026-12-14), bottom to top: a Cinderrock (id 7), a Basaltine (id 9), a Frostshale (id 6) and a Prismite (id 8). In box offsets `(x, y, z)`, the box being 1 cell along X, 4 along Y and 1 along Z:
+
+| Cell | Block |
+|---|---|
+| `(0, 0, 0)` | Cinderrock, 7 |
+| `(0, 1, 0)` | Basaltine, 9 |
+| `(0, 2, 0)` | Frostshale, 6 |
+| `(0, 3, 0)` | Prismite, 8 |
+
+Drawn facing the sun (`CYBERSPACE_V2.md` §11.3: looking along +Z, +X to the right, +Y up):
+
+```
+y = 3   Prismite
+y = 2   Frostshale
+y = 1   Basaltine
+y = 0   Cinderrock
+        x = 0
+```
+
+The recipe is standard (no location lock). Its box is 4 cells along Y, more than the bare hand's reach of 3, so it compiles only with the Compiler (§8.2). Its prize is `{"type": "tool", "tool": "missile", "count": 50}`: fifty missiles, which a Swarm Pod fires (§8.11). The owner ruled fifty on 2026-12-17, in place of the ten of 2026-12-14.
+
+**Which way it faces.** A column one cell wide is the same under every quarter turn about Y and every mirror across X or Z, so a builder cannot build it facing the wrong way. Built upside down, with the Prismite at the bottom and the Cinderrock on top, it is a different arrangement with a different key, and compiles nothing; so is the column laid on its side.
+
+Its encoding is `435942455253504143455f424c55455052494e545f56310101040007000900060008` (34 bytes); its key is `2cfd6f4babc465db642c975cfd16507997958dbfc588cd6108a013ce02b29530` and its lookup `7130c1f0776a53730dfb8961e1269a6d0078008679ee5e57d540eeea0f6b02ae`. Upside down, its lookup is `190bf61af36f41e589e77ca553ad0fbe1720c45f3fa6c4d1aa34abb2803c8531`. The vectors hold the recipe, the recipe upside down, and the recipe struck with the Compiler and bare-handed (§11).
+
+### 8.11 The Swarm Pod and missiles (non-normative)
+
+How the Swarm Pod and its missiles behave is the client's, like everything an inventory holds (§9). ONOSENDAI's, as built in ONOSENDAI #1301 and brought up to date in ONOSENDAI #1342:
+
+- **The pod is kept.** It is built once, like the Compiler, and never spent. It takes a hotbar slot after the Compiler's and the Quarry Charge's.
+- **LAUNCH.** With the pod's slot chosen, SMASH reads LAUNCH. Holding it spins the pod up for 3 seconds, and letting go first spends nothing. Once it has spun up, the pod fires missiles for as long as LAUNCH is held, from its left and right launchers in turn, each missile spending one. Each missile locks its target, a block near the reticle, as it launches.
+- **How many.** Each compile of the Missile's recipe adds 50 missiles (§8.10). ONOSENDAI #1301 added 10, the count first ruled; its change to 50 is to ship in ONOSENDAI #1304. Missiles have no slot of their own: their count shows on the pod's slot. At zero, the pod stays, shown at 0, and LAUNCH is disabled until more are compiled.
+- **The strike.** A missile that reaches its block clears a blast of 31 cells centred on the hit block, as built in ONOSENDAI #1342 (it was a d6 over a plus of six). In the hit block's layer it clears a 3 by 3 square with arms reaching 3 cells along both horizontal axes (17 cells). In the layers just above and below it clears a plus of 5 (10 cells). It also clears a column 2 and 3 cells straight up and straight down (4 cells). Every cell holding a block that may go is cleared, with no roll; an empty cell, or one that resists, is passed over, so fewer go. Like the Quarry Charge's blast, a strike is written in the player's own layer as mining those cells would be (DECK-0009 §5.4), and nothing it destroys is carried or counted as mined.
+- **Fly-on.** A missile whose hit cell is already gone flies on through the open space along its way, up to 16 cells (it was 3), to the next block. If it finds none, it bursts in the air and clears nothing.
+- **Salvage.** Salvage is rolled once per missile, from the missile's own seed, with a 25% chance. On a success one block the missile cleared comes back as a pickup: the hit block if it was cleared, otherwise a random one of the cleared blocks. If nothing was cleared there is no drop. The rest are destroyed.
+- **Rare blocks loosen.** A block of the rare band (DECK-0009 §3.9, Voidpearl to Genesis shard) that a strike takes is never destroyed: it always comes loose as a pickup, besides the one salvage roll, like the blocks a Quarry Charge clears (§8.6).
+- **Two profiles.** While LAUNCH is held the player picks how the pod fires, SCATTER (the default) or FOCUS, and may switch mid-volley; a client keeps the choice on the device. A profile fixes how far from the reticle's block a missile may aim (**scatter**, in cells) and how often one leaves (**fire every**). These two decide which blocks a volley clears. The rest only shape the drawn flight, and are informative: another client may draw a missile's path any way it likes, so long as the strike itself is as above.
+
+| | SCATTER (default) | FOCUS |
+|---|---|---|
+| Scatter (cells) | 8 | 2 |
+| Fire every | 50 ms | 150 ms |
+| Sweep | 0.6 | 0.05 |
+| Whip | 1.6 | 1.0 |
+| Flight time base | 0.4 s | 0.3 s |
+| Own side | 0.8 | 1.0 |
+
+  Scatter and fire every are the normative numbers. Sweep, whip, flight time base and own side are the informative ones that set the shape and pace of the flight: the sweep is how wide a missile swings out, as a share of its distance; the whip is how hard its pace builds near the end; the flight time base is the seconds a flight lasts before its distance is added (never under 0.7 s or over 2.0 s in all); own side is how often a missile swings out on its own launcher's side. Angle chaos, length chaos, wobble, approach jitter, wobble growth, corrections and speed are purely cosmetic and left out here; SCATTER sets them wilder than FOCUS.
+- **Others' homes resist.** In someone else's home (DECK-0009 §7.2), and on a block someone else placed, a missile bursts and writes nothing.
+
+### 8.12 The gravity well (normative for clients that implement it)
+
+A **gravity well** is a pull that a player places in a room with the Singularity cores they hold (DECK-0009 §2.3, block id 196). Within its radius, down points toward the well, so a player can walk all the way round it, as round a tiny planet. Wells are the owner's design, ruled by arkinox in a discussion of 2026-12-13 and 2026-12-16:
+
+- A player may place many wells, and where wells overlap their pulls add up (2026-12-13).
+- A placed well is an entry in its owner's bag of the room, encrypted to the room like the Aurora (2026-12-16).
+- Cores pool into one well, in six steps: 1, 2, 4, 8, 16 or 32 cores give a radius of 2^5 to 2^10 gibsons, and the pull stops at the room's walls (2026-12-16).
+- The pull fades smoothly to nothing at the edge (2026-12-16).
+- The placer picks its strength, 0.5x, 1x or 2x (2026-12-16).
+- The well draws a small solid core to stand on (2026-12-16).
+- A faint lensing ring shows where it is, with no text (2026-12-16).
+- The walker's up, and the first person camera's, follow the pull (2026-12-16).
+
+Like the Aurora, a well needs no proof that its owner stood in the room, and a mute is the remedy for abuse. A well is client physics: it changes how a client moves its own walker, and never what is valid (§8.12.10).
+
+#### 8.12.1 Terms
+
+- **Singularity core:** block id 196 (DECK-0009 §2.3), mined from the ground and held on the device like every block (§9, DECK-0009 §9).
+- **Room, the room's key, the room's bags:** as §8.8.1 defines them. A well's room is always at height 12, a cube of 4,096 gibsons a side. A room and its twin in the other plane share one key, one `lookup_id` and one bag per author.
+- **Well entry:** a `kind 3345` item in the list of entries of one of the room's bags (§8.12.4). A **standing entry** is live: it pulls. A **picked-up entry** is the same entry marked `["status", "out"]`, and pulls nothing (§8.12.9).
+- **Owner:** the author of the bag that holds a well entry, and the only one who may change it or pick it up.
+- **Cores:** how many Singularity cores a well holds: 1, 2, 4, 8, 16 or 32. These are the **steps**.
+- **Radius:** `R = 32 × cores` gibsons, so 32, 64, 128, 256, 512 or 1,024: 2^5 to 2^10.
+- **Core radius:** `r_c = cores` gibsons, the radius of the well's solid core: a sphere 2 gibsons across for one core, 64 across for thirty-two.
+- **Strength:** `s`, the placer's choice of 0.5, 1 or 2.
+- **Centre:** the centre of the gibson the entry's `C` names. Gibson `n` runs from `n` to `n + 1` on each axis, so its centre is at `n + 1/2`.
+- **Walker:** a client's own viewer, moved through the scene as a body that walks and falls, as DECK-0003 §1.12 uses the word. A camera that only looks, a spectate and a broadcast are not walkers.
+- **g:** the pull of the world's gravity on a walker in its client, along −Y, whatever value the client gives it. This section states every pull in units of `g`.
+- **Placement time:** `placed`, the `created_at` of the entry that placed a well, which every later entry of the same placement carries forward unchanged (§8.12.4).
+
+#### 8.12.2 Overview (non-normative)
+
+| Kind | Name | Published? | Signed by |
+|---|---|---|---|
+| `3345` | the gravity well entry | never on its own: inline in its owner's bag of the room (`kind 33330`, `d` = the room's `lookup_id`), sealed with the room's key | the owner, who also signs the bag |
+
+Nothing else is published, and no event of a well's own reaches a relay. Placing a well writes nothing to the owner's movement chain.
+
+The life of a well:
+
+1. **Gather.** The player mines Singularity cores. Each is about 1 surveyed chunk in 536, about 32 hours of surveying on average (DECK-0009 §3.9). Nothing is published.
+2. **Place.** The player places a well in a cell near where they stand, choosing how many of their cores go into it and its strength. The well takes the largest step the cores reach, and any cores left over stay held. Their client adds a standing entry to the player's bag of the room and publishes the bag. Walkers in the room who come within the radius start to feel the pull.
+3. **Change the strength.** The client replaces the entry with a new one that carries the coordinate, the cores and the placement time forward, and publishes the bag again.
+4. **Pick up.** The client marks the entry picked up, keeps it in the bag, and publishes the bag again. The cores return to the inventory.
+5. **Place again.** A new placement re-uses a picked-up entry with a new placement time.
+
+#### 8.12.3 Placing: cores pool into one well (normative)
+
+Placing a well is publishing its owner's bag of the room with a standing entry added (§8.12.4), and nothing more. There is no action on the owner's movement chain, and no proof that the owner was in the room.
+
+- **Local placement (client guidance).** A client SHOULD let its user place a well only where the user stands, exactly as §8.8.3 says of the Aurora: ONOSENDAI places within 16 gibsons of the avatar on each axis. A reader cannot tell where the owner stood, and MUST NOT ignore a well because nothing shows that its owner was in the room.
+- **The steps.** A well holds 1, 2, 4, 8, 16 or 32 cores, and no other number (arkinox, 2026-12-16). When its user offers a count of held cores, a client places the largest step that is at most that count, and the rest stay held: five cores place a well of four and keep one, and a hundred place a well of thirty-two and keep sixty-eight. Fewer than one core places nothing. A writer MUST NOT write any other count.
+- **Radius.** A well's radius is `R = 32 × cores` gibsons. It is never written: a reader computes it from `cores`. The largest radius, 1,024 gibsons, is a quarter of the room's side, so a well of thirty-two cores at least 1,024 gibsons from every wall has its whole field inside the room.
+- **Strength.** The placer picks `s`: 0.5, 1 or 2 (arkinox, 2026-12-16). A client SHOULD offer 1 first.
+- **Cores leave the inventory.** Placing takes the well's cores out of the inventory, and picking it up returns them. The inventory is on the honor system (§9, DECK-0009 §9), so nothing checks that the owner held them. A well is not the prize of a blueprint. It needs no recipe and no Compiler, and nothing is compiled: the cores themselves are placed.
+- **Many wells.** An owner may have any number of wells in a room, each its own entry (arkinox, 2026-12-13). A writer that places a well in a bag that holds a picked-up well entry of its own SHOULD re-use that entry (§8.12.9) rather than add one, so that a bag does not fill with entries that pull nothing.
+- **The placing entry's time.** The entry that places a well MUST have a `placed` equal to its own `created_at`, as §8.8.3 requires of the Aurora.
+
+#### 8.12.4 The entry: `kind 3345` in the owner's bag of the room (normative)
+
+**Where it stands.** A well stands only as an entry of its owner's bag of the room (arkinox, 2026-12-16): the `kind 33330` bag whose `d` is the room's `lookup_id` at height 12, sealed with the room's key, under every rule of `CYBERSPACE_V2.md` §7.6 and §8.6. A well entry anywhere else pulls nothing: in a bag of another region or another height, in a room bag behind a door, inside a chest, or on its own. A reader ignores it there. A writer MUST NOT publish a `kind 3345` event on its own. A writer SHOULD carry a well entry inline, and a reader MUST also read one carried in a sealed entry (`kind 33335`), as §8.8.4 says of the Aurora.
+
+**The entry** is a nostr event in the bag's list of entries, signed by the owner:
+
+| Field or tag | Value |
+|---|---|
+| `kind` | `3345`. An item kind, like the card's `3343` and the Aurora's `3344`: never published on its own |
+| `pubkey` | the owner: the bag's `pubkey` |
+| `created_at` | when this entry was written: on the entry that places a well, its placement time; on a later entry, the time of the change |
+| `content` | empty |
+| `["version", "1"]` | exactly one. The rules of this section. A reader MUST ignore an entry whose `version` it does not know |
+| `["C", "<coord_hex>"]` | exactly one. The well's coordinate, 64 lowercase hex. It MUST lie inside the room or its twin, as `CYBERSPACE_V2.md` §7.6 requires of every item's `C`. Its plane bit names the one plane the well pulls in (§8.12.5), and the well's centre is the centre of this gibson |
+| `["cores", "<n>"]` | exactly one. One of `"1"`, `"2"`, `"4"`, `"8"`, `"16"` or `"32"`, spelled exactly so |
+| `["strength", "<s>"]` | exactly one. One of `"0.5"`, `"1"` or `"2"`, spelled exactly so: not `"1.0"`, not `"0.50"` |
+| `["placed", "<seconds>"]` | exactly one. The placement time in Unix seconds, a decimal string with no sign and no leading zeros except `"0"`. On the entry that places a well it equals the entry's own `created_at`; every later entry of the same placement, the picked-up entry included, carries it forward unchanged |
+| `["status", "out"]` | exactly one on a picked-up entry (§8.12.9), none on a standing entry |
+| `["-"]` | NIP-70's protected tag, which `CYBERSPACE_V2.md` §7.6 requires on every item a writer signs into a bag |
+
+The entry carries an `id` and a `sig` as NIP-01 gives them. It is signed by the owner's identity, not a builder key, so that a viewer who mutes the owner mutes the owner's wells with them. A writer writes the tags above and no others. A reader ignores a tag it does not know.
+
+**Nothing public says there is a well.** Holding a well changes none of the bag's public tags, exactly as §8.8.4 says of the Aurora: a writer MUST NOT count a well in the bag's `contents` tags, and MUST NOT add a `hint`, sector tags, an `alt`, a `k` or any other public tag to the bag because it holds one. A relay, and anyone who reads it without the room's key, cannot tell a bag that holds wells from any other bag.
+
+**`placed` can be backdated.** It is the time its signer wrote, like every `created_at`, and nothing outside the signer witnesses it. So is the `created_at` of the bag that holds it. An owner can write either with any time in the past. For a well, the only thing either time decides is which wells a reader counts when a room holds more than it checks (§8.12.8). Wells add up, so no well displaces another, and nothing else depends on who placed first. This DECK does not guard against backdating. The remedy is a mute (§8.12.8).
+
+**No broadcast.** An owner who asks broadcasters not to show their wells adds `["no-broadcast"]` to the bag that holds them (`CYBERSPACE_V2.md` §8.13). The entry carries no such tag.
+
+**An example.** An owner's bag of a room that holds an Aurora and two wells has this plaintext (events shortened):
+
+```json
+[
+  {"kind": 3344, "pubkey": "<owner>", "created_at": 1797379200, "tags": [["version", "1"], ["C", "<coord>"], ["color", "#3a2fd0"], ["placed", "1797379200"], ["-"]], "content": "", "id": "...", "sig": "..."},
+  {"kind": 3345, "pubkey": "<owner>", "created_at": 1797600000, "tags": [["version", "1"], ["C", "<coord>"], ["cores", "4"], ["strength", "1"], ["placed", "1797600000"], ["-"]], "content": "", "id": "...", "sig": "..."},
+  {"kind": 3345, "pubkey": "<owner>", "created_at": 1797600900, "tags": [["version", "1"], ["C", "<coord>"], ["cores", "1"], ["strength", "0.5"], ["placed", "1797600300"], ["status", "out"], ["-"]], "content": "", "id": "...", "sig": "..."}
+]
+```
+
+The second well was placed at 1797600300 and picked up at 1797600900. It pulls nothing until its owner places a well again, which re-uses this entry.
+
+#### 8.12.5 Where a well pulls: its plane, its radius and the room's walls (normative)
+
+A well pulls a walker only when all three of these hold:
+
+1. **Its own plane.** The walker is in the plane the well's `C` names. A room and its twin share one bag, but a well pulls, and its core is drawn, in its own plane only, as every entry is shown only in the plane its `C` names (`CYBERSPACE_V2.md` §7.6, Planes).
+2. **Its own room.** The walker's gibson lies in the well's room: on each axis, the walker's gibson and the gibson of the well's `C` are equal when both are shifted right by 12. **The pull stops at the room's walls** (arkinox, 2026-12-16). A walker on the far side of a wall feels nothing from a well, however near it is, because a reader there never opens this room's bags. A well placed near a wall is cut off there, not moved.
+3. **Within its radius.** The walker's distance `d` from the well's centre is less than `R`.
+
+**Distance.** `d` is the straight-line distance in gibsons from the well's centre to the walker's point, as the client places its walker. Coordinates are 85 bits on each axis, more than a floating-point number holds. A client MUST subtract the gibson of the well's `C` from the walker's gibson in integers on each axis, before anything becomes a float, and add the walker's place inside its gibson after. Rule 2 has already set aside every well in another room, so each difference is under 4,096 and exact. This is the rule DECK-0003 §1.12 gives for faces, for the same reason.
+
+#### 8.12.6 The pull (normative)
+
+**Falloff.** A well's weight at distance `d` from its centre is
+
+- `f = 1` for `d ≤ r_c`, within the solid core;
+- `f = (R − d) / (R − r_c)` for `r_c < d < R`, falling in a straight line from 1 at the core's surface to 0 at the edge;
+- `f = 0` for `d ≥ R`.
+
+That is the smooth fade of the ruling (arkinox, 2026-12-16: decision 2, A, "fades linearly to 0" at the edge): no step anywhere inside the room, so walking out of a well is gentle.
+
+**One well's pull** is `s × f` in units of `g`, directed from the walker toward the well's centre. At `d = 0` it has no direction, and a well adds no pull there.
+
+**Wells add up** (arkinox, 2026-12-13). The pull of every well that §8.12.5 lets pull the walker, and that the reader keeps (§8.12.8), is summed as vectors.
+
+**The world's gravity fades under the wells.** Let `W = min(1, Σ f)`, summed over the same wells. The world's gravity on the walker is `(1 − W) × g` along −Y. So the total gravity on the walker is
+
+`G = Σ (s × f × toward its centre) + (1 − W) × (0, −1, 0)`, in units of `g`.
+
+- Outside every field, `W = 0` and `G` is the world's own gravity.
+- Standing on a well's core at 1x, `W = 1` and `G` is 1 g toward the core: normal gravity, pointing at the planet.
+- At the edge of a field, `f` and the well's pull are 0 and the world's gravity is whole, so crossing the edge changes nothing at once.
+- Between wells, the pulls can cancel. Where they cancel and `W` is 1, a walker is weightless.
+
+A client that implements wells MUST compute `G` this way for every walker it moves under gravity, except a walker standing on a core, which that core alone holds (§8.12.7), so that a tiny planet behaves alike in every client. The value of `g`, and how a client integrates motion under `G`, are the client's.
+
+**Ramps.** A client SHOULD bring a well in over **2 seconds** when it starts to apply it: when it reads the well for the first time, when the well is placed or its strength changes, and when the viewer unmutes it or turns it back on. It SHOULD take a well out over 2 seconds when it stops applying it: when the well is picked up, muted or turned off. During a ramp, the well's `f`, in its pull and in `W` alike, is multiplied by a factor that moves in a straight line between 0 and 1. The walker's own movement never starts a ramp. Crossing a well's edge, or a room's wall into a room whose wells the reader already holds, gives the pull the field gives there at once.
+
+**One change a minute.** A reader applies a change in another owner's standing wells in a room (a well placed, its strength changed, a well picked up) no sooner than **60 seconds** after it applied the previous change of that owner's wells in that room. A change that arrives sooner waits, and when several wait, only the newest bag is applied. A client applies its own user's changes at once, with the ramp. A writer SHOULD NOT change one well more than once every 60 seconds. With the ramp, nobody's script can yank a room's walkers about faster than that.
+
+#### 8.12.7 Moving a walker, and the walker's up (normative for clients that walk)
+
+**Only under gravity.** A client applies wells only to a walker it moves under gravity. In ONOSENDAI that is GO with gravity on. A walker that flies, or whose client has its gravity off, feels no well, and a client MUST let its user turn gravity off at once, wherever they are, so that a walker can always leave a well (ONOSENDAI: double C, keymap #1297).
+
+**Down is `G`.** A client applies `G` to its walker wherever it would apply its world gravity. Down is the direction of `G`, and up is the opposite. A walker stands on a surface that `G` presses it against, walks across the plane square to up, and jumps along up. Blocks and the faces of objects hold a walker as they always do.
+
+**The core is solid.** A client SHOULD hold its walker at the surface of a well's core, the sphere of radius `r_c` about its centre in the well's plane, as it holds a walker at a face whose `constrain` is `"all"` (DECK-0003 §1.12). A walker that finds itself inside a core, because a well was placed round it, is put on the surface along the line from the centre, or straight up along +Y when it is exactly at the centre. Like `constrain`, the core holds only the client's own walker, and never anyone else's movement.
+
+**The core you stand on holds you alone** (arkinox, 2026-12-18: "stick to my gravity well i was walking on until I jumped"). While a walker stands on a well's core, that is while the core holds it at its surface and that well's pull presses it there, `G` is that well's own pull, `s × f` toward its centre by the falloff of §8.12.6, and nothing else: no other well, and none of the world's gravity. The lock ends when the walker leaves the surface: it jumps, gravity is turned off, the well stops pulling it (picked up, muted, turned off or ramped out), or anything else lifts it off. From then on `G` is the sum of §8.12.6 again, and a walker that lands on any core, the same one or another, is held by that core alone until it leaves it. Without this, wells close together pull a walker off the side of one core toward the others, and a walker cannot walk round its own planet.
+
+- The lock never changes the falloff law, the ramp or which wells a reader keeps. It only chooses, while a walker stands on a core, which of the wells' pulls is `G`.
+- A walker on a lone well feels no difference: on its core the world's gravity is already faded out (`W = 1`), and its pull is the whole of `G`.
+- The lock holds only the client's own walker, as the core does, and gravity off still frees the walker at once.
+
+**The walker's up follows the pull** (arkinox, 2026-12-16: "will the first person view orient up toward the gravity well's up? that would be ideal"). A client that applies wells MUST turn its walker's up, and the up of its first person camera, to follow `G`:
+
+- The target up is `−G / |G|`.
+- When `|G|` is less than **1/16 g**, as at a weightless point, the target up holds its last value.
+- A client SHOULD turn the up toward its target along the shortest arc, easing over about **0.4 seconds**, and SHOULD keep the direction the walker faces as nearly unchanged as the turn allows. It SHOULD NOT jump. Under reduced motion it MAY ease more slowly.
+- Leaving every field needs no rule of its own. `G` is then the world's gravity again, and the up eases back to +Y.
+
+The sky of a room is drawn about +Y of the world, whatever up the walker has (§8.8.9). Turning the walker's up turns the view, never the sky.
+
+How walking under a well looks, sounds and feels beyond this is the client's. Other blocks that bend down, such as walking on Ferrovein, are not part of this revision (§13).
+
+#### 8.12.8 Finding, validity and how many (normative)
+
+**Finding.** A reader finds every well of a room with the query that finds its Auroras and every other entry of its bags, `{"kinds": [33330], "#d": ["<lookup_id>"]}`, keeping per author the newest bag. It follows **Every page** and **Never older** of §8.8.5 exactly as for Auroras. A client in the room already makes this query.
+
+**Validity.** For each author's newest bag of the room, a reader reads the well entries of the bag's list of entries, and of the sealed entries the bag names, in both planes, and checks each:
+
+1. it is an item `CYBERSPACE_V2.md` §7.6 keeps: of `kind 3345`, signed, its signature verifies, and its `pubkey` is the bag's `pubkey`;
+2. it carries exactly one each of `version`, `C`, `cores`, `strength` and `placed`, and at most one `status`, each with exactly the elements shown in §8.12.4 and a well-formed value: `version` is `"1"`, `cores` and `strength` are spelled as §8.12.4 gives them, `status` is `"out"`, and its `C` lies inside the room or its twin. A reader does not drop it for carrying `-` or for lacking it, nor for a tag it does not know;
+3. the bag's `created_at` is at most 300 seconds ahead of the reader's clock;
+4. its `placed` is not later than its own `created_at`, and its `created_at` is not later than the bag's.
+
+An entry that fails any check is ignored alone. A picked-up entry pulls nothing. Every other entry that passes is a standing well. Unlike the Aurora, an owner may have many: a reader keeps every one of them.
+
+**How many a reader checks.** A reader applies at most **64** standing wells in a room and its twin together, the same number it checks of Auroras (§8.8.8), and counts them as it opens bags. It opens the newest bag of each author in the order of the bags' `created_at`, oldest first, leaving out muted owners and muted wells before it counts. Within one bag, it takes the standing wells in order of `placed`, then the lower entry `id`, compared as lowercase hex. It stops at 64. The viewer's own wells are always applied, and do not count toward the 64. Wells add up, so this order decides nothing about how any well pulls. It decides only which wells a crowded room leaves out.
+
+**Muting.** A viewer mutes an owner with the owner's pubkey in their mute list (NIP-51, `kind 10000`), which mutes that owner's wells with everything else of theirs. A viewer mutes an owner's wells in one room, and not the owner, with the tag `["gravity-well", "<owner pubkey>", "<lookup_id>"]`. That mutes every well of that owner in that room and its twin, including any the owner places there later. That tag MUST be one of the list's private items, which NIP-51 encrypts to the viewer, or a mute kept on the device only. It MUST NOT be a public tag of the list, for the reason §8.8.8 gives for the `aurora` tag. A client MAY also let its user turn a well off for a while, on the device only. A reader leaves out every muted well before it counts, and a muted or turned-off well pulls nothing and is not drawn.
+
+**Watching.** Someone watching a place without walking in it, through a spectate, a VIEW or a broadcast such as Cyberspace TV, feels no pull, and sees the wells a viewer with no wells of their own would. A broadcaster SHOULD NOT show the wells of a bag that carries `["no-broadcast"]`.
+
+#### 8.12.9 Changing, picking up and placing again (normative)
+
+Every change is a new version of the owner's bag of the room, with a `created_at` strictly greater than the bag it replaces and with every other entry carried forward, as §8.8.6 says.
+
+- **Changing the strength.** The owner's client replaces the standing entry with a new standing entry: the new `strength`, the same `C`, `cores` and `placed`, and a `created_at` of the time of the change.
+- **Moving, or changing the cores.** An entry that changes `C` or `cores` is a new placement. A writer MUST give it a new `placed` equal to its own `created_at`, and MUST NOT carry the old placement time to a new coordinate or a new count. A client changes the cores by picking the well up and placing it again.
+- **Picking up.** The owner's client writes the same entry again with `["status", "out"]` added, the same `C`, `cores`, `strength` and `placed`, and a `created_at` of the time of the pick-up, and publishes the bag again. The client returns the cores to the inventory.
+- **The entry is never removed, only marked.** A writer MUST NOT remove a well entry from a bag, and MUST NOT pick up a well with a NIP-09 deletion request, for the reasons §8.8.6 gives: a deletion leaves the bag's address empty, and anyone who kept an older bag could publish it there and stand the well again.
+- **Placing again.** A writer that places a well in a bag that holds a picked-up well entry of its owner SHOULD re-use it: it writes it again without `["status", "out"]`, with the `C`, `cores` and `strength` of the new placement and a new `placed` equal to its own `created_at`. A bag therefore holds at most as many well entries as its owner has ever had standing there at once.
+
+#### 8.12.10 The chain: a well never changes what is valid (normative)
+
+A well is client physics. It changes how a client moves its own walker, and nothing else. It is not a rule of the space, and it never changes what is valid:
+
+- **Verifiers never read a well.** A verifier checks each action of a movement chain from its endpoints, its previous event and its proof (`CYBERSPACE_V2.md` §8.7), and reads no bag. A move is valid or invalid the same with a well, without one, or against one. A well never asks a chain for an action, a tag or a proof.
+- **A well never moves anyone.** A client that walks its walker under a well records that walking exactly as it records any other: in hops and the other actions of `CYBERSPACE_V2.md` §8, which the walker proves and signs as always. Nothing a well does is published, and no action names a well.
+- **Nobody else is held to it.** A reader MUST NOT reject, hide or mark another avatar's movement for not following a well, and MUST NOT apply a well to anyone's movement but its own walker's. Another client may not implement wells, may have its gravity off, may have muted the well, or may not hold the room's key. This is the courtesy rule of DECK-0003 §1.12, applied to gravity.
+- **It is not a game verdict.** No game rule of this DECK reads a well, and a well decides nothing about liveness (`decks/README.md`, Game mechanics).
+
+None of the owner's rulings asks a well to do more. It acts on the walking body and never on a chain, and a walker can always leave it (§8.12.7).
+
+#### 8.12.11 Drawing a well: the core and the lensing ring (normative for clients that draw it)
+
+A well's core and its ring are drawn in the well's plane, inside its room, wherever the viewer is in that room. A viewer outside the room never opens its bags, so never sees them. A client SHOULD draw them for every well it applies, and for no other.
+
+- **The core** is a sphere of radius `r_c` about the well's centre, dark, in the Singularity core's look (DECK-0009 §2.3: a base of `#000000` and an accent of `#ffffff`): a black body with at most a thin pale rim. It is the surface walkers stand on (§8.12.7), so a client that holds its walker at the core MUST draw the core where it holds the walker.
+- **The lensing ring** (arkinox, 2026-12-16: decision 5, A) SHOULD be drawn as a faint, thin ring about the core that always faces the viewer, at about twice the core's radius, as light bent round a black hole draws a ring. It SHOULD be visible from about twice the well's radius, `2R` from its centre, fading out toward that distance, so that a well can be seen before it is felt and gravity never surprises anyone. It MAY bend what is drawn behind it, as a lens would. It SHOULD NOT feed a bloom or glow pass, and SHOULD stay faint at every strength, so that it never outshines the scene. It holds still under reduced motion, and SHOULD NOT pulse in any case.
+- **No text.** A client MUST NOT label a well in the scene, with its owner, its strength, its size or anything else, and MUST NOT show instructions about it in the HUD. What a well is, who placed it, and how to mute it belong to a list the viewer opens. The owner's design for ONOSENDAI lists wells with Auroras in one room chip: a sparkle icon that glows and pulses slowly while at least one is active in the room, still under reduced motion, which opens a list of each well's owner, size and strength with a switch and a mute for each (arkinox, 2026-12-16). A client MAY show a well's strength by how bright its ring is.
+
+#### 8.12.12 Nothing reveals where a rare block is (normative)
+
+Nothing a well entry carries, and nothing a client publishes for a well, may say anything about where a Singularity core is or was, exactly as §8.8.11 says of the Aurora. The entry carries no block id, no chunk, no survey and no time of mining. A client MUST NOT default the place of a well to where its cores were found, and SHOULD NOT suggest it. Where a well stands says only that its owner claims to have held that many cores, from anywhere, at any time, and only to those who have reached the room.
+
+#### 8.12.13 Why these choices (non-normative)
+
+- **An entry in the owner's bag of the room** (arkinox, 2026-12-16: "auroras should be in a bag, and so should gravity wells. people arriving will find them. people scouring the relay wont, because they dont know where the object is"). It follows the pattern of §8.8.13. A reader in the room finds every well with the one query it already makes, and to a relay a bag that holds wells is one ciphertext like every other bag.
+- **The entry's kind, 3345.** It is the next item kind after the card's 3343 and the Aurora's 3344. The census of §14, item 5, found no event of kinds 3343 to 3349 other than 3342. On 2026-12-18 neither this specification and its DECKs, ONOSENDAI, cyberspace-mcp nor cyberspace-relay used 3345 anywhere. It is never published on its own, so relays never see it.
+- **Pooled cores, six steps** (arkinox, 2026-12-16). Each step doubles the radius and the cost together, so a larger well is a real commitment of rare blocks, and cores must stay rare. Six steps keep a well's size readable at a glance, and make the largest a quarter of the room's side. Counts between the steps would make sizes that differ by a few gibsons.
+- **The room's walls.** The room's bags are read only by clients in the room, so a well's pull could not reach past the wall even if this DECK let it: a walker next door never opens the bag. Saying so makes every client cut the field at the same place, and makes the edge a known one.
+- **The falloff starts at the core's surface.** Measured from the centre, a walker standing on the core of the largest well would feel only 31/32 of its strength. Measured from the surface, `1x` means what it says: normal gravity where you stand on the planet. The line falls to zero at the edge, as ruled.
+- **The world's gravity fades under the wells.** Added at full strength, the world's gravity would pull a walker off a well's underside, so no well of 1x or less could be walked round. Switched off anywhere inside a field, it would come back whole at the edge, a step from almost nothing to 1 g. Faded by `1 − W`, it is whole at every edge, gone on every core, and gone wherever wells together weigh fully, which is what makes a weightless point between two wells.
+- **The solid core grows with the steps** (arkinox, 2026-12-16: "a 2-gibson sphere in the Singularity look; may grow with the steps"). A radius of one gibson per core keeps the planet's size and its field in one proportion at every step, so a thirty-two core well is a planet 64 gibsons across, a place to build on.
+- **One plane.** A room and its twin share a bag, as the Aurora's sky is shared. But a well is an object in a place, not a sky, and its core must be there to stand on. A pull with no core in sight is the pull toward nothing that the ruling for a solid core set out to prevent.
+- **Many wells, no first.** The Aurora needs a first, because a room has one sky. Wells add up, so a later well takes nothing from an earlier one. Order matters only when a room holds more wells than a reader applies, and then the Aurora's order is used, so that one rule serves both.
+- **60 seconds and a ramp.** The Aurora's limit is a minute so that a sky is never strobed. A well that a script switches on and off would throw walkers about, which is worse. Two seconds is short enough that a placer feels their well almost at once, and long enough that it never yanks.
+- **Client physics.** A chain proves where its signer went. It cannot prove what pulled them there, and no verifier could check a pull without reading every bag of every room the chain crosses. So a well, like a wall (DECK-0003 §1.12), is a courtesy each client applies to its own walker.
+- **The core you stand on holds you alone** (arkinox, 2026-12-18, from play: three wells of four cores at 1x in one chunk, and the walker was pulled off the one it walked on toward the others). On a crowded patch of planets, the sum of every pull points between them, so a walker standing on one is dragged across its surface or off it, and the planet it chose cannot be walked round. Holding a standing walker to its own core alone keeps each planet a place to walk. Leaving the surface brings the sum back, so a jump between planets still feels every well and can be caught by another, and landing on that one makes it the walker's ground. The world's gravity is left out while locked because on a core of `1x` or more it is already gone, and on a weaker core it would pull the walker off the underside.
+- **The camera's up** (arkinox, 2026-12-16). Without it a walker on a planet's side sees the world on its side. The hold below 1/16 g keeps the view from spinning at a weightless point, where the direction of `G` changes fastest. 0.4 seconds is quick enough to stay under the feet and slow enough not to jar.
 
 ## 9. Inventory (non-normative)
 
@@ -827,7 +1214,7 @@ Nothing checks any of it. A modified client can give itself every block, every c
 
 The canonical relay, `wss://relay.onosendai.tech`, accepts a kind only once it is on its whitelist. Since cyberspace-relay #52 (merged `d6eaf1e`, 2026-11-27) it accepts `kind 33343` with a cap of 106,496 bytes, and refuses `kind 3343` published on its own, as §7.1 and the rule above say.
 
-**The Aurora (normative for relays that accept `kind 33344`).** `kind 33344` is addressable, and a relay keeps the newest event per `(pubkey, kind, d)`. An Aurora is small: well under 1,024 bytes. A relay SHOULD NOT require NIP-42 authentication to read it, because a viewer asks for a room's Auroras as it enters the room. Placing an Aurora publishes nothing else. The canonical relay does not accept `kind 33344` yet: it needs a line under `# Cyberspace` in `deploy/onosendai/whitelist.yml` of cyberspace-relay, a row in the kinds table of `deploy/onosendai/README.md` and an entry in `config/deploy_onosendai_test.go`, in the same change as the first client that publishes it (arkinox, 2026-11-05). This draft does not change the relay.
+**The Aurora and the gravity well** ask nothing of a relay. Each travels as an entry in a `kind 33330` bag (§8.8.4, §8.12.4), which every Cyberspace relay already accepts, and publishes no event of its own.
 
 **The relay cap (non-normative arithmetic).** A record's canonical serialization is at most 98,304 bytes (§5.2). A relay that escapes characters NIP-01 does not can count it as longer, but only in free text, since every other value is ASCII hex, digits, a fixed word or base64. Free text is at most 64 + 280 + 280 + 64 = 688 characters (§5.3; the `alt` is at most 280 bytes, so at most 280 characters). The worst character costs 4 bytes in UTF-8 and 12 when a relay writes it as a pair of `\u` escapes, 8 bytes more; `<`, `>` and `&` written as six-byte escapes cost 5 more. So a valid record is at most 98,304 + 8 × 688 = 103,808 bytes as any such relay counts it, under 106,496.
 
@@ -838,9 +1225,9 @@ The canonical relay, `wss://relay.onosendai.tech`, accepts a kind only once it i
 | Section | What it holds |
 |---|---|
 | `constants` | the domain label as text and hex, the rounds, the key length, the reach with the Compiler (16) and bare-handed (3), the largest side, the record cap and the two kinds |
-| `arrangements` | arrangements given by their box and cells, each with its encoding (in full, or its length and SHA-256 when it is too long to print), its key and its lookup: the Compiler's recipe; the same T upside down; the same T turned a quarter turn about Y, its head along Z; the Quarry Charge's recipe, its mirror image across X (a different key) and its mirror image across Z (the same key); the Aurora's recipe, the same upside down (a different key) and turned a quarter turn about Y (the same key); one Gridstone; an L of 4 Ferrovein, the same L turned a quarter turn about Y, and the same L mirrored across X (three different keys); a hollow 3 by 3 by 3 cube of Gridstone and the solid cube (a hollow and a solid differ); two blocks joined only at a corner; an arrangement with a special id (197) and an extension id (300); and a diagonal of 16 blocks through a 16 by 16 by 16 box, each touching the next only at a corner, the longest encoding without a lock |
+| `arrangements` | arrangements given by their box and cells, each with its encoding (in full, or its length and SHA-256 when it is too long to print), its key and its lookup: the Compiler's recipe; the same T upside down; the same T turned a quarter turn about Y, its head along Z; the Quarry Charge's recipe, its mirror image across X (a different key) and its mirror image across Z (the same key); the Aurora's recipe, the same upside down (a different key) and turned a quarter turn about Y (the same key); the Swarm Pod's recipe, its mirror image across X (the same key) and its mirror image across Z (a different key); the Missile's recipe and the same upside down (a different key); one Gridstone; an L of 4 Ferrovein, the same L turned a quarter turn about Y, and the same L mirrored across X (three different keys); a hollow 3 by 3 by 3 cube of Gridstone and the solid cube (a hollow and a solid differ); two blocks joined only at a corner; an arrangement with a special id (197) and an extension id (300); and a diagonal of 16 blocks through a 16 by 16 by 16 box, each touching the next only at a corner, the longest encoding without a lock |
 | `location` | the Compiler's recipe built inside the chunk at (0, 0, 0), the region of height 5 at the origin (DECK-0009's origin chunk, whose lookup id is `3c5d8c49...c649`): the region's base, `region_n`, key and lookup id, the location encoding's length and SHA-256, its key and its lookup. Also the same recipe at height 6, which differs, and a box that straddles a border of height 5 regions and so has no location encoding there |
-| `gather` | worlds of occupied cells, each with a hit cell, whether the hand is bare, and what the smash gathers: the reach, the group, its extent, whether it is isolated, the occupied cells that spoil isolation (`intruders`: the occupied cells outside the group that touch one of its blocks, which are always just outside the window), whether the group is the arrangement, and, when it is, the box and the lookup. The cases: the Compiler's recipe struck on each of its five blocks, with the Compiler and bare-handed (ten cases, one arrangement and one lookup); the recipe with a stray block touching it only at a corner (an arrangement with a different lookup); with a block two cells above it (still the recipe); with a block at (-1, 0, 1) relative to its box, and another at (3, 0, 1), each inside the box grown by one but touching nothing (still the recipe); an L with a block in its notch that touches nothing (an arrangement); a floating island of nine natural Gridstone, given with the generated ground it equals (natural only, no arrangement), and the same island with one placed Glowcore (an arrangement); a 16-cell row struck at either end (one arrangement, one lookup); a 17-cell row struck in the middle (isolated, but too long); a 40-cell row struck in the middle (the window holds 31 of it: not isolated, too long); bare-handed, the Quarry Charge's recipe, the Aurora's recipe struck on a top corner Prismite, and a player's L of four (all arrangements: a bare hand compiles anything within its reach), a 3-cell row struck at an end (an arrangement) and a 4-cell row struck at an end (not isolated); and two columns joined only by a bridge outside the window |
+| `gather` | worlds of occupied cells, each with a hit cell, whether the hand is bare, and what the smash gathers: the reach, the group, its extent, whether it is isolated, the occupied cells that spoil isolation (`intruders`: the occupied cells outside the group that touch one of its blocks, which are always just outside the window), whether the group is the arrangement, and, when it is, the box and the lookup. The cases: the Compiler's recipe struck on each of its five blocks, with the Compiler and bare-handed (ten cases, one arrangement and one lookup); the recipe with a stray block touching it only at a corner (an arrangement with a different lookup); with a block two cells above it (still the recipe); with a block at (-1, 0, 1) relative to its box, and another at (3, 0, 1), each inside the box grown by one but touching nothing (still the recipe); an L with a block in its notch that touches nothing (an arrangement); a floating island of nine natural Gridstone, given with the generated ground it equals (natural only, no arrangement), and the same island with one placed Glowcore (an arrangement); a 16-cell row struck at either end (one arrangement, one lookup); a 17-cell row struck in the middle (isolated, but too long); a 40-cell row struck in the middle (the window holds 31 of it: not isolated, too long); bare-handed, the Quarry Charge's recipe, the Aurora's recipe struck on a top corner Prismite, and a player's L of four (all arrangements: a bare hand compiles anything within its reach), a 3-cell row struck at an end (an arrangement) and a 4-cell row struck at an end (not isolated); with the Compiler, the Swarm Pod's recipe struck on its Chronite and the Missile's struck on its Prismite (arrangements, the recipes' lookups), and the Missile's struck bare-handed on its Cinderrock (not isolated: it needs the Compiler); and two columns joined only by a bridge outside the window |
 | `sheets` | the Compiler's recipe with every block revealed, with only the Glowcore revealed, and with nothing revealed: each sheet's `pal` and `cells`, and its expansion. Also sheets a reader MUST reject, each with the check it fails |
 | `record` | a record of the Compiler-shaped arrangement with a `sno` prize, signed with a test key, with only the Glowcore revealed and the prize as a description; its sheet, its prize plaintext, the AES-GCM nonce, the prize payload, its serialized length, and that the prize opens with the key and not with the key of the upside-down T. Also a location-locked record of the same arrangement at height 5, with silhouette views and the prize's name shown, whose prize does not open with the standard key; and records a reader MUST drop, each with the check it fails: a missing or unknown version, a `C` tag, a `client` tag, a `title` with an extra element, an unknown sheet field and an unknown prize field, a needless escape and a space in `content`, a tab in the title, a prize name too long and one empty after trimming, a wrong key mark, a hidden prize with text, a location lock with no height, an unused palette id, and one over the size cap (given by its length and hash) |
 | `card` | a card carrying that record, signed by the creator; a copy left by another key (§7.5), carrying the same record unchanged; a card whose record was altered, which a reader drops; and a card whose record is right but serialized with its fields in another order, which a reader drops because its `content` is not the canonical serialization |
@@ -854,6 +1241,24 @@ Some single values, for a quick check:
 - One Gridstone: encoding `435942455253504143455f424c55455052494e545f56310101010001` (28 bytes), lookup `31ad75408241a3fd7a5300c2196b0b0956e7edcdfa6f87e15e1948c012074e30`.
 - The Compiler's recipe with a location lock at height 5, built in the origin chunk: encoding of 76 bytes, lookup `f34610ca40eac005349fc2d088c3a01766bdaf354c89bae876915ae327f7d3b8`.
 - The Aurora's recipe (§8.7): encoding of 80 bytes, key `7d2a621d01796534ff928fba303dd18c943705bc9e9033c1e80aff80da0ac07e`, lookup `7a3cf68036b4b6d9c897a68e3edb979acde394ca5326244965a096815fc6d96d`. Upside down: lookup `ef8bd2d068e26a799baaf201841028da7106b3c5c7d3447600f4110a54c21637`.
+- The Swarm Pod's recipe (§8.9): encoding of 466 bytes, key `0a11c4a3c3ccf8a26f11b0052c00f01d2e98633fc3030cfab84183d6676d7be0`, lookup `11f9dfe72b4f154e3a4164cc76d3d311be0e85bb111fa660022351e98546baaf`. Mirrored across Z: lookup `fadcdc358d549c01ea87161c7f181b010294de65d4e8677d61d0a2d5ba1db7cd`.
+- The Missile's recipe (§8.10): encoding `435942455253504143455f424c55455052494e545f56310101040007000900060008` (34 bytes), key `2cfd6f4babc465db642c975cfd16507997958dbfc588cd6108a013ce02b29530`, lookup `7130c1f0776a53730dfb8961e1269a6d0078008679ee5e57d540eeea0f6b02ae`. Upside down: lookup `190bf61af36f41e589e77ca553ad0fbe1720c45f3fa6c4d1aa34abb2803c8531`.
+
+**The gravity well (§8.12).** `gravity-well-vectors.json`, beside this DECK, is produced by `gravity-well-vectors.mjs` (Node 18 or later, no dependencies) from `gravity-well-reference.mjs`. It is not normative either. Pulls are in units of `g`, distances in gibsons, and every number is rounded to 9 decimal places, so a port agrees when it is within 1e-6 of each.
+
+| Section | What it holds |
+|---|---|
+| `constants` | the entry kind, the core's block id, the six steps, 32 gibsons per core, the three strengths, the room's height, the 64 a reader applies and the hold of the walker's up at 1/16 g |
+| `pooling` | counts of held cores from 0 to 100, each with the step it places, the radius, the core radius and the cores kept |
+| `falloff` | for each step, the weight `f` and the pull at each strength at the centre, the core's surface, a quarter, half and three quarters of the way to the edge, a gibson inside the edge, the edge and a gibson past it |
+| `field` | bodies and wells given by coordinate, each with what each well contributes, `W`, `G` and the walker's up: no well; one core above, below and beside the body; on the core at 1x and 0.5x; four cores at 2x; inside the core and at the very centre (the up holds); two wells with the body half way between them (weightless, the up holds) and off the midpoint; two eight-core wells whose weights sum past 1; beyond the radius; thirty-two cores; a well near a room's wall with the body just outside the room (nothing) and just inside it; the body in the twin's plane (nothing); a room near 2^84 on every axis (the same field); and a weak pull just above the hold |
+| `entries` | well entries checked against their room and bag (signatures left out): a standing entry, a changed strength, a picked-up entry, an unknown tag and a missing `-` (all kept), the twin's plane (kept), and fourteen a reader drops, each with the check it fails |
+
+Some single values, for a quick check:
+
+- One core at 1x, the body 10 gibsons below its centre: `f` = 22/31, `G` = (0, 13/31, 0), about (0, 0.419, 0), and the walker's up is −Y.
+- Four cores at 2x, the body 35 gibsons along +X: `f` = 0.75, `G` = (−1.5, −0.25, 0).
+- Two one-core wells at 1x, 16 gibsons apart, the body half way between: `W` = 1, `G` = 0, and the walker's up holds.
 
 ## 12. Security and privacy considerations
 
@@ -871,21 +1276,30 @@ Some single values, for a quick check:
 - **Oversized and malformed records** are dropped by every reader (§5.2, §5.4), alone, and the cards that carry them with them.
 - **Pictures fetch nothing.** Views are data URIs (§5.3), so drawing a record's prize hints tells no server who looked.
 - **Placing from afar.** Nothing proves that an Aurora's owner stood in its room (arkinox, 2026-12-15). Clients place an Aurora only where their user stands (§8.8.3), but a modified client can place one in any room whose key it derives. It still cannot displace an Aurora that already stands there, because the first one wins (§8.8.8). A viewer who does not want it mutes it or its owner.
-- **Backdating.** The order of §8.8.8 is as strong as the placement time, which is the first version's `created_at` and so whatever its signer wrote. An owner can backdate it and claim to have placed first in a room where someone else did. Nothing in this revision guards against it (arkinox, 2026-12-15). Muting the Aurora or its owner removes it from that viewer's order, and the viewer sees the next.
+- **Backdating.** The order of §8.8.8 is as strong as the placement time, which is the placing entry's `created_at` and so whatever its signer wrote. An owner can backdate it and claim to have placed first in a room where someone else did. Nothing in this revision guards against it (arkinox, 2026-12-15). Muting the Aurora or its owner removes it from that viewer's order, and the viewer sees the next.
 - **Holding a room.** An Aurora has no expiry (arkinox, 2026-12-11), so the first one placed in a room stays first until its owner picks it up, even if its owner never returns. That is the ruling. A viewer who does not want a stranger's sky mutes the stranger, and anyone may place their own and see that instead.
 - **Strobing.** Readers apply at most one change of an Aurora a minute and fade every change over a minute (§8.8.9, §8.8.10), so no script can flash a room's sky, however often it publishes. The brightness cap (§8.8.9) holds at every moment, so no colour can glare.
-- **What an Aurora says.** Its public tags say only that its owner has an Aurora in the room with that `lookup_id`, and its `created_at` when each version was signed. Placing writes nothing to the owner's movement chain, so nothing public says where the owner stood. Nothing it publishes says anything about where a rare block is (§8.8.11). A colour is six hex digits and carries no text.
-- **Replays.** Anyone can publish an older version of an Aurora again. Relays and readers keep the newest version per address, and a reader that saw an out version never counts a standing version at that address that is not later than it (§8.8.6), so a replay can neither stand a picked-up Aurora nor bring back an old colour.
+- **What an Aurora says.** In public, nothing: it has no event and no public tag of its own, and the bag that holds it says only that its author hid something in the room with that `lookup_id` (§8.8.4). Whoever derives the room's key reads the owner, the colour, the coordinate and the placement time. Placing writes nothing to the owner's movement chain, so nothing public says where the owner stood. Nothing an Aurora carries says anything about where a rare block is (§8.8.11). A colour is six hex digits and carries no text.
+- **Replays.** Anyone can publish an older version of an owner's bag of the room again. Relays and readers keep the newest bag per author and room, and a reader never goes back to an older bag than one it has seen (§8.8.5). An Aurora entry is never removed, only marked, so a bag that holds one is never deleted (§8.8.6), and no address is left empty for an old bag to fill. A replay can therefore neither stand a picked-up Aurora nor bring back an old colour, wherever the newer bag is held.
+- **What a relay sees.** A relay sees the owner's bag of the room, its `d`, its public tags and its size, and when each version was signed. Holding an Aurora adds no public tag (§8.8.4). A bag rewritten every minute for an hour, as a scripted sunrise rewrites it, shows that something in it changes often; it does not show what, or where.
+- **Floods.** Anyone can publish many bags with a room's `d`, as they could before Auroras existed. Readers read every page of the room's bags (§8.8.5), so a flood of newer bags cannot hide the first Aurora, and a reader checks at most 64 Auroras (§8.8.8), so a flood of Auroras costs it no more than that.
+
+- **Wells placed to annoy.** A client places a well only where its user stands (§8.12.3), but a modified client can place one in any room whose key it derives: on someone's build, at a spawn, beside a hyperspace port. Every walker there whose client applies wells feels it. A well can never hold anyone. Gravity off always frees a walker (§8.12.7), a walker inside a core is put on its surface, and nothing a well does touches a chain (§8.12.10). A viewer who does not want a well mutes it, its owner or the owner's wells in that room, or turns it off on the device (§8.12.8).
+- **Cores on the honor system.** Singularity cores are rare, and placing them is the cost of a well, but the inventory is on the honor system (§9). A modified client can place wells of thirty-two cores without having mined one. The cost paces honest players, as every cost of this DECK does. It is not security. What bounds a reader's work is the 64 wells it applies in a room (§8.12.8), and mutes answer the rest.
+- **Backdating wells.** A well's `placed`, and the `created_at` of its bag, are whatever its signer wrote. For a well they decide only which wells a reader leaves out of a room that holds more than 64 (§8.12.8). Wells add up, so a backdated well displaces nobody's pull. Muting removes it before the count.
+- **What a well says.** In public, nothing: it has no event and no public tag of its own (§8.12.4). Whoever derives the room's key reads the owner, the coordinate, the cores, the strength and the placement time. Nothing a well carries says where its cores were found (§8.12.12).
+- **Comfort.** A view whose up turns can unsettle some people. The up eases rather than jumps, holds at a weightless point, and may ease more slowly under reduced motion (§8.12.7). A user who does not want it turns gravity off, or turns wells off.
 
 ## 13. Out of scope (non-normative)
 
 - **Paid blueprints.** A purchase secret, delivered by Fanfares, mixed into the key as a third kind of lock, so that a non-buyer who guesses the shape cannot find or open it. It needs a Fanfares team ruling and its content policy (no adult content).
 - **Crew-only locks**, a secret shared with a crew and mixed into the key.
 - **The turntable**, a low-detail grey model of the prize that the finder can turn.
-- **Made blocks, and tools beyond the Compiler, the Quarry Charge and the Aurora, as prizes**, with the starter recipes that yield them (Lumen brick, Glassteel, the wide pick and the rest of the design page), once made block ids (DECK-0009 §2.3, ids 64 to 191) and tool names are allocated.
+- **Made blocks, and tools beyond the Compiler, the Quarry Charge, the Aurora, the Swarm Pod and missiles, as prizes**, with the starter recipes that yield them (Lumen brick, Glassteel, the wide pick and the rest of the design page), once made block ids (DECK-0009 §2.3, ids 64 to 191) and tool names are allocated.
 - **Wake recipes**, structures that are tapped to start working rather than smashed (a kiln, a cabinet, a beacon). They delete nothing, so they are not blueprints in this DECK's sense.
 - **"Built it" notes**, public proof that someone built a blueprint (a hash of the key and the builder's pubkey), for build counts and, later, ratings. Ratings are parked (arkinox, 2026-11-26).
 - **More hints**: block counts, a palette, riddles, blocks revealed at a Bitcoin block height, and partial checks that smash part of a build alone. Whatever is added, an automatic "you are getting closer" signal stays out, because it would be an answer key that guessers could climb one cell at a time.
+- **Other blocks that act on walkers**: walking on Ferrovein, floating in Tidewater, the updraft over Magmaflow, Voidpearl windows and Chronite motion, and which of them wins where one meets a gravity well. The design notes rank Ferrovein contact above a well, and a well above Tidewater and updrafts. They need a revision of their own.
 - **The smash animation**, the Compiler's look and sound, the EXAMINE sheet, the recipe book, the build cage and the stencil. These are the client's. The ONOSENDAI design page for blueprints describes the ones it builds.
 
 ## 14. Open questions (non-normative)
@@ -907,13 +1321,27 @@ Each of these was decided by Claude on delegation while writing this draft, and 
 13. **Strict records** (§5.1 to §5.4): unknown tags and fields fail the record, the sheet and a card's record are written without needless escapes, and free text holds no control characters, so that the size of every card is bounded (§5.2). A malformed prize `name` fails the record rather than being ignored.
 14. **The bare hand's reach** is 3 (§8.2), so its window is 5 cells on each axis, and it compiles any arrangement at most 3 cells on every axis, from any of its blocks: the game recipes and player blueprints alike (arkinox, 2026-11-27 and 2026-11-28). The Compiler extends the reach to 16 (§8.1).
 15. **Natural ground is never a construction** (ruled by arkinox, 2026-11-28): an arrangement holds at least one block that differs from the generated ground (§4.2). Natural blocks still count inside a construction that holds a changed block.
-16. **The Aurora's tie-break** (§8.8.8): two Auroras of a room with the same placement time are ordered by the lower owner pubkey. The first version's id would also be deterministic, but relays keep only the newest version of an address, so most readers never hold it once the colour has changed.
-17. **Which 64 Auroras a reader checks** (§8.8.8): the oldest 64 newest versions by `created_at`, after mutes, with the viewer's own always checked. `placed` is sealed, so a reader cannot order a room before opening its Auroras, and some order has to be fixed for every reader to agree.
-18. **The relay whitelist for `kind 33344`** (§10): `relay.onosendai.tech` does not accept it yet. Adding it waits for the owner's go, and goes in the same change as the first client that publishes an Aurora.
-19. **Muting one Aurora** (§8.8.8) with an `a` tag in the NIP-51 mute list, beside the `p` that mutes its owner. The owner ruled that both can be muted; the tag is this draft's choice.
+16. **The Aurora's tie-break** (§8.8.8): two Auroras of a room with the same placement time are ordered by the lower owner pubkey. The placing entry's id would also be deterministic, but it changes with every colour change and relays keep only the newest bag, so most readers never hold it once the colour has changed.
+17. **Which 64 Auroras a reader checks** (§8.8.8): the Aurora entries of the room's bags, the newest bag of each author taken oldest first by `created_at`, after mutes, until 64 are checked, with the viewer's own always checked. `placed` is sealed, so a reader cannot order a room before opening its bags, and some order has to be fixed for every reader to agree.
+
+18. **The gravity well's kind, 3345** (§8.12.4): the next item kind after 3343 and 3344, unused anywhere as of 2026-12-18 (§8.12.13).
+19. **No recipe for a well** (§8.12.3): cores are placed straight from the inventory, with no blueprint and no Compiler, as "odd counts round down, extra cores stay held" (2026-12-16) reads.
+20. **The core's radius, `cores` gibsons** (§8.12.1): a 2-gibson sphere at one core, growing in step with the radius to 64 gibsons across at thirty-two. The ruling said only that it "may grow with the steps".
+21. **The falloff measured from the core's surface** (§8.12.6), so that 1x is normal gravity where a walker stands on the core. Measured from the centre, the line would be `1 − d / R`.
+22. **The world's gravity faded under the wells by `1 − min(1, Σ f)`** (§8.12.6). The rulings did not say how a well's pull meets the world's own. The two other readings, the world's gravity whole everywhere or off inside any field, are set out in §8.12.13.
+23. **A well pulls in its own plane only** (§8.12.5), although the room and its twin share one bag, as they share one Aurora sky.
+24. **64 wells applied per room and its twin**, counted in the Aurora's order, with no limit per owner beyond it (§8.12.8).
+25. **A 2-second ramp, and one change a minute for others' wells** (§8.12.6).
+26. **The walker's up holds below 1/16 g, and eases over about 0.4 seconds** (§8.12.7). The 0.4 seconds is from the plan given to the owner on 2026-12-16; the hold threshold is new.
+27. **Wells act only under gravity, and gravity off always escapes** (§8.12.7). This was proposed to the owner on 2026-12-13 and 2026-12-16, and not ruled on its own.
+28. **Muting an owner's wells per room, not one well**, with the private tag `["gravity-well", "<owner>", "<lookup_id>"]` (§8.12.8). An owner may have many wells in a room, and an entry's id changes with every change, so there is no stable name for one well short of its coordinate.
+29. **The strength may change after placing; the cores and the coordinate may not** without a new placement (§8.12.9). A client offers 1x first (§8.12.3).
+30. **The ring's size and reach** (§8.12.11): about twice the core's radius, visible from about `2R`, faint, with no bloom.
+31. **What ends the core lock** (§8.12.7): leaving the surface for any reason. The ruling of 2026-12-18 names the jump ("until I jumped"); walking off, gravity off and the well going away are added so that no walker is ever held by a core it no longer stands on. Leaving out the world's gravity while locked is new.
 
 ## 15. Implementations (non-normative)
 
 - `blueprints-reference.mjs` (this directory): the encoding, key and lookup, gathering and isolation, regions for the location lock, the sheet and its runs, the prize seal, the record's own checks and the order of §6.2, in JavaScript with no dependencies beyond `node:crypto`.
 - An implementation in Python written by an independent reviewer from the prose of §3, §4 and §5.3 alone, before seeing the reference code, the generator or the vectors, which reproduced every encoding, key and lookup in `arrangements` and `location`, every case in `gather`, and every accepted and rejected sheet in `sheets`: 35 cases, no mismatch (2026-11-27). Its notes on the prose were folded into this draft: the window's coverage (§4.1), one height on all axes and the cost of high heights (§3.5), world coordinates of a smashed box (§3.5), and the spelling of integers and runs (§5.3). Its gathering follows the first draft's window (the hit's minus 8 to plus 7), which the owner's rule of 2026-11-27 replaced (§4.1), so it no longer reproduces the `gather` cases; everything else still matches.
-- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.
+- `gravity-well-reference.mjs` (this directory): the gravity well's pooling, falloff, room clamp, summed pull, walker's up and entry checks (§8.12), in JavaScript with no dependencies.
+- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The gravity well (§8.12) is not built yet. The Swarm Pod and missiles (§8.9 to §8.11) are built (ONOSENDAI #1301, merged 2026-12-16); its tests check both recipes' keys and lookups against the derivation of §3.4. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.

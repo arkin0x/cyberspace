@@ -44,7 +44,7 @@ function chunkVector(name, note, X, Y, Z, P, extraCells = [], revision = 2) {
     family: g.family, strata_thickness: g.T, band_offset: g.bandOff,
     d9_head: R.hex(g.L.d9.slice(0, 4)), d11_head: R.hex(g.L.d11.slice(0, 2)),
     cube_K: cubeK,
-    max_K: g.maxK, costliest_cube: g.maxCube, ...(revision === 4 ? { max_hardness: g.maxH, extreme_cube: g.extremeCube } : {}), sum_K: g.sumK, tree_sites: g.sites,
+    max_K: g.maxK, costliest_cube: g.maxCube, ...(revision >= 4 ? { max_hardness: g.maxH, extreme_cube: g.extremeCube } : {}), sum_K: g.sumK, tree_sites: g.sites,
     features: g.fired, feature_branches: g.branches, feature_bytes_read: g.drawBytes,
     feature_stream_head: R.hex(R.chacha20Keystream(R.surveySeed(X, Y, Z, P), R.CELLS + 32).slice(R.CELLS)),
     rock_sha256: R.hex(R.sha256(g.rock)),
@@ -267,6 +267,47 @@ const revision4 = {
   derivation: R.RARE_R4.map(([id, h, t]) => ({ id, name: R.REGISTRY[id][0], hours: R.RARE_HOURS_R4[id], one_in: R.rareOneInR4(id), least_hardness: h, eligible_share: R.HARDNESS_AT_LEAST[h], threshold: t, threshold_recomputed: R.hardnessThreshold(h, R.rareOneInR4(id)) })),
   surveys_per_hour: R.SURVEYS_PER_HOUR, hunt_minutes: R.HUNT_MINUTES,
   chunks: chunksR4,
+}
+
+// Revision 5 (§3.9, §3.10): Glowcore's start and the rare band's cell, drawn over every tied cube, the outer layer at half weight.
+const GLOW_OR_RARE = new Set([R.ID.GLOWCORE, ...RARE_SET])
+const tiedCubes = (cubeK, k) => cubeK.map((v, c) => (v === k ? c : -1)).filter((c) => c >= 0)
+function r5Vector(name, note, X, Y, Z, P) {
+  const g5 = R.generateChunk(X, Y, Z, P, true, 5)
+  const r4 = R.generateChunk(X, Y, Z, P, true, 4)
+  const extra = []
+  for (let o = 0; o < R.CELLS; o++) if (GLOW_OR_RARE.has(g5.blocks[o]) || GLOW_OR_RARE.has(r4.blocks[o])) extra.push([o & 31, o >> 10, (o >> 5) & 31])
+  const c = chunkVector(name, note, X, Y, Z, P, extra, 5)
+  c.extreme_K = g5.extremeK
+  c.costliest_cubes = tiedCubes(c.cube_K, g5.maxK)
+  c.extreme_cubes = tiedCubes(c.cube_K, g5.extremeK)
+  c.picks = g5.picks
+  c.revision_4_ground_sha256 = R.hex(R.sha256(r4.blocks))
+  c.rock_same_as_revision_4 = R.hex(R.sha256(r4.rock)) === c.rock_sha256
+  c.cells_differing_from_revision_4 = []
+  for (let o = 0; o < R.CELLS; o++) if (r4.blocks[o] !== g5.blocks[o]) c.cells_differing_from_revision_4.push({ x: o & 31, y: o >> 10, z: (o >> 5) & 31, revision_4: r4.blocks[o], revision_5: g5.blocks[o] })
+  return c
+}
+const magma = chunks.find((c) => c.name === 'magma'), pools = chunks.find((c) => c.name === 'pools')
+const lowRelic = chunksR4.find((c) => c.name === 'low-relic'), tieEnds = chunksR4.find((c) => c.name === 'tie-ends')
+const baseOf = (c) => [BigInt(c.X), BigInt(c.Y), BigInt(c.Z), c.plane]
+const chunksR5 = [
+  r5Vector('origin', 'The pinned chunk under revision 5. Its Voidpearl draw is revision 4\'s, and the Voidpearl is placed by a weighted draw over the rock of every cube of K 12, its most extreme cubes, instead of the first rock after a start in cube 1.', 0n, 0n, 0n, 0),
+  r5Vector('home', 'The home vector chunk (frozen) under revision 5.', home.X, home.Y, home.Z, home.P),
+  r5Vector('rich', 'The rich chunk (hardness 6) under revision 5: eligible for the whole rare band.', ...baseOf(rich)),
+  r5Vector('low-relic', 'The low-relic chunk under revision 5: its most extreme cubes are K 2, at the cheap end, and the Relic shard\'s draw lands on the chunk\'s outer layer (z = 31), a candidate of weight 1.', ...baseOf(lowRelic)),
+  r5Vector('magma', 'The magma chunk under revision 5: Glowcore\'s cube is drawn over its five costliest cubes, then its start in that cube, and the vein reads a different number of bytes than under revision 4, so every rare draw after it reads other bytes: an Auroric, where revision 4 places no rare block.', ...baseOf(magma)),
+  r5Vector('pools', 'The pools chunk under revision 5: of its two costliest cubes, 4 and 39, the draw for Glowcore\'s cube gives 39, which revision 4 never starts a vein in.', ...baseOf(pools)),
+  r5Vector('glowcore-other-cube', 'A chunk in ideaspace with seven costliest cubes: Glowcore\'s cube is 16, not the first (8). Its first try draws (6, 15, 0), on the outer layer and not rock, so the try fails; the second starts the vein. Each draw reads one u32.', 11952610019613018916795584n, 24581096009922698010317376n, 23100376587044701573149120n, 1),
+  r5Vector('two-rare', 'A chunk of K 14 (hardness 6) in ideaspace with a Voidpearl and an Auroric: the Auroric\'s draw has one candidate fewer, because the Voidpearl\'s cell is no longer rock.', 28515959548647547545093632n, 8138358253746302873780576n, 20037760291445430076233792n, 1),
+  r5Vector('tie-ends', 'The tie-ends chunk under revision 5: hardness 2, below every row, and no Glowcore, so nothing is drawn and its ground is revision 4\'s.', ...baseOf(tieEnds)),
+]
+const revision5 = {
+  note: 'Revision 5 is revision 4 with two placements changed (§3.9\'s revision 5 paragraph, arkinox\'s rulings of 2026-12-16): Glowcore\'s start and the rare band\'s cell are each placed by pickCell, a weighted draw over the cells, in index order, of a set of cubes, a cell on the chunk\'s outer layer weighing 1 and any other 2. Glowcore draws its vein\'s cube once, as the cube of a draw over every cell of every costliest cube (glowcore:cube), then each try\'s start over that cube\'s cells (glowcore:start). The rare band draws over the rock of every cube whose K is the most extreme cube\'s. Every gate, chance, threshold, size and walk is revision 4\'s, and every cell other than Glowcore and the rare band is revision 4\'s. Each chunk lists its draws in picks: what drew, the candidates, those on the outer layer, the total weight, the u32 read, r = u32 mod the total weight, and the cell.',
+  outer_layer_weight: R.OUTER_WEIGHT_R5, inner_weight: R.INNER_WEIGHT_R5,
+  glowcore: R.FEATURES_R3.glowcore, glowcore_size_modulus: 3,
+  RARE: R.RARE_R4,
+  chunks: chunksR5,
 }
 
 // §7.5: the base revision of a chunk plane is the revision of its earliest counted survey.
@@ -507,7 +548,7 @@ const develop = {
     },
   },
   ties: developTies,
-  writer_checks: { note: 'mayDevelop (§3.10a): the writer\'s own view has no counted survey or develop of the plane, and its author\'s own layers claim nothing there. first_claim_ground: what a first claim names (§3.10): the base of the writer\'s view when a counted layer claims the plane, otherwise the newest revision to survey or 0 to develop; null where the author already claims the plane (here the newest this DECK defines, 4). A writer that reads a new revision a release before writing it (§3.10) expects its own write revision there instead, the revision before, for that one release. In the author\'s own home (in_own_home) other identities\' claims are ignored for both.', cases: writerChecks },
+  writer_checks: { note: 'mayDevelop (§3.10a): the writer\'s own view has no counted survey or develop of the plane, and its author\'s own layers claim nothing there. first_claim_ground: what a first claim names (§3.10): the base of the writer\'s view when a counted layer claims the plane, otherwise the newest revision to survey or 0 to develop; null where the author already claims the plane (here the newest this DECK defines, 5). A writer that reads a new revision a release before writing it (§3.10) expects its own write revision there instead, the revision before, for that one release. In the author\'s own home (in_own_home) other identities\' claims are ignored for both.', cases: writerChecks },
 }
 
 const out = {
@@ -522,6 +563,7 @@ const out = {
   chunks, runs, layer, builder_keys: keyCases, home: homeCases, stack,
   revision_3: { features: R.FEATURES_R3, chunks: chunksR3 },
   revision_4: revision4,
+  revision_5: revision5,
   base_revision: { cases: baseRevisionCases, mixed },
   develop,
 }
