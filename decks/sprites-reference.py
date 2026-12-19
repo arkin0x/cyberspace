@@ -33,8 +33,26 @@ def xyz_to_coord(x, y, z, plane=0):  # CYBERSPACE_V2.md §2.3
     return coord
 
 
+# The same interleave from an 8-bit spread table, for the long slab scans of
+# main(). It MUST equal xyz_to_coord (checked at start-up in main()).
+_SPREAD8 = [sum(((b >> i) & 1) << (3 * i) for i in range(8)) for b in range(256)]
+
+
+def _spread(v):
+    out, shift = 0, 0
+    while v:
+        out |= _SPREAD8[v & 0xFF] << shift
+        v >>= 8
+        shift += 24
+    return out
+
+
+def xyz_to_coord_fast(x, y, z, plane=0):
+    return (plane & 1) | (_spread(z) << 1) | (_spread(y) << 2) | (_spread(x) << 3)
+
+
 def coord32(x, y, z, plane):
-    return xyz_to_coord(x, y, z, plane).to_bytes(32, "big")
+    return xyz_to_coord_fast(x, y, z, plane).to_bytes(32, "big")
 
 
 TERRAIN_DOMAIN_V2 = b"CYBERSPACE_TERRAIN_K_V2"
@@ -83,12 +101,13 @@ FRAC = 16                     # sprite units per gibson = 2^16
 LAG = 21600                   # seconds (6 hours, arkinox 2026-12-16): sprite time runs this far behind the wall clock
 SEASON = 2016                 # blocks per lap of the home path (one difficulty period)
 CANDIDATES = 3
+ODDS_SHIFT = 6                # base odds 2^-(n + 6) per region (arkinox 2026-12-19: "then they feel more special")
 HABITAT = [1, 1, 1, 1, 1, 2, 2, 4, 4]      # odds multiplier by hardness |K - 8|
 LIGHTS = [1, 1, 2, 3, 5, 8, 13, 21]         # by the top 3 bits of genome byte 4
 
 
 def threshold(n, hardness):
-    return HABITAT[hardness] << (32 - n)
+    return HABITAT[hardness] << (32 - n - ODDS_SHIFT)
 
 
 # ---------------------------------------------------------------- residents
@@ -99,7 +118,7 @@ def resident(n, bx, by, bz, plane):
     assert bx % side == 0 and by % side == 0 and bz % side == 0
     d = hashlib.sha256(RESIDENT_DOMAIN + bytes([n]) + coord32(bx, by, bz, plane)).digest()
     roll = int.from_bytes(d[0:4], "big")
-    if roll >= HABITAT[8] << (32 - n):          # cannot pass at any hardness: no K needed
+    if roll >= threshold(n, 8):                 # cannot pass at any hardness: no K needed
         return None
     half = side >> 1
     k = terrain_k(bx + half, by + half, bz + half, plane)
@@ -230,12 +249,12 @@ def to_gibsons(s, P):
 def expected_table():
     rows = []
     for n in range(CLASS_MIN, CLASS_MAX + 1):
-        p = 2.0 ** -n
+        p = 2.0 ** -(n + ODDS_SHIFT)
         per_chunk = p * (2.0 ** (15 - 3 * n))       # chunk = 2^15 gibsons^3
         rows.append({
             "class": n, "range_gibsons": 1 << n,
             "range_words": ("1 cube" if n == 3 else (f"{(1 << n) / 32:g} chunk" + ("" if n == 5 else "s")) if n >= 5 else f"{1 << (n - 3)} cubes"),
-            "odds_per_region": f"1 in {1 << n}",
+            "odds_per_region": f"1 in {1 << (n + ODDS_SHIFT)}",
             "share_of_sprites_covering_a_point": f"1 in {1 << (n - 2)}",
             "expected_per_chunk": per_chunk,
             "chunks_per_sprite": (1 / per_chunk),
@@ -277,7 +296,7 @@ def main():
     out = {"note": "Draft vectors for DECK-0011, Sprites. Not normative: where they disagree with the text, the text is right. Blocks are mainnet 970,400 to 970,619 as embedded in cyberspace decks/seeds-vectors.json.",
            "constants": {"RESIDENT_DOMAIN": RESIDENT_DOMAIN.decode(), "STEP_DOMAIN": STEP_DOMAIN.decode(),
                          "CLASS_MIN": CLASS_MIN, "CLASS_MAX": CLASS_MAX, "FRAC": FRAC, "LAG": LAG, "SEASON": SEASON,
-                         "CANDIDATES": CANDIDATES, "HABITAT": HABITAT, "LIGHTS": LIGHTS}}
+                         "CANDIDATES": CANDIDATES, "ODDS_SHIFT": ODDS_SHIFT, "HABITAT": HABITAT, "LIGHTS": LIGHTS}}
 
     out["expected"] = expected_table()
     out["hold_rate"] = {str(l): round(hold_rate(l), 5) for l in (7200, 10800, 14400, 18000, 21600)}
@@ -286,37 +305,41 @@ def main():
     ties = [h for h in range(lo + 11, hi + 1) if mtp(times, h) == mtp(times, h - 1)]
     out["mtp_ties"] = ties
 
-    # residents: scan regions near the origin, plane 0, for each of a few classes
+    # the fast interleave used by the scans must be the spec's
+    rnd = random.Random(11)
+    for _ in range(2000):
+        x, y, z, pl = rnd.getrandbits(85), rnd.getrandbits(85), rnd.getrandbits(85), rnd.getrandbits(1)
+        assert xyz_to_coord_fast(x, y, z, pl) == xyz_to_coord(x, y, z, pl)
+
+    # residents: walk the regions of each class along the z = 0 slab of plane 0,
+    # x first (64 regions a row), then y, and take the first resident found
     found = {}
-    scans = {3: 4096, 4: 4096, 5: 8192, 8: 4096, 10: 8192, 15: 200000}
-    for n, budget in scans.items():
+    for n in (3, 4, 5, 8, 10, 15):
         side = 1 << n
-        got, checked = [], 0
-        for i in range(budget):
-            # walk x first, then y, along the z = 0 slab
+        got, checked, i = [], 0, 0
+        while not got:
             bx, by, bz = (i % 64) * side, (i // 64) * side, 0
             checked += 1
             r = resident(n, bx, by, bz, 0)
             if r:
                 got.append(r)
-                if len(got) >= 2:
-                    break
+            i += 1
         found[n] = {"regions_checked": checked, "residents": got}
 
     # a region with no resident, for a negative vector
     neg = None
     for i in range(64):
-        if resident(3, i * 8, 0, 0, 0) is None:
-            d = hashlib.sha256(RESIDENT_DOMAIN + bytes([3]) + coord32(i * 8, 0, 0, 0)).digest()
-            neg = {"class": 3, "base": [i * 8, 0, 0], "plane": 0, "roll": int.from_bytes(d[:4], "big"),
-                   "max_threshold": HABITAT[8] << 29, "resident": False}
+        d = hashlib.sha256(RESIDENT_DOMAIN + bytes([3]) + coord32(i * 8, 0, 0, 0)).digest()
+        roll = int.from_bytes(d[:4], "big")
+        if roll >= threshold(3, 8):             # fails at every hardness, before any K
+            neg = {"class": 3, "base": [i * 8, 0, 0], "plane": 0, "roll": roll,
+                   "max_threshold": threshold(3, 8), "resident": False}
             break
     out["no_resident"] = neg
 
     sprites = []
     for n, f in found.items():
-        for r in f["residents"][:1]:
-            sprites.append(r)
+        sprites.append(f["residents"][0])
 
     vectors = []
     for s in sprites:
