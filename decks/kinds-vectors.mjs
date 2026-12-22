@@ -1,5 +1,5 @@
 // Golden vectors for DECK-0004 (items, chests, item listings, and the locks of
-// regions and rooms, §3.8), DECK-0005
+// regions, rooms and melodies, §3.8), DECK-0005
 // (local chat), DECK-0006 (sealed comments), DECK-0007 (hidden audio) and the
 // sealed entries of CYBERSPACE_V2.md §7.6 (kind 33335). Deterministic: every key is
 // SHA-256 of a label, every nonce is fixed, and every BIP-340 signature uses
@@ -9,7 +9,7 @@
 // they carry no `sig`.
 // Run from a directory where nostr-tools (2.x) and @noble/curves are installed:
 //   node kinds-vectors.mjs > kinds-vectors.json
-import { createHash, webcrypto } from 'node:crypto'
+import { createHash, pbkdf2Sync, webcrypto } from 'node:crypto'
 import { getPublicKey, getEventHash } from 'nostr-tools/pure'
 import { v2 as nip44 } from 'nostr-tools/nip44'
 import { schnorr } from '@noble/curves/secp256k1.js'
@@ -319,6 +319,48 @@ if (lockedDoorOpened[0][1] !== hex(lockedDoorSecret)) throw new Error('the regio
 const lockedDoor = sign({ pubkey: hider, created_at: T, kind: 3341, content: lockedDoorPayload, tags: [['C', C], ['title', 'Cistern door'], ['lock', regionLock.lock, lockedDoorSender], ['requires', 'Where the old light turned'], ['door', '4'], ['-']] }, hiderSk)
 const lockedDoorRoomKey = new Uint8Array(sha(Buffer.concat([Buffer.from('cyberspace:door', 'utf8'), Buffer.from(doorRegion.locationKey), Buffer.from(lockedDoorSecret)])))
 
+// DECK-0004 §3.8.7: a melody lock. The melody key takes the place of a region
+// key in lockOf; the place is the region key of the bag's region and height.
+const MELODY_ROUNDS = 500000
+function melodyLock(notes, locationKey, tagSalt) {
+  if (notes.length < 3 || notes.length > 16 || notes.some((n) => !Number.isInteger(n) || n < 71 || n > 89)) throw new Error('not a melody (DECK-0004 §3.8.7)')
+  const password = Buffer.from(notes)
+  const salt = Buffer.concat([Buffer.from('cyberspace:melody:1', 'utf8'), Buffer.from(locationKey), Buffer.from(tagSalt)])
+  if (salt.length !== 67) throw new Error('the PBKDF2 salt is 67 bytes')
+  const { preimage: _preimage, ...lock } = lockOf(pbkdf2Sync(password, salt, MELODY_ROUNDS, 32, 'sha256'))
+  return { notes, password_bytes: password.toString('hex'), location_key: hex(locationKey), tag_salt: hex(tagSalt), melody_key: pbkdf2Sync(password, salt, MELODY_ROUNDS, 32, 'sha256').toString('hex'), ...lock }
+}
+const bytes = (n, v) => new Uint8Array(n).fill(v)
+const TUNE = [71, 74, 78, 81, 89, 80, 83, 77]
+const melodyLocks = {
+  tune: melodyLock(TUNE, bytes(32, 0x11), bytes(16, 0x22)),
+  another_salt: melodyLock(TUNE, bytes(32, 0x11), bytes(16, 0x23)),
+  another_place: melodyLock(TUNE, bytes(32, 0x12), bytes(16, 0x22)),
+  shortest: melodyLock([72, 79, 84], bytes(32, 0x11), bytes(16, 0x22)),
+  longest: melodyLock([72, 74, 76, 77, 79, 81, 83, 84, 86, 88, 89, 85, 82, 80, 75, 71], bytes(32, 0x11), bytes(16, 0x22)),
+}
+if (new Set(Object.values(melodyLocks).map((m) => m.lock)).size !== 5) throw new Error('five melody locks must differ')
+/** A chest or a door at C, in a bag of height 4, sealed to a melody, and opened again with the secret its notes make. */
+function melodySealed(label, notes, plain, title, more) {
+  const made = melodyLock(notes, doorRegion.locationKey, nonce32(`${label} salt`).slice(0, 16))
+  const { secret, ...shown } = made
+  const senderKey = key(`${label} sender`)
+  const conv = nip44.utils.getConversationKey(senderKey, made.lock)
+  const sealed = nip44.encrypt(plain, conv, nonce32(label))
+  if (nip44.decrypt(sealed, nip44.utils.getConversationKey(secret, getPublicKey(senderKey))) !== plain) throw new Error(`the ${label} does not open`)
+  const event = sign({ pubkey: hider, created_at: T, kind: 3341, content: sealed, tags: [['C', C], ['title', title], ['lock', made.lock, getPublicKey(senderKey)], ['requires', 'a melody'], ...more, ['melody', '1', String(notes.length), made.tag_salt], ['-']] }, hiderSk)
+  return { ...shown, plaintext: plain, nip44_nonce: hex(nonce32(label)), conversation_key: hex(conv), event }
+}
+const melodyMessage = rumorOf({ pubkey: hider, created_at: T, kind: 1, content: 'Well played.', tags: [['C', C], ['-']] })
+const melodyDoorSecret = key('melody door secret')
+const melodyChest = melodySealed('melody chest', [72, 79, 77, 81, 84], JSON.stringify([melodyMessage]), 'Humming Box', [])
+const melodyDoor = melodySealed('melody door', [84, 81, 79, 76, 77, 72], JSON.stringify([['room', hex(melodyDoorSecret)]]), 'Humming Door', [['door', '4']])
+const melodyRoomKey = new Uint8Array(sha(Buffer.concat([Buffer.from('cyberspace:door', 'utf8'), Buffer.from(doorRegion.locationKey), Buffer.from(melodyDoorSecret)])))
+// In that door's room, the place is still the region's key: the room key changes when the room is rotated.
+const melodyInRoom = melodyLock(TUNE, doorRegion.locationKey, bytes(16, 0x22))
+const melodyInRoomWrong = melodyLock(TUNE, melodyRoomKey, bytes(16, 0x22))
+const shownMelody = ({ secret: _secret, ...m }) => m
+
 const utf8 = (s) => Buffer.byteLength(s, 'utf8')
 const refKey = JSON.stringify(bagEntries[1])
 
@@ -379,5 +421,12 @@ console.log(JSON.stringify({
       event: lockedDoor, door_secret: hex(lockedDoorSecret), room_key: hex(lockedDoorRoomKey), room_lookup_id: hex(sha(lockedDoorRoomKey)),
     },
     room: { location_key: lockRegion.location_key, door_secret: hex(lockDoorSecret), room_key: hex(lockRoomKey), room_lookup_id: hex(sha(lockRoomKey)), ...strip(roomLock) },
+  },
+  melody: {
+    note: 'DECK-0004 §3.8.7. melody_key = PBKDF2-HMAC-SHA256(password = the notes, one byte each; salt = UTF-8("cyberspace:melody:1") || location_key || tag_salt; 500,000 rounds; 32 bytes). lock_secret and lock are made from it as from a region key. The five locks use made-up location keys. The chest and the door stand at C in a bag of height 4, so their location key is that of locks.door.door_region.',
+    locks: Object.fromEntries(Object.entries(melodyLocks).map(([name, m]) => [name, shownMelody(m)])),
+    chest: melodyChest,
+    door: { ...melodyDoor, door_secret: hex(melodyDoorSecret), room_key: hex(melodyRoomKey), room_lookup_id: hex(sha(melodyRoomKey)) },
+    room_bag: { note: 'A chest in the room bag of melody.door. lock is right: it is made with the location key of the room\'s region. wrong_lock is what the room key would give.', ...shownMelody(melodyInRoom), wrong_lock: melodyInRoomWrong.lock },
   },
 }, null, 2))

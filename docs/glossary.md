@@ -279,7 +279,13 @@ A secret room (`ruled design`) is the right half of this picture with a key you 
 
 `ruled design` Anything you hold that a lock can ask for.
 
-There are three kinds: region key, room key and key item. Ruled 2026-11-10, to be written into DECK-0004 §3.8 and §3.9.
+There are three kinds: region key, room key and key item. Ruled 2026-11-10, to be written into DECK-0004 §3.8 and §3.9. DECK-0004 §3.8.7 adds a fourth, the [melody key](#melody-key).
+
+#### Melody key
+
+`spec` The key you get by playing the right notes where a chest or a door stands.
+
+**Wire:** the `melody` tag says how many notes and holds a salt, never a note. The key is made from the notes, the region key of the place and the salt, so the same tune opens nothing anywhere else. [DECK-0004 §3.8.7](../decks/DECK-0004-items-and-chests.md#387-locks-that-ask-for-a-melody)
 
 #### Region key
 
