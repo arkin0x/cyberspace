@@ -215,6 +215,8 @@ A reader MUST drop a chest whose `lock` tag is missing or malformed, or whose `c
 
 **Tags a writer does not know:** A writer that signs a chest or a door again, for any reason, MUST carry over every tag that it does not know, unchanged and in order. The one exception is a `melody` tag, which belongs to the lock (§3.8.7). The reason is that a tag can hold what its lock was made with, so a writer that drops one can shut the chest for good.
 
+**Extras on the tags a writer knows:** The same writer MUST also keep, unchanged and in order, any values after the ones this document defines for a tag, and any second tag of a name it knows. Extras that belong to a value it changes MAY go with the old value. When the lock changes, extras on `lock` and `requires` MUST go, because they speak of the old lock. The reason is that a newer client may have written them, and a writer that drops them loses part of someone's chest without a word.
+
 **Extra values on `lock`:** Any values after the two that this document defines describe the key, never the seal. They MUST stay true when the chest is sealed again to the same key. The reason is that a writer keeps them for as long as the key stays the same, and every new seal has a new one-time sender.
 
 ### 3.2 Sealing
