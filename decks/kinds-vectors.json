@@ -958,5 +958,239 @@
       "lock_secret": "58098a0d5eef6d75d8196b68b0ec34a4a3a52a6d02d6fa6caa65d34ee875d8db",
       "lock": "24bd8076a3714248ee856dd201625a29f065b1d52a71d789ce5ae9f512a10a22"
     }
+  },
+  "melody": {
+    "note": "DECK-0004 §3.8.7. melody_key = PBKDF2-HMAC-SHA256(password = the notes, one byte each; salt = UTF-8(\"cyberspace:melody:1\") || location_key || tag_salt; 500,000 rounds; 32 bytes). lock_secret and lock are made from it as from a region key. The five locks use made-up location keys. The chest and the door stand at C in a bag of height 4, so their location key is that of locks.door.door_region.",
+    "locks": {
+      "tune": {
+        "notes": [
+          71,
+          74,
+          78,
+          81,
+          89,
+          80,
+          83,
+          77
+        ],
+        "password_bytes": "474a4e515950534d",
+        "location_key": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tag_salt": "22222222222222222222222222222222",
+        "melody_key": "f16bfe5962519ada11fe3320e37290f51048dd963851b06717c5726f48c26455",
+        "lock_secret": "271d5e12912ffa7f302d0f801c2617e70ee9c23f367ddc3750f2b656499bec29",
+        "lock": "a419ea586fae224f6363397c6d43750acadfe24375fc296c959ed2f156598f68"
+      },
+      "another_salt": {
+        "notes": [
+          71,
+          74,
+          78,
+          81,
+          89,
+          80,
+          83,
+          77
+        ],
+        "password_bytes": "474a4e515950534d",
+        "location_key": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tag_salt": "23232323232323232323232323232323",
+        "melody_key": "64ba8943f7ac715dfff26d4e7789a18a094dd46cde9612120d48e8f05ca83efd",
+        "lock_secret": "ac47ce8805d5d6f00cab4b8307558b7b2c389e1f30c274c3681752c0f170e492",
+        "lock": "a7ae885f0e02ae2fb5ca8bb4afeebf1799ed2f1da31945a92e0652041e9023d4"
+      },
+      "another_place": {
+        "notes": [
+          71,
+          74,
+          78,
+          81,
+          89,
+          80,
+          83,
+          77
+        ],
+        "password_bytes": "474a4e515950534d",
+        "location_key": "1212121212121212121212121212121212121212121212121212121212121212",
+        "tag_salt": "22222222222222222222222222222222",
+        "melody_key": "7432b4f065c3a97e05de3997921c85177dd99ba9754442486c865cfab55bfdee",
+        "lock_secret": "c8b713266c2621a85251382b7794a2e1e744f8f551113df0f282f0b563339cc8",
+        "lock": "611ecb5e5d926dc021218105feae10786ea1dd90bccd5ff79bbd1807650cfb55"
+      },
+      "shortest": {
+        "notes": [
+          72,
+          79,
+          84
+        ],
+        "password_bytes": "484f54",
+        "location_key": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tag_salt": "22222222222222222222222222222222",
+        "melody_key": "8e1312c08314cbf7f9006987f2985e39ba5906c19b3e142efaa40f1554461be0",
+        "lock_secret": "3a42f3c480c5b611ae68701d12910d58b421dd4077cd2ce85971045a7194a5e2",
+        "lock": "8702080a72156739971e1accf590d1f0850cde99d3e0943f448a12e9ca473325"
+      },
+      "longest": {
+        "notes": [
+          72,
+          74,
+          76,
+          77,
+          79,
+          81,
+          83,
+          84,
+          86,
+          88,
+          89,
+          85,
+          82,
+          80,
+          75,
+          71
+        ],
+        "password_bytes": "484a4c4d4f5153545658595552504b47",
+        "location_key": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tag_salt": "22222222222222222222222222222222",
+        "melody_key": "a36cf39f885f340e28647ce7dccccb103ec90f21a61da072349f4ad17e540c78",
+        "lock_secret": "0c482a7ba8765d9f0a2d0d6aa64fc86db717a1154b195e5b1f9f3634a25f9862",
+        "lock": "8e8181779fcdf568129ebc76a3c41005adb979de9d2f9ed25424178c06e9881d"
+      }
+    },
+    "chest": {
+      "notes": [
+        72,
+        79,
+        77,
+        81,
+        84
+      ],
+      "password_bytes": "484f4d5154",
+      "location_key": "0b4b24d2fe56cb82a468eb7151fbc21f4460a948463abb69a77463af904ed04f",
+      "tag_salt": "4687ee7d1a145669df23e6bd59779b66",
+      "melody_key": "991388f04cdbe27aaf8b1281b08e06de412addeecbb55935ca70e696fabef6fa",
+      "lock_secret": "623cc0d86889f1ffcd8b74c57a7c2f8c0eedbc830d925736ece1acd4e4f726fb",
+      "lock": "755860067caf5944ea43ff60efe58f7f999c829927d0fcdb272d3d1379e5d2c5",
+      "plaintext": "[{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":1,\"content\":\"Well played.\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"-\"]],\"id\":\"35946e947859ffe06a7a34818febbd96b27eb984691a7d2d3f69e70c80d0b0a7\"}]",
+      "nip44_nonce": "e870a76a813defcbb0cb01f5e52e5e021a7276cdad34234a14848107bc265e8e",
+      "conversation_key": "5fbf0c7baff71482dc0c52816dbc4c24f41da78f206ca07e8af3905f5bb504d0",
+      "event": {
+        "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+        "created_at": 1791800000,
+        "kind": 3341,
+        "content": "Auhwp2qBPe/LsMsB9eUuXgIacnbNrTQjShSEgQe8Jl6O65RV4kH8IJC3nqIrGBP3vojQtHIbbRqU+rHoxM2RaLj39T3DIagvqASAoQAN8gLWs/3L7ZQrMOJ1N9yU2/jTYwCy+oawTzK0Dc5mYUKMcEdGggFZWCu6bQymfjHzX6c2RUwjcD9LbzuOjktB6cXM8EU28hxfMes7jZLw7COyQpX+tYfQWH6xzrMLbPwskT8BqTTNhVwX8MtdBverMPp11eXXRDJZZKY0UitajKjdrXQtTwxBT2HXFDnkIs+kAA4zjMeYNdOeGKnfA2ekEO09M2t4U6bAaJnYVtNikMfXUN+pm0mNPtaitcnO63RkfrP7zb6C5/UwrehWIE0dA0li6H4Dk2aDmP9LaTX2Jj9S7DwFFC6JvXmKMyKaw659qFDUX6BL2qdUA4ChFwQoCjauPOQUQuHBvhzxAyKB7CcYVjj30+Pb/CnRzMACPxhIKRMiKz87WdzW8CmWnmRIhE4ep8NS",
+        "tags": [
+          [
+            "C",
+            "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+          ],
+          [
+            "title",
+            "Humming Box"
+          ],
+          [
+            "lock",
+            "755860067caf5944ea43ff60efe58f7f999c829927d0fcdb272d3d1379e5d2c5",
+            "1dceb0417058c6e1a45ef61e2607f920562d2302af473e3db7aed150fbc387ec"
+          ],
+          [
+            "requires",
+            "a melody"
+          ],
+          [
+            "melody",
+            "1",
+            "5",
+            "4687ee7d1a145669df23e6bd59779b66"
+          ],
+          [
+            "-"
+          ]
+        ],
+        "id": "d92b936b08b38f8a61c5b44e966773ebf8a41e575fc9205b6565ab7d57f1384a",
+        "sig": "8490aaf56951aea439f5e4c5e2a645cb133fa413e315f919e511e869d0ce09aa7ddcfe01540d54681368747e5d1d516cb946d43f0612027b35d9d6cfa683e51a"
+      }
+    },
+    "door": {
+      "notes": [
+        84,
+        81,
+        79,
+        76,
+        77,
+        72
+      ],
+      "password_bytes": "54514f4c4d48",
+      "location_key": "0b4b24d2fe56cb82a468eb7151fbc21f4460a948463abb69a77463af904ed04f",
+      "tag_salt": "be8b3c4d5c89f7e059276104890ffbec",
+      "melody_key": "adf3d3346e0b9e12978cc6df667457b259fd942268094894b5cdd0b383d25fea",
+      "lock_secret": "7637df3d6242915cc1963f71d52e0a29a8bc34e85a982a1c5885420fc352ba1e",
+      "lock": "6a19966048f963b3ea1b043126fa8a98279e5d430dc18b11b9715db6e8f5e995",
+      "plaintext": "[[\"room\",\"73e1613808b3c003bfafcaba48804a979e0ac92b9da85e5503e49687fabd4c39\"]]",
+      "nip44_nonce": "b318fe94192c704c0be5f06bedf32f9ed42e9834a182b14633b2e2387af564dd",
+      "conversation_key": "0ef7d13eb373d51388e7151baf9aa37bd7d1a54a1d6773ea6e2af2ed906577aa",
+      "event": {
+        "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+        "created_at": 1791800000,
+        "kind": 3341,
+        "content": "ArMY/pQZLHBMC+Xwa+3zL57ULpg0oYKxRjOy4jh69WTd/Sh3frEkZN1wMF+mPd58sSQ3Y1AsNfBpvE9SgsEsGAy8hZqTSXXpZyHnJ0V6pfVEdNKQt1Vzo7k+A28bxCeKJuxI/gfyEkRyHKzAGjD1RPkXpGyNhM+st1rbVGEV3SjHekYQNbxJmqdZYdgXWMNYaI+c5iHS0TzyFSw9dNUrh/9E+w==",
+        "tags": [
+          [
+            "C",
+            "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+          ],
+          [
+            "title",
+            "Humming Door"
+          ],
+          [
+            "lock",
+            "6a19966048f963b3ea1b043126fa8a98279e5d430dc18b11b9715db6e8f5e995",
+            "c28538c2f821c9844a529509ce5b2b7af78b62ce89955f7259b14bc9a51413ab"
+          ],
+          [
+            "requires",
+            "a melody"
+          ],
+          [
+            "door",
+            "4"
+          ],
+          [
+            "melody",
+            "1",
+            "6",
+            "be8b3c4d5c89f7e059276104890ffbec"
+          ],
+          [
+            "-"
+          ]
+        ],
+        "id": "f0adc3dd7a5ebc9539562b0dcfad94bdcc95a6b4c3c8bbebb00c2ed898ac18a9",
+        "sig": "e0bc9377e957e3a62cbb40f51442333f7f102c13101bd019de9b5693b4b93cb2872a4303ad0b79b628b8e95f2a18a7b879777b0e781b10fc69a8397e30b29a16"
+      },
+      "door_secret": "73e1613808b3c003bfafcaba48804a979e0ac92b9da85e5503e49687fabd4c39",
+      "room_key": "90c3ffa16a58521c90eb7b554d91af71e8cfb828eb894ad8db0544abf3ae8389",
+      "room_lookup_id": "001b20290e08a11bf4ce3c792245150ca072d8c133e32264573833b893f9d88f"
+    },
+    "room_bag": {
+      "note": "A chest in the room bag of melody.door. lock is right: it is made with the location key of the room's region. wrong_lock is what the room key would give.",
+      "notes": [
+        71,
+        74,
+        78,
+        81,
+        89,
+        80,
+        83,
+        77
+      ],
+      "password_bytes": "474a4e515950534d",
+      "location_key": "0b4b24d2fe56cb82a468eb7151fbc21f4460a948463abb69a77463af904ed04f",
+      "tag_salt": "22222222222222222222222222222222",
+      "melody_key": "94927d936c0a785b2037051abd7da29a8805d751c8357a0a7c4e7edf1ae86943",
+      "lock_secret": "0c880d96c14f3b14eb7e9a35e5adde6e32ba005938242adfce11484a6406d6a4",
+      "lock": "92752ca77aef46cba5e667048399048eca54d6dc9d460a733108c1c7c72ccc1d",
+      "wrong_lock": "b0ab4cd63211998862cd4361c4a1f7dd4f1d42a8c0adcf45e9da975f1d97d94e"
+    }
   }
 }

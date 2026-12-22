@@ -5,12 +5,12 @@ Title: Items, Chests and Doors
 Status: Draft
 Mandatory: no
 Created: 2026-10-15
-Last updated: 2026-12-17
+Last updated: 2026-12-22
 Requires: `CYBERSPACE_V2.md` §7.2 (keys), §7.6 (the bag) and §8.6 (its event); DECK-0003 (SNO objects, for looks, and its objects table, §1.10, for carried parts); NIP-01, NIP-09, NIP-44 v2, NIP-70, NIP-92; BIP-340
 
 ## Abstract
 
-An **item** is a keypair hidden at a place. Whoever reads it holds its private key, and holding the key is owning the item. A **chest** is a list of things sealed to one public key: an item's, so that it opens only for whoever holds that item, or a person's, so that it is a gift. A chest can also be sealed to a **lock** that asks for a region key or a room key: a chest sealed to the lock of a region key opens for whoever carries that key (§3.8). An **item listing** puts an item's name, picture and public key in public, never its private key, so that anyone can seal a chest to an item they have never held.
+An **item** is a keypair hidden at a place. Whoever reads it holds its private key, and holding the key is owning the item. A **chest** is a list of things sealed to one public key: an item's, so that it opens only for whoever holds that item, or a person's, so that it is a gift. A chest can also be sealed to a **lock** that asks for a region key or a room key: a chest sealed to the lock of a region key opens for whoever carries that key (§3.8). It can also be sealed to a lock that asks for a **melody**, and then it opens for whoever plays the right notes where it stands (§3.8.7). An **item listing** puts an item's name, picture and public key in public, never its private key, so that anyone can seal a chest to an item they have never held.
 
 Items and chests ride inside bags (`CYBERSPACE_V2.md` §7.6) as ordinary inline items, so a chest hidden at a place has two gates: the place, which a reader must reach to find the chest at all, and the lock, which a reader must hold to open it. Nothing here touches the movement chain. Reading an item and opening a chest are local acts.
 
@@ -26,9 +26,9 @@ Doors and looks (§3.6, §3.7) are written down ahead of the clients. As of ONOS
 - **Item public key:** the BIP-340 x-only public key of an item's secret. It is the item's identity, and a lock a chest can name.
 - **Holding an item:** knowing its secret. There is no other kind of ownership.
 - **Chest:** an inline bag item of `kind 3341` whose content is a NIP-44 v2 payload sealed to a lock (§3).
-- **Lock:** what a chest, a door or a room asks for. For a chest or a door it is the public key the chest or door is sealed to: an item's public key, a person's, or the lock of a region key or a room key, a public key derived from that key (§3.8). A room asks for its region key and its door secret together (§3.7.2). A chest or a door is **locked** until its reader opens it with what the lock asks for, and **open** after that.
-- **Key:** what a lock asks for, one of three kinds: a **region key**, a **room key**, or a **key item** (an item, §2). A lock may instead be a person's public key, which only that person's signer opens (§3.3).
-- **Lock secret:** the secp256k1 secret key derived from a region key or a room key. Its public key is that key's lock (§3.8.1).
+- **Lock:** what a chest, a door or a room asks for. For a chest or a door it is the public key the chest or door is sealed to: an item's public key, a person's, or the lock of a region key, a room key or a melody key, a public key derived from that key (§3.8). A room asks for its region key and its door secret together (§3.7.2). A chest or a door is **locked** until its reader opens it with what the lock asks for, and **open** after that.
+- **Key:** what a lock asks for, one of four kinds: a **region key**, a **room key**, a **melody key**, or a **key item** (an item, §2). A lock may instead be a person's public key, which only that person's signer opens (§3.3).
+- **Lock secret:** the secp256k1 secret key derived from a region key, a room key or a melody key. Its public key is that key's lock (§3.8.1).
 - **Keyring:** the keys a reader's user **carries**: the region keys it has computed and kept, the room keys of the rooms it has opened or built, and the items it holds (§2.2). A client keeps its keyring in local storage that is never published.
 - **Item listing:** a public `kind 33340` event that names an item by its public key (§4).
 - **Rumor:** an item that carries an `id` and no signature (`CYBERSPACE_V2.md` §7.6, Rumors). A message sealed in a chest is written as one (§3.2).
@@ -40,6 +40,8 @@ Doors and looks (§3.6, §3.7) are written down ahead of the clients. As of ONOS
 - **Room:** the region of a door's height that contains the door's coordinate. A door with `["door", "4"]` has a room 16 gibsons on each side (§3.7.1).
 - **Door secret:** 32 random bytes sealed inside a door, in its one plaintext entry, `["room", "<64 lowercase hex>"]`. A room has one door secret, shared by every door of the room (§3.7.1, §3.7.5).
 - **Room key:** the key of a room bag, `SHA-256(UTF-8("cyberspace:door") || location key || door secret)`. It needs both the place and the door (§3.7.2).
+- **Melody:** an ordered list of 3 to 16 notes (§3.8.7).
+- **Melody key:** the 32 bytes derived from a melody, the place of a chest or a door, and a salt (§3.8.7).
 - **Room bag:** a `kind 33330` bag that holds what is hidden in a room at the room's height. It is encrypted with the room key, and it carries no public tag that says where it is, at what height, or what it holds (§3.7.2).
 - **SNO object payload:** the JSON object that DECK-0003 §1.1 defines for one 3D object: its vertices, colors and faces, and some optional fields. A `kind 3330` shard carries one in its `content`. A small payload looks like `{"v":2,"name":"Panel","unit":0,"mode":"solid","vertices":[...],"colors":[...],"faces":[...]}`.
 - **Look:** a SNO object payload carried in a `look` tag of a chest or an item, which a reader draws where the chest or item stands. A chest's **closed look**, `["look", "<payload>"]`, is drawn until the chest or door is opened. Its **open look**, `["look", "<payload>", "open"]`, is drawn after that (§3.6). An item has one look, written as a closed look is, and drawn as its model would be (§2.5).
@@ -205,10 +207,15 @@ A chest is a nostr event carried inline in a bag or in another chest. Like an it
 | `["look", "<SNO object payload>"]` | OPTIONAL. The object the chest is drawn as while it is closed (§3.6). |
 | `["look", "<SNO object payload>", "open"]` | OPTIONAL. The object the chest is drawn as once its user has opened it (§3.6). |
 | `["door", "<height>"]` | present only on a door. It marks the chest as a door and gives the door's height (§3.7). |
+| `["melody", "1", "<count>", "<salt>"]` | present only on a chest or a door whose lock asks for a melody (§3.8.7). |
 
 The chest event is signed by the hider, as `CYBERSPACE_V2.md` §7.6 says every item that is not a message SHOULD be. Its signature is what vouches for the messages sealed inside it (§3.4). A chest written without one vouches for nothing, and a reader MAY drop it (`CYBERSPACE_V2.md` §7.6, Every other kind).
 
 A reader MUST drop a chest whose `lock` tag is missing or malformed, or whose `content` is empty. A reader MUST NOT drop a chest for carrying `-` or for lacking it: chests sealed before 2026-10-20 lack it.
+
+**Tags a writer does not know:** A writer that signs a chest or a door again, for any reason, MUST carry over every tag that it does not know, unchanged and in order. The one exception is a `melody` tag, which belongs to the lock (§3.8.7). The reason is that a tag can hold what its lock was made with, so a writer that drops one can shut the chest for good.
+
+**Extra values on `lock`:** Any values after the two that this document defines describe the key, never the seal. They MUST stay true when the chest is sealed again to the same key. The reason is that a writer keeps them for as long as the key stays the same, and every new seal has a new one-time sender.
 
 ### 3.2 Sealing
 
@@ -650,10 +657,63 @@ A `lock` tag does not say whether its lock is an item's, a person's, a region's 
 4. **What a guess gives:** A reader who suspects a region can compute that region's key, derive its lock and compare. That costs the region's work, which is the same work as finding a bag there, and it confirms only the region guessed. At low heights that work is small, so what protects a lock that asks for a low region's key is the number of regions a guesser must try, not the work for each. The lock of a room key cannot be guessed this way, because the room key needs a door secret, 32 random bytes.
 5. **What the hider's chain gives:** A hider's movement chain is public, and a client commonly keeps a key for every region its user's hops cross (§3.8.2, note). A region that a hider locks a chest to is therefore often on the chest signer's own chain. A guesser can read that chain and try the cubes it crossed, at heights 1 to 12, as candidates. A candidate of height 4 costs about half a millisecond, so every cube of a chain of 10,000 hops can be tried at heights 1 to 8 in about a minute on one core, and at heights 1 to 12 in about ten.
 6. **What the label gives:** The `requires` label is the hider's text, and may say outright that a region is wanted. That is the hider's choice, and the protocol reveals nothing beyond it.
+7. **What a `melody` tag says:** Unlike the `lock` tag, a `melody` tag (§3.8.7) does say what kind of lock this is, and how many notes it asks for. Only a reader that holds the bag's key sees it. In public it says nothing. The bag's `contents` count, if there is one, counts the chest or the door as it counts any other.
 
 A `lock` tag therefore shows that a chest is locked to a region only to a reader who already has that region's key, to one who tries that region among its candidates, such as the cubes of the hider's chain, and to whoever the hider tells in the label.
 
 Note (non-normative): a hider who wants a lock that asks for a region key to stay hard to guess can choose a region that is not on its own chain. It computes that region's key without travelling there, which costs the same as walking there (`CYBERSPACE_V2.md` §7.1), and it avoids regions near the chest (§6).
+
+#### 3.8.7 Locks that ask for a melody
+
+A chest or a door can be sealed to a lock that asks for a melody. It opens for whoever plays the right notes, in order, and knows its place.
+
+**The notes:** A melody has 3 to 16 notes. Each note is a MIDI note number, a whole number from 71 (B4) to 89 (F6). These are the limits of a `kind 1853` song, so the notes of any valid song are a valid melody. Rhythm, tempo, rests and sound are not part of a melody. Two notes an octave apart are two different notes.
+
+**From a song:** The melody of a `kind 1853` event is the second element of each of its `note` tags, in order. Nothing else in the event is used.
+
+**The melody key:** PBKDF2 with HMAC-SHA-256, and these inputs:
+
+| Input | Value |
+|---|---|
+| password | the notes in order, one byte each. The byte is the MIDI number, `0x47` to `0x59`. So 3 to 16 bytes, with no separator and no length |
+| salt | the 19 bytes of `UTF-8("cyberspace:melody:1")`, then the 32-byte location key, then the 16 bytes of the tag's salt. So 67 bytes |
+| iterations | 500,000 |
+| output | 32 bytes |
+
+**The location key:** The location key (`CYBERSPACE_V2.md` §7.2) of the region that contains the coordinate in the `C` tag, at the height of the bag that holds the chest or the door. In a room bag it is the location key of the room's region. It is never the room key, which changes when the room is rotated (§3.7.7).
+
+**The lock:** The melody key takes the place of `key` in §3.8.1. If it has no lock, the writer draws another salt. Sealing is §3.2 and opening is §3.3, unchanged.
+
+**The tag:** `["melody", "1", "<count>", "<salt>"]`. The elements after the name are:
+
+1. the version, `1`;
+2. the number of notes, a decimal string from `3` to `16` with no leading zero;
+3. the salt, 16 bytes as 32 lowercase hex characters.
+
+**Everything that belongs to a melody lock goes in this tag:** The `melody` tag is the only tag that a writer drops when the lock changes. A value about the lock in any other tag would stay behind, beside a lock it says nothing true about. So a later version that needs another value MUST add it to the `melody` tag, after the salt or under a new version number, and MUST NOT add a second tag. It MUST NOT add it to the `lock`, `requires` or `door` tag either. A version 1 reader ignores elements after the salt. A writer that keeps the tag keeps them.
+
+**A writer:**
+
+- MUST draw 16 fresh random bytes as the salt for every new melody lock.
+- MUST make a new lock, with a fresh salt, when a chest goes to another region or to a bag or a room bag of another height. The old lock was made with the old place's key, so the same notes would open nothing there.
+- MUST keep the `melody` tag unchanged when it signs the event again under the same lock, whatever the tag's version.
+- MUST drop the `melody` tag when it seals the chest or the door to a different lock, and MUST write a new one if that lock asks for a melody.
+- MUST NOT write any note, or the rhythm, in the event outside its sealed content, `requires` included. It MUST NOT name the song.
+- MUST NOT seal a chest that has a `melody` tag into another chest. A chest that has been taken has no place.
+- SHOULD keep the notes in a private place before it publishes, so its user can always open what they locked.
+- SHOULD write a `requires` label.
+- SHOULD tell its user when the notes are those of a published song it knows.
+
+When a new lock on a door asks for a melody, §3.7.7 applies as it does for any new lock. The other doors of the room keep their own locks and their own `melody` tags.
+
+**A reader:**
+
+- Offers to take a melody when the event has exactly one `melody` tag, of a version it knows and well formed. Otherwise it shows the chest or the door closed, as one whose lock it cannot open.
+- Derives the lock from the notes played and compares it with the `lock` tag. When they are equal it opens the chest as §3.3 says.
+- MUST NOT tell its user how near a wrong melody was.
+- SHOULD NOT send the notes played at a lock to anyone.
+
+**What an older reader sees:** A lock it has no key for, and the `requires` label.
 
 ### 3.9 Secret rooms (reserved)
 
@@ -728,6 +788,32 @@ The `sealed_entries` section of `kinds-vectors.json` (`CYBERSPACE_V2.md` §7.6) 
 
 `kinds-vectors.mjs` checks each of these as it writes them, and every value was also checked by a separate implementation written from this section. No client has been checked against them yet.
 
+**Melody locks (§3.8.7):** The `melody` section of `kinds-vectors.json` holds the five locks below. It also holds a chest and a door sealed to melodies, both at the coordinate of the chest vectors, in a bag of height 4. Each opens with the lock secret its melody makes. The place is given as its location key, and the notes are MIDI numbers.
+
+| | A | A, another salt | A, another place |
+|---|---|---|---|
+| notes | 71 74 78 81 89 80 83 77 | the same | the same |
+| password bytes | `474a4e515950534d` | the same | the same |
+| location key | `11` repeated 32 times | the same | `12` repeated 32 times |
+| tag salt | `22` repeated 16 times | `23` repeated 16 times | `22` repeated 16 times |
+| melody key | `f16bfe5962519ada11fe3320e37290f51048dd963851b06717c5726f48c26455` | `64ba8943f7ac715dfff26d4e7789a18a094dd46cde9612120d48e8f05ca83efd` | `7432b4f065c3a97e05de3997921c85177dd99ba9754442486c865cfab55bfdee` |
+| lock secret | `271d5e12912ffa7f302d0f801c2617e70ee9c23f367ddc3750f2b656499bec29` | `ac47ce8805d5d6f00cab4b8307558b7b2c389e1f30c274c3681752c0f170e492` | `c8b713266c2621a85251382b7794a2e1e744f8f551113df0f282f0b563339cc8` |
+| lock | `a419ea586fae224f6363397c6d43750acadfe24375fc296c959ed2f156598f68` | `a7ae885f0e02ae2fb5ca8bb4afeebf1799ed2f1da31945a92e0652041e9023d4` | `611ecb5e5d926dc021218105feae10786ea1dd90bccd5ff79bbd1807650cfb55` |
+
+| | shortest | longest |
+|---|---|---|
+| notes | 72 79 84 | 72 74 76 77 79 81 83 84 86 88 89 85 82 80 75 71 |
+| password bytes | `484f54` | `484a4c4d4f5153545658595552504b47` |
+| location key | `11` repeated 32 times | the same |
+| tag salt | `22` repeated 16 times | the same |
+| melody key | `8e1312c08314cbf7f9006987f2985e39ba5906c19b3e142efaa40f1554461be0` | `a36cf39f885f340e28647ce7dccccb103ec90f21a61da072349f4ad17e540c78` |
+| lock secret | `3a42f3c480c5b611ae68701d12910d58b421dd4077cd2ce85971045a7194a5e2` | `0c482a7ba8765d9f0a2d0d6aa64fc86db717a1154b195e5b1f9f3634a25f9862` |
+| lock | `8702080a72156739971e1accf590d1f0850cde99d3e0943f448a12e9ca473325` | `8e8181779fcdf568129ebc76a3c41005adb979de9d2f9ed25424178c06e9881d` |
+
+The last value of the section, `room_bag`, is a chest in a room bag. Its lock is made with the location key of the room's region, and the lock that the room key would have given is beside it, as the wrong one.
+
+The five locks were also computed with Node's own PBKDF2, SHA-256 and secp256k1. ONOSENDAI's tests check them.
+
 `large_chest` (§3.2, Size) is checked by `kinds-vectors.mjs` as it writes it: the chest opens again with the item's secret, and the payload has the length that only the extended length prefix gives. No client has been checked against it yet. ONOSENDAI and cyberspace-mcp each seal and open a chest at the cap with their own code, in their own tests.
 
 ## 6. Security considerations
@@ -750,6 +836,18 @@ The `sealed_entries` section of `kinds-vectors.json` (`CYBERSPACE_V2.md` §7.6) 
 - **A lock asks for a key, wherever the chest stands:** A chest or a door sealed to the lock of a region key opens for that key's holders wherever it stands. A finder who copies such a chest and hides the copy elsewhere moves the lock with it. A chest sealed to the lock of the region of the bag that holds it opens for everyone who can see it, because seeing it took that key. A lock that asks for the key of any region near the chest's own `C`, such as the cube that encloses it at a higher height or a neighbouring cube, protects little, because the chest tells its readers where to start.
 - **A room key's lock is only as stable as its door secret:** Rotating a room (§3.7.7) gives it a new room key, and so a new lock. Chests and doors that other authors sealed to the old lock then open only for those who opened the room before the rotation, and nothing tells those authors.
 - **Decoys:** A `requires` label may name a region while the chest is sealed to a random key, or to another region key's lock, or to the same region at another height. A reader that carries the named key can tell, because its lock map has no match (§3.8.4). A reader that does not carry it cannot.
+- **A melody lock can be guessed:** Whoever holds the bag's key can try melodies on their own device, with no relay involved. A chest that nobody has found is protected by its place. One that has been found is protected only by the number of melodies to try and the work for each, which is one PBKDF2 of 500,000 rounds. The salt means that work done against one lock is no help against another. Published hashcat runs of PBKDF2-HMAC-SHA256, scaled to 500,000 rounds, give about 17,700 tries a second on one GeForce RTX 4090 and about 22,300 on one RTX 5090. A phone makes about two. This is how long one RTX 4090 takes to try every melody of a given length:
+
+  | Notes | From all 19 pitches | From 7 pitches | From 5 pitches |
+  |---|---|---|---|
+  | 4 | 7 seconds | under a second | under a second |
+  | 6 | 44 minutes | 7 seconds | 1 second |
+  | 8 | 11 days | 5 minutes | 22 seconds |
+  | 10 | 11 years | 4 hours | 9 minutes |
+  | 12 | 4,000 years | 9 days | 4 hours |
+  | 16 | 500 million years | 60 years | 100 days |
+
+  A guesser finds the right one halfway through on average, and eight cards are eight times as fast. A guesser also tries simple melodies first, so a melody is only as strong as the set of pitches it uses. A published song is found in moments at any length, because every published song can be tried. For something precious, a melody SHOULD have 12 notes or more, with at least 7 different pitches among them. A writer SHOULD NOT rely on a melody lock for money.
 - **A lock confirms a guess:** Whoever suspects which region a lock asks for can confirm it by computing that region's key and comparing locks (§3.8.6). That costs the region's work, the same work as finding a bag there, which is small at low heights. What protects such a lock is how many regions a guesser must try, and the hider's own public chain is a ready list of candidates (§3.8.6). Without a guess, a lock says nothing about where its region is.
 
 ## 7. Open questions (non-normative)
