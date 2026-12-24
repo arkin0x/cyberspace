@@ -72,6 +72,9 @@ const arrangements = [
   arrVector('missile-battery', 'The Missile Battery\'s recipe (§8.13): four Missile columns side by side in a square of two by two, each bottom to top Cinderrock, Basaltine, Frostshale, Prismite. Box 2 (X) by 4 (Y) by 2 (Z), 16 blocks, every cell filled. Every quarter turn about Y and every mirror across X or Z gives the same arrangement.', B.MISSILE_BATTERY_RECIPE),
   arrVector('missile-battery-upside-down', 'The Missile Battery upside down, the Prismite at the bottom: a different arrangement; it compiles nothing.', B.MISSILE_BATTERY_RECIPE.map(([x, y, z, id]) => [x, 3 - y, z, id])),
   arrVector('missile-battery-row', 'The same four columns in a row along X, touching side by side, box 4 (X) by 4 (Y) by 1 (Z): a different arrangement; it compiles nothing.', [0, 1, 2, 3].flatMap((x) => B.MISSILE_RECIPE.map(([, y, , id]) => [x, y, 0, id]))),
+  arrVector('quarry-charge-plus', 'Quarry Charge+\'s recipe (§8.17): the Quarry Charge\'s cross in a full box of 3 by 3 by 3, Mossveil on the corners, Lumenwood on the upright edges, Driftsilt on the edges that lie flat, 27 blocks.', B.QUARRY_PLUS_RECIPE),
+  arrVector('quarry-charge-plus-mirrored-x', 'Quarry Charge+ mirrored across X, the Cinderrock on -X: a different arrangement; it compiles nothing.', B.QUARRY_PLUS_RECIPE.map(([x, y, z, id]) => [2 - x, y, z, id])),
+  arrVector('quarry-charge-plus-mirrored-z', 'Quarry Charge+ mirrored across Z: the same arrangement as the recipe.', B.QUARRY_PLUS_RECIPE.map(([x, y, z, id]) => [x, y, 2 - z, id])),
   arrVector('one-gridstone', 'A single Gridstone: the shortest encoding, 28 bytes.', [[0, 0, 0, G]]),
   arrVector('L', 'Four Ferrovein in an L in the XZ plane: three along X, one more along Z at the +X end.', L),
   arrVector('L-turned', 'The L turned a quarter turn about Y: a different key (§3.1).', Lturned),
@@ -99,7 +102,10 @@ check(arrangements.find((a) => a.name === 'missile-battery-upside-down').lookup 
 check(arrangements.find((a) => a.name === 'missile-battery-row').lookup !== bat.lookup, 'the Missile Battery in a row differs')
 check(bat.lookup !== mis.lookup, 'the Missile Battery is not the Missile')
 check(hex(B.encodeArrangement(B.arrangementFrom(B.MISSILE_BATTERY_RECIPE.map(([x, y, z, id]) => [z, y, 1 - x, id])))) === bat.encoding, 'the Missile Battery turned a quarter turn about Y is the same')
-const SAME = ['quarry-charge-mirrored-z', 'aurora-turned', 'swarm-pod-mirrored-x']
+const qcp = arrangements.find((a) => a.name === 'quarry-charge-plus')
+check(arrangements.find((a) => a.name === 'quarry-charge-plus-mirrored-x').lookup !== qcp.lookup, 'Quarry Charge+ mirrored across X differs')
+check(arrangements.find((a) => a.name === 'quarry-charge-plus-mirrored-z').lookup === qcp.lookup, 'Quarry Charge+ mirrored across Z is the same')
+const SAME = ['quarry-charge-mirrored-z', 'aurora-turned', 'swarm-pod-mirrored-x', 'quarry-charge-plus-mirrored-z']
 check(new Set(arrangements.filter((a) => !SAME.includes(a.name)).map((a) => a.lookup)).size === arrangements.length - SAME.length, 'every other lookup differs')
 check(B.readPrize(B.GAME_RECIPES[1].prize, true)?.count === 7 && B.readPrize(B.GAME_RECIPES[1].prize, false) === null, 'a tool prize only from a game recipe')
 check(B.readPrize(B.GAME_RECIPES[2].prize, true)?.tool === 'aurora' && B.readPrize(B.GAME_RECIPES[2].prize, false) === null, 'the Aurora only from its game recipe')
@@ -111,6 +117,7 @@ check(aur.lookup === '7a3cf68036b4b6d9c897a68e3edb979acde394ca5326244965a096815f
 check(pod.encoding_length === 466 && pod.lookup === '11f9dfe72b4f154e3a4164cc76d3d311be0e85bb111fa660022351e98546baaf', 'swarm pod lookup')
 check(mis.encoding_length === 34 && mis.lookup === '7130c1f0776a53730dfb8961e1269a6d0078008679ee5e57d540eeea0f6b02ae', 'missile lookup')
 check(bat.encoding_length === 58, 'missile battery encoding length')
+check(qcp.encoding_length === 80 && qcp.cells.length === 27 && qcp.lookup === '2249a6089a966c2610f619278cce1e0f51b24ae95d665f41229eb44b489c9ee2', 'Quarry Charge+ lookup')
 check(byName.compiler.lookup === '84b131f9c9fd4fe30f118e8c115e7dfd86c7debd3d2f7cef26ddddae053f8564', 'compiler lookup')
 
 // ---------- location ----------
@@ -176,6 +183,7 @@ const gatherCases = [
   gatherVector('T-bare-glowcore', 'The Compiler\'s recipe in open air (handle (101, 50..51, 200), head (100..102, 52, 200)), struck bare-handed (reach 3, window 5 cells) on its Glowcore: the whole T, isolated, the recipe\'s lookup.', comp, [101, 52, 200], { bare: true, isolated: true, arrangement: true, group: 5, lookup: byName.compiler.lookup }),
   gatherVector('T-bare-right-rustband', 'The Compiler\'s recipe in open air (handle (101, 50..51, 200), head (100..102, 52, 200)), struck bare-handed (reach 3, window 5 cells) on its right Rustband: the whole T, isolated, the recipe\'s lookup.', comp, [102, 52, 200], { bare: true, isolated: true, arrangement: true, group: 5, lookup: byName.compiler.lookup }),
   gatherVector('quarry-charge-bare', 'The Quarry Charge\'s recipe at (200..202, 50..52, 200..202), struck bare-handed on its Cinderrock: 3 by 3 by 3 fits the bare reach, so it is an arrangement with the recipe\'s lookup; a bare hand compiles any arrangement within its reach (§8.2).', placed(B.QUARRY_CHARGE_RECIPE, 200, 50, 200), [202, 51, 201], { bare: true, isolated: true, arrangement: true, group: 7, lookup: byName['quarry-charge'].lookup }),
+  gatherVector('quarry-charge-plus-bare', 'Quarry Charge+\'s recipe at (220..222, 50..52, 220..222), struck bare-handed on a corner Mossveil: 27 blocks within the bare reach, isolated, the recipe\'s lookup (§8.2, §8.17).', placed(B.QUARRY_PLUS_RECIPE, 220, 50, 220), [220, 50, 220], { bare: true, isolated: true, arrangement: true, group: 27, lookup: byName['quarry-charge-plus'].lookup }),
   gatherVector('aurora-bare', 'The Aurora\'s recipe at (300..302, 60..62, 300..302), struck bare-handed on its Prismite at the top +X +Z corner: 3 by 3 by 3 fits the bare reach, so it is an arrangement with the recipe\'s lookup (§8.2, §8.7).', placed(B.AURORA_RECIPE, 300, 60, 300), [302, 62, 302], { bare: true, isolated: true, arrangement: true, group: 22, lookup: byName.aurora.lookup }),
   gatherVector('swarm-pod-compiler', 'The Swarm Pod\'s recipe at (600..610, 80..83, 600..604), struck with the Compiler on its Chronite at (605, 81, 601): all 44 blocks connect, isolated, the recipe\'s lookup (§8.9).', placed(B.SWARM_POD_RECIPE, 600, 80, 600), [605, 81, 601], { isolated: true, arrangement: true, group: 44, lookup: byName['swarm-pod'].lookup }),
   gatherVector('missile-compiler', 'The Missile\'s recipe at (500, 70..73, 500), struck with the Compiler on its Prismite: the whole column, isolated, the recipe\'s lookup (§8.10).', placed(B.MISSILE_RECIPE, 500, 70, 500), [500, 73, 500], { isolated: true, arrangement: true, group: 4, lookup: byName.missile.lookup }),

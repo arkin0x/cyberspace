@@ -27,7 +27,7 @@ export const VIEW_MAX_CHARS = 16384
 export const VIEWS = ['x', 'y', 'z', 'iso']
 export const REVEALS = ['hidden', 'description', 'silhouette', 'render']
 export const PRIZE_MARK = 'cyberspace:blueprint'
-export const TOOLS = ['compiler', 'quarry-charge', 'aurora', 'swarm-pod', 'missile']
+export const TOOLS = ['compiler', 'quarry-charge', 'aurora', 'swarm-pod', 'missile', 'quarry-charge-plus']
 export const AXIS_BITS = 85n
 export const AXIS_MASK = (1n << AXIS_BITS) - 1n
 
@@ -79,6 +79,13 @@ export const MISSILE_RECIPE = [
 // every layer of the box is one block type. Box 2 (X) by 4 (Y) by 2 (Z), 16 blocks, every cell of the box filled.
 export const MISSILE_BATTERY_RECIPE = [[0, 0], [1, 0], [0, 1], [1, 1]].flatMap(([x, z]) =>
   MISSILE_RECIPE.map(([, y, , id]) => [x, y, z, id]))
+// Quarry Charge+'s recipe (DECK-0010 §8.17, owner 2026-12-24): a full 3 by 3 by 3 box, the Quarry Charge's cross in the
+// middle, Mossveil (4) on the corners, Lumenwood (13) on the upright edges, Driftsilt (3) on the edges that lie flat.
+const PLUS_LAYERS = [[4, 3, 4, 3, 0, 3, 4, 3, 4], [13, 0, 13, 0, 0, 0, 13, 0, 13], [4, 3, 4, 3, 0, 3, 4, 3, 4]]
+export const QUARRY_PLUS_RECIPE = [
+  ...PLUS_LAYERS.flatMap((l, y) => l.flatMap((id, i) => (id ? [[i % 3, y, Math.floor(i / 3), id]] : []))),
+  ...QUARRY_CHARGE_RECIPE,
+]
 // The game recipes (§8.4): the only blueprints whose prize may be a tool.
 export const GAME_RECIPES = [
   { name: 'compiler', cells: COMPILER_RECIPE, prize: { type: 'tool', tool: 'compiler' } },
@@ -87,6 +94,7 @@ export const GAME_RECIPES = [
   { name: 'swarm-pod', cells: SWARM_POD_RECIPE, prize: { type: 'tool', tool: 'swarm-pod' } },
   { name: 'missile', cells: MISSILE_RECIPE, prize: { type: 'tool', tool: 'missile', count: 50 } },
   { name: 'missile-battery', cells: MISSILE_BATTERY_RECIPE, prize: { type: 'tool', tool: 'missile', count: 400 } },
+  { name: 'quarry-charge-plus', cells: QUARRY_PLUS_RECIPE, prize: { type: 'tool', tool: 'quarry-charge-plus', count: 7 } },
 ]
 
 // ---------- primitives ----------
