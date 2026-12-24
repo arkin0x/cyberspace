@@ -26,7 +26,7 @@ Its §8.12 writes down arkinox's rulings of 2026-12-13 and 2026-12-16 on the **g
 
 Its §8.13 writes down arkinox's ruling of 2026-12-18 on the **Missile Battery**: four Missile columns built touching in a square of two by two, a sixth game recipe, which only the Compiler compiles. One compile makes four hundred missiles.
 
-Its §8.17 writes down arkinox's rulings of 2026-12-24 on **Quarry Charge+**: the Quarry Charge's recipe in the middle of a full cube of 27, a seventh game recipe. One compile makes seven charges, each of which clears 14 by 14 by 14 cells.
+Its §8.17 writes down arkinox's rulings of 2026-12-24 on **Quarry Charge+**: the Quarry Charge's recipe in the middle of a full cube of 27, a seventh game recipe. One compile makes seven charges, each of which clears 15 by 15 by 15 cells centred on it.
 
 **Defined here:**
 
@@ -1232,7 +1232,7 @@ Its encoding is `435942455253504143455f424c55455052494e545f563102020400070007000
 
 ### 8.17 Quarry Charge+ (its recipe normative, its behaviour non-normative)
 
-A Quarry Charge that clears a larger box (arkinox, 2026-12-24: "an upgraded blueprint of the quarry charge that blasts 14x14x14 ... the recipe adds 20 blocks to make a full 3x3x3 cube"). Its recipe is the Quarry Charge's cross of seven (§8.5), unchanged, in the middle of a full cube of 27: a Mossveil (id 4) on each of the 8 corners, a Lumenwood (id 13) on each of the 4 upright edges, and a Driftsilt (id 3) on each of the 8 edges that lie flat. None of them is a rare block, and the recipe holds no Glowcore. Each layer from above (looking along −Y, +X to the right, +Z up, the `y` view of §5.3):
+A Quarry Charge that clears a larger box (arkinox, 2026-12-24: "an upgraded blueprint of the quarry charge that blasts 14x14x14 ... the recipe adds 20 blocks to make a full 3x3x3 cube"; and later the same day: "a 14 by 14 by 14 area can't be centered on the quarry charge +, so I think we need to change it to a 15 by 15 by 15 so the quarry charge + can be at the center"). Its recipe is the Quarry Charge's cross of seven (§8.5), unchanged, in the middle of a full cube of 27: a Mossveil (id 4) on each of the 8 corners, a Lumenwood (id 13) on each of the 4 upright edges, and a Driftsilt (id 3) on each of the 8 edges that lie flat. None of them is a rare block, and the recipe holds no Glowcore. Each layer from above (looking along −Y, +X to the right, +Z up, the `y` view of §5.3):
 
 ```
 y = 0 and y = 2
@@ -1258,7 +1258,7 @@ Its encoding is 80 bytes; its key is `fcbe887e51896107ae211ddcab40e807097e635efa
 
 **How it behaves (non-normative).** As a Quarry Charge does (§8.6), but for its blast. ONOSENDAI's (arkinox, 2026-12-24):
 
-- **The blast.** It clears a box of 14 by 14 by 14 cells, 2,744 in all, in the player's own layer. An even box has no middle cell, so on each axis it reaches 6 cells to the near side of the charge and 7 to the far side. The far side is the one away from the player. It is fixed when the charge is placed, so moving while the fuse burns does not move the box.
+- **The blast.** It clears a box of 15 by 15 by 15 cells, 3,375 in all, in the player's own layer, centred on the charge: on each axis it reaches 7 cells to either side of the charge's own cell, as the Quarry Charge's 7 by 7 by 7 box is centred on its. The box is the same whoever placed the charge and from wherever, and moving while the fuse burns does not move it.
 - **Pickups.** They float, home in and last as a Quarry Charge's do. So many blocks at once may be shown as fewer pickups that each stand for several blocks of one kind; each block is still collected once.
 - **When its blueprint is shown.** Once, when the player has placed 100 Quarry Charges in all, over all their devices.
 
