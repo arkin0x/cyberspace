@@ -5,7 +5,7 @@ Title: Blocks
 Status: Draft
 Mandatory: no
 Created: 2026-11-24
-Last updated: 2026-12-18
+Last updated: 2026-12-25
 Requires: `CYBERSPACE_V2.md` §2 (coordinates), §3.1 (the spawn coordinate), §4.6 and §4.7 (Cantor roots and region integers), §5.2 (terrain `K`), §5.5 (integer encoding), §7.2 (region keys and lookup ids), §7.6 (the bag cipher), §8.2 (event ids), §8.8 (the tags the chain rules read), §8.13 (a tag the chain rules never read, as precedent) and §8.14 (the chain index tag `N`, another such tag); NIP-01, NIP-02 (`kind 3` follows), NIP-31, NIP-51 (`kind 10000` mutes); RFC 8439 (ChaCha20)
 
 ## Abstract
@@ -89,7 +89,7 @@ A **global id** is an integer from 0 to 65535. Its ranges:
 |---|---|
 | 0 | empty: no block |
 | 1 to 63 | **natural**: blocks the ground is made of (§3) |
-| 64 to 191 | **made**: blocks that players make and place, allocated by later revisions of this DECK |
+| 64 to 191 | **made**: blocks that players make and place. 64 to 71 are allocated below; the rest are for later revisions of this DECK |
 | 192 to 254 | **special**: rare blocks with a meaning of their own |
 | 255 | reserved, the extension marker. A writer MUST NOT place it |
 | 256 to 65535 | the extension space, allocated by later revisions of this DECK |
@@ -117,6 +117,14 @@ A **global id** is an integer from 0 to 65535. Its ranges:
 | 41 | Cobaltine | uncommon vein | `#1d3547` | `#5a9bff` |
 | 42 | Glowcore | rare vein, glows | `#15191a` | `#00e5ff` |
 | 43 | Gibsonite | very rare single block, glows | `#4b0058` | `#ff00ff` |
+| 64 | Hullplate | made: plating | `#4a535e` | `#9aa6b3` |
+| 65 | Chromeblade | made: mirror accent | `#c9d6e2` | `#ffffff` |
+| 66 | Darkglass | made: dark pane, clear | `#0b1526` | `#8fb6e6` |
+| 67 | Strut | made: spar | `#4e5964` | `#aab6c2` |
+| 68 | Coil | made: ribbed duct | `#16244f` | `#4f80ff` |
+| 69 | Thruster | made: engine | `#2a1a14` | `#ff6a1f` |
+| 70 | Lens | made: lamp, glows | `#3a2808` | `#ffb52e` |
+| 71 | Mossweave | made: needle velvet | `#063d26` | `#7dffcf` |
 | 192 | Relic shard | very rare single block, glows | `#5c0010` | `#ff3b6b` |
 | 193 | Voidpearl | rare single block, glows | `#0a0614` | `#b48cff` |
 | 194 | Auroric | rare single block, glows | `#103040` | `#6dffd8` |
@@ -126,7 +134,11 @@ A **global id** is an integer from 0 to 65535. Its ranges:
 
 Whether a block glows, is clear or is walked through is a hint for drawing and walking, written in the role, not a rule of this DECK: Tidewater and Magmaflow are liquids that a walker passes through, and the glowing blocks bloom where a client draws bloom.
 
-Ids 15 to 39 and 44 to 63 are unallocated natural ids, and 198 to 254 unallocated special ids, for later revisions of the ground. The names and the look are Cyberspace's own: a later revision adds blocks with invented names, never names borrowed from another game. The two colours are a base and an accent, as TERRAIN draws them; how a client textures a block is its own.
+Ids 15 to 39 and 44 to 63 are unallocated natural ids, 72 to 191 unallocated made ids, and 198 to 254 unallocated special ids, for later revisions. The names and the look are Cyberspace's own: a later revision adds blocks with invented names, never names borrowed from another game. The two colours are a base and an accent, as TERRAIN draws them; how a client textures a block is its own.
+
+**Made blocks (normative):** no ground generates a made block (§3). In every other way it is a block: any layer may place it, it fills its cell, and it is mined, read and unknown to an older reader as any id is. Players make them by compiling game recipes (DECK-0010 §8.18).
+
+**Shape and direction are drawing (non-normative):** a client may draw a made block by the cells around it: plating that joins, a duct along its run, an engine facing open air, a pile that ends in points. Nothing about it is stored, and two clients that draw one differently still agree on every block.
 
 **Unknown ids (normative):** a reader MUST accept any global id from 0 to 65535 in a layer. It draws an id it does not know as a solid block of a neutral look that says the block is unknown, and it treats 255 the same way. It MUST NOT drop a layer for holding an id it does not know, because a later revision may allocate it.
 

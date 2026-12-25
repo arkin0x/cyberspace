@@ -75,6 +75,18 @@ const arrangements = [
   arrVector('quarry-charge-plus', 'Quarry Charge+\'s recipe (§8.17): the Quarry Charge\'s cross in a full box of 3 by 3 by 3, Mossveil on the corners, Lumenwood on the upright edges, Driftsilt on the edges that lie flat, 27 blocks.', B.QUARRY_PLUS_RECIPE),
   arrVector('quarry-charge-plus-mirrored-x', 'Quarry Charge+ mirrored across X, the Cinderrock on -X: a different arrangement; it compiles nothing.', B.QUARRY_PLUS_RECIPE.map(([x, y, z, id]) => [2 - x, y, z, id])),
   arrVector('quarry-charge-plus-mirrored-z', 'Quarry Charge+ mirrored across Z: the same arrangement as the recipe.', B.QUARRY_PLUS_RECIPE.map(([x, y, z, id]) => [x, y, 2 - z, id])),
+  arrVector('hullplate', 'Hullplate\'s recipe (§8.18): three full layers of 3 by 3, Gridstone, Ferrovein, Umberslate from the bottom up.', B.MATERIAL_RECIPES[0].cells),
+  arrVector('hullplate-upside-down', 'Hullplate upside down, Umberslate at the bottom: a different arrangement; it compiles nothing.', B.MATERIAL_RECIPES[0].cells.map(([x, y, z, id]) => [x, 2 - y, z, id])),
+  arrVector('hullplate-bulk', 'Bulk Hullplate (§8.18): the same three layers, 6 by 6.', B.MATERIAL_RECIPES[1].cells),
+  arrVector('chromeblade', 'Chromeblade\'s recipe (§8.18): three full layers of 3 by 3, Frostshale, Ferrovein, Rimeglass.', B.MATERIAL_RECIPES[2].cells),
+  arrVector('darkglass', 'Darkglass\'s recipe (§8.18): a column, Canopy glass, Cinderrock, Canopy glass.', B.MATERIAL_RECIPES[3].cells),
+  arrVector('strut', 'Strut\'s recipe (§8.18): a column of three Ferrovein.', B.MATERIAL_RECIPES[4].cells),
+  arrVector('strut-flat', 'Three Ferrovein in a row along X: a different arrangement; it compiles nothing.', B.MATERIAL_RECIPES[4].cells.map(([x, y, z, id]) => [y, x, z, id])),
+  arrVector('coil', 'Coil\'s recipe (§8.18): a column, Cobaltine, Cinderrock, Cobaltine.', B.MATERIAL_RECIPES[5].cells),
+  arrVector('thruster', 'Thruster\'s recipe (§8.18): a Glowcore with a Coil (made block 68) on each of its six faces.', B.MATERIAL_RECIPES[6].cells),
+  arrVector('lens', 'Lens\'s recipe (§8.18): a column, Canopy glass, Prismite, Canopy glass.', B.MATERIAL_RECIPES[7].cells),
+  arrVector('mossweave', 'Mossweave\'s recipe (§8.18): a full layer of 3 by 3 Umberslate under a full layer of 3 by 3 Mossveil.', B.MATERIAL_RECIPES[8].cells),
+  arrVector('mossweave-upside-down', 'Mossweave upside down, Mossveil under Umberslate: a different arrangement; it compiles nothing.', B.MATERIAL_RECIPES[8].cells.map(([x, y, z, id]) => [x, 1 - y, z, id])),
   arrVector('one-gridstone', 'A single Gridstone: the shortest encoding, 28 bytes.', [[0, 0, 0, G]]),
   arrVector('L', 'Four Ferrovein in an L in the XZ plane: three along X, one more along Z at the +X end.', L),
   arrVector('L-turned', 'The L turned a quarter turn about Y: a different key (§3.1).', Lturned),
@@ -105,6 +117,10 @@ check(hex(B.encodeArrangement(B.arrangementFrom(B.MISSILE_BATTERY_RECIPE.map(([x
 const qcp = arrangements.find((a) => a.name === 'quarry-charge-plus')
 check(arrangements.find((a) => a.name === 'quarry-charge-plus-mirrored-x').lookup !== qcp.lookup, 'Quarry Charge+ mirrored across X differs')
 check(arrangements.find((a) => a.name === 'quarry-charge-plus-mirrored-z').lookup === qcp.lookup, 'Quarry Charge+ mirrored across Z is the same')
+const vec = (n) => arrangements.find((a) => a.name === n)
+check(vec('hullplate-upside-down').lookup !== vec('hullplate').lookup && vec('strut-flat').lookup !== vec('strut').lookup && vec('mossweave-upside-down').lookup !== vec('mossweave').lookup, 'a material\'s recipe has one way up')
+check(B.readPrize(B.MATERIAL_RECIPES[8].prize, true)?.count === 12 && B.readPrize(B.MATERIAL_RECIPES[8].prize, false) === null, 'a block prize only from a game recipe')
+check(B.readPrize({ type: 'block', block: 1 }, true) === null && B.readPrize({ type: 'block', block: 197 }, true) === null && B.readPrize({ type: 'block', block: 64 }, true)?.count === 1, 'a block prize is a made block only')
 const SAME = ['quarry-charge-mirrored-z', 'aurora-turned', 'swarm-pod-mirrored-x', 'quarry-charge-plus-mirrored-z']
 check(new Set(arrangements.filter((a) => !SAME.includes(a.name)).map((a) => a.lookup)).size === arrangements.length - SAME.length, 'every other lookup differs')
 check(B.readPrize(B.GAME_RECIPES[1].prize, true)?.count === 7 && B.readPrize(B.GAME_RECIPES[1].prize, false) === null, 'a tool prize only from a game recipe')

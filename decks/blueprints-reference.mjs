@@ -86,7 +86,24 @@ export const QUARRY_PLUS_RECIPE = [
   ...PLUS_LAYERS.flatMap((l, y) => l.flatMap((id, i) => (id ? [[i % 3, y, Math.floor(i / 3), id]] : []))),
   ...QUARRY_CHARGE_RECIPE,
 ]
-// The game recipes (§8.4): the only blueprints whose prize may be a tool.
+// The materials' recipes (§8.18): each yields made blocks (DECK-0009 §2.3). Full layers from y = 0 up, or a column.
+const layersOf = (ids, wide) => ids.flatMap((id, y) => Array.from({ length: wide * wide }, (_, i) => [i % wide, y, Math.floor(i / wide), id]))
+const columnOf = (ids) => ids.map((id, y) => [0, y, 0, id])
+export const MADE_MIN = 64                         // made block ids (DECK-0009 §2.3)
+export const MADE_MAX = 191
+export const MATERIAL_RECIPES = [
+  { name: 'hullplate', cells: layersOf([1, 40, 2], 3), prize: { type: 'block', block: 64, count: 8 } },
+  { name: 'hullplate-bulk', cells: layersOf([1, 40, 2], 6), prize: { type: 'block', block: 64, count: 40 } },
+  { name: 'chromeblade', cells: layersOf([6, 40, 10], 3), prize: { type: 'block', block: 65, count: 4 } },
+  { name: 'darkglass', cells: columnOf([14, 7, 14]), prize: { type: 'block', block: 66, count: 3 } },
+  { name: 'strut', cells: columnOf([40, 40, 40]), prize: { type: 'block', block: 67, count: 3 } },
+  { name: 'coil', cells: columnOf([41, 7, 41]), prize: { type: 'block', block: 68, count: 3 } },
+  { name: 'thruster', cells: [[1, 1, 1, 42], [0, 1, 1, 68], [2, 1, 1, 68], [1, 0, 1, 68], [1, 2, 1, 68], [1, 1, 0, 68], [1, 1, 2, 68]], prize: { type: 'block', block: 69, count: 1 } },
+  { name: 'lens', cells: columnOf([14, 8, 14]), prize: { type: 'block', block: 70, count: 3 } },
+  // Compiles only where every one of its cells is changed (§8.18): the ground makes this shape by itself.
+  { name: 'mossweave', cells: layersOf([2, 4], 3), prize: { type: 'block', block: 71, count: 12 }, changedOnly: true },
+]
+// The game recipes (§8.4): the only blueprints whose prize may be a tool or a made block.
 export const GAME_RECIPES = [
   { name: 'compiler', cells: COMPILER_RECIPE, prize: { type: 'tool', tool: 'compiler' } },
   { name: 'quarry-charge', cells: QUARRY_CHARGE_RECIPE, prize: { type: 'tool', tool: 'quarry-charge', count: 7 } },
@@ -95,6 +112,7 @@ export const GAME_RECIPES = [
   { name: 'missile', cells: MISSILE_RECIPE, prize: { type: 'tool', tool: 'missile', count: 50 } },
   { name: 'missile-battery', cells: MISSILE_BATTERY_RECIPE, prize: { type: 'tool', tool: 'missile', count: 400 } },
   { name: 'quarry-charge-plus', cells: QUARRY_PLUS_RECIPE, prize: { type: 'tool', tool: 'quarry-charge-plus', count: 7 } },
+  ...MATERIAL_RECIPES,
 ]
 
 // ---------- primitives ----------
@@ -422,16 +440,21 @@ export function readCard(card) {
 export const viewOk = (v) => typeof v === 'string' && v.length <= VIEW_MAX_CHARS && DATA_URI.test(v)
 
 // Reading a prize once opened (§5.5). fromGameRecipe: whether it came from the client's own copy of a
-// game recipe (§8.4); a tool prize from any record a relay or a card gave is not honoured. Returns a
+// game recipe (§8.4); a tool or a block prize from any record a relay or a card gave is not honoured. Returns a
 // short description, or null for one this reader cannot read (it still keeps it).
 export function readPrize(prize, fromGameRecipe = false) {
   if (!prize || typeof prize !== 'object') return null
-  if (prize.type === 'tool' && !fromGameRecipe) return null
+  if ((prize.type === 'tool' || prize.type === 'block') && !fromGameRecipe) return null
   if (prize.type === 'sno' && prize.payload && typeof prize.payload === 'object') return { type: 'sno', name: prize.payload.name ?? null }
   if (prize.type === 'tool' && TOOLS.includes(prize.tool)) {
     const count = prize.count === undefined ? 1 : prize.count
     if (!Number.isInteger(count) || count < 1) return null
     return { type: 'tool', tool: prize.tool, count }
+  }
+  if (prize.type === 'block' && Number.isInteger(prize.block) && prize.block >= MADE_MIN && prize.block <= MADE_MAX) {
+    const count = prize.count === undefined ? 1 : prize.count
+    if (!Number.isInteger(count) || count < 1) return null
+    return { type: 'block', block: prize.block, count }
   }
   return null
 }
