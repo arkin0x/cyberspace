@@ -5,7 +5,7 @@ Title: Sprites
 Status: Draft
 Mandatory: no
 Created: 2026-12-17
-Last updated: 2026-12-21
+Last updated: 2026-12-25
 Requires: `CYBERSPACE_V2.md` §2.2 and §2.3 (coordinates), §4.4 and §4.5 (LCA height, aligned regions), §5.2 (terrain `K`), §8 (the movement chain, for sightings), §10 (sector tags, for finding sightings); DECK-0001 §2.5 (header times only from verified headers); DECK-0008 §4.1 (the clock), §4.2 (median time past) and §5.1 (fixed-point arithmetic and the sine table); DECK-0009 §2.2 and Terms (chunks, the cube of 8, hardness).
 
 ---
@@ -23,6 +23,8 @@ A traveller's home may be 512 chunks away, and finding the ones near you is stil
 A sprite is one thing even when it is a swarm: its genome says how many lights it shows, and the lights flock around its centre with boids. The centre is exact and shared. The flocking is look, not fact.
 
 A **sighting** is a chain action that stood within sight of a sprite at the action's own time. Anyone can check one from public data. The **first** sighting of a sprite is derived from the chains that already exist: the earliest sighting wins, and nobody posts a claim.
+
+**The revision of 2026-12-25** adds seasonal visitors, the landfall swarm, wall dwellers and trail followers, kinds within each family, and reactions that each player draws for themselves (rulings 17 to 20). Only trail followers and reactions read players' events, and both are local detail: no fact of this DECK reads them.
 
 **This revision (2026-12-21)** replaces the ladder of thirteen classes, each half as often met as the one below, with travellers and residents (rulings 14 to 16). The DECK is still a draft. Nearly every sprite of the earlier drafts is gone (§4.3).
 
@@ -67,6 +69,10 @@ Each of these holds everywhere in this DECK. The rounds named in rulings 1 to 8 
 14. **Class and rarity do not go together** (arkinox, 2026-12-21): "almost every one ive seen is a class 3 or 4 ... i dont think the rarity and the class should correlate. i want an equal distribution of higher class sprites. in fact, if all sprites were long range travelers, that itself would make them seem more rare and fleeting than even adjusting their overall rarity ... id rather see more that are traveling around a chunk and between chunks and long distances, not essentially stationary ones" (§3.1, §3.6, §3.8).
 15. **Mostly travellers, and a few that stay** (arkinox, 2026-12-21, choosing between options): "Yes, a few: mostly travellers, plus a few small ones that stay in one place." (§3.3, §3.4).
 16. **Currents, met "now and then"** (arkinox, 2026-12-21). Of three designs he chose shared currents, and of three settings described by what a player meets (often, now and then, rare) the middle one, "now and then": standing still about one on a phone's screen every 20 minutes, walking every 7 (§3.6). It takes the place of ruling 13 and of his ruling of 2026-12-20, which was held and never reached this DECK: "32x rarer. i dont think you should have one in view at all times. they need to feel more rare".
+17. **Every remaining sprite idea, and kinds to find** (arkinox, 2026-12-25): "let's finish shipping all of the remaining sprite ideas." and "and having different kinds to find". Seasonal visitors (§3.9), the landfall swarm (§3.10), wall dwellers (§3.11), trail followers (§3.12) and kinds within families (§3.13). The landfall swarm and wall dwellers were promised their own revisions by ruling 12; this is it.
+18. **Reactions are local** (arkinox, 2026-12-25): "i think the ideas of being able to interact with sprites will really make them more interesting", and "reactions are unique to the people who observe them, not a global state". Every reaction is drawn on top of the agreed path; the card, WATCH, sightings and firsts read the agreed path (§6.1).
+19. **Feeding** (arkinox, 2026-12-25, choosing the recommended option): fed when the player's own hops land within 32 gibsons in 3 of 6 consecutive blocks; it follows for 12 blocks after the last feeding hop; at most 3 followers, the last to join winning; drawn for the feeder and for anyone holding the feeder's hops (§6.1).
+20. **Temperament and herding** (arkinox, 2026-12-25, choosing the recommended option): genome byte 18 splits sprites into thirds, shy, curious and ignoring; herding pushes up to 3 chunks and lets go over about 5 minutes; fast travellers fall into formation with a player flying alongside, and the landfall swarm does not react (§6.1).
 
 ---
 
@@ -98,7 +104,7 @@ Each of these holds everywhere in this DECK. The rounds named in rulings 1 to 8 
 
 The design talk of 2026-12-14 drew one line for making cyberspace more engaging: **the protocol can have geology, but no authors.** Geology is anything that follows from the coordinates themselves: deterministic, the same for everyone, computable by anyone and owned by no one. Terrain `K`, the rare bands and the Bitcoin landfalls are geology already. Content from a privileged key, events a server runs and quests someone has to host are on the other side of the line.
 
-Sprites are the one kind of life that sits wholly on the geology side. They read coordinates, terrain and Bitcoin headers, and nothing a person chose. That is why they need no event, no key and no server, why they cost nothing to store, and why every client agrees on them without talking to any other. It is also what they give up: a sprite cannot be written, owned, fed, tamed or bred. Life that people write is **animals** (SEEDO plus THERMO, DECK-0012); life that people run is **agents**; independent AIs are **Oni**.
+Sprites are the one kind of life that sits wholly on the geology side. They read coordinates, terrain and Bitcoin headers, and nothing a person chose. That is why they need no event, no key and no server, why they cost nothing to store, and why every client agrees on them without talking to any other. It is also what they give up: a sprite cannot be written, owned, tamed or bred. Feeding and herding (§6.1) are drawn by each player for themselves on top of the agreed path, and move nothing anyone else must agree on. Trail followers (§3.12) read where people travel, so they are the one population that is local detail rather than geology. Life that people write is **animals** (SEEDO plus THERMO, DECK-0012); life that people run is **agents**; independent AIs are **Oni**.
 
 The goal is the one from the talk, something interesting on the horizon, kept rare enough that each sighting feels special (ruling 16). Now and then something crosses your view: a slow drifter you can walk beside, or a streak that is gone in seconds. A few small lights stay where they are, most of them in the bright hearts of nebulas, for those who come back to them.
 
@@ -127,8 +133,18 @@ The goal is the one from the talk, something interesting on the horizon, kept ra
 | `T_HABITAT` | `[1, 1, 1, 1, 1, 2, 2, 4, 4]` | travellers: odds multiplier by hardness at home (§3.8) |
 | `T_SIGHT` | `192` gibsons | how far off a traveller is within sight, on every axis (§8.1) |
 | `LIGHTS` | `[1, 1, 2, 3, 5, 8, 13, 21]` | number of lights by the top three bits of genome byte 4 (§3.5) |
+| `VISITOR_DOMAIN` | ASCII `CYBERSPACE_SPRITE_VISITOR_DRAFT` | hash domain of a visitor's roll and genome, and of a season's kind (§3.9) |
+| `V_ODDS_SHIFT` | `13` | a home cell holds a season's visitor on a given lane with odds `2^-V_ODDS_SHIFT` on ordinary ground (§3.9) |
+| `SWARM_DOMAIN` | ASCII `CYBERSPACE_SPRITE_LANDFALL_DRAFT` | hash domain of the landfall swarm's genome (§3.10) |
+| `SWARM_LOOK_BACK`, `SWARM_SIGHT` | `48`, `512` gibsons | how far down a reader looks for the newest landfall, and how far off the swarm is within sight (§3.10) |
+| `WALL_DOMAIN` | ASCII `CYBERSPACE_SPRITE_WALL_DRAFT` | hash domain of a wall patch's roll, genome and targets (§3.11) |
+| `WALL_MIN_HEIGHT`, `PATCH_BITS`, `W_ODDS_SHIFT`, `WALL_SIGHT` | `8`, `7`, `8`, `256` gibsons | the lowest wall a dweller lives on, a patch's height, one patch in `2^8` holds one, and how far off one is within sight (§3.11) |
+| `TRAIL_DOMAIN` | ASCII `CYBERSPACE_SPRITE_TRAIL_LOCAL` | hash domain of a trail follower's roll, from its leg's event id: local detail (§3.12) |
+| `TRAIL_LEG_BITS`, `TRAIL_CHUNK_BITS`, `TRAIL_BUSY` | `20`, `10`, `3` | the longest leg, the chunk a busy route is counted in, and how many legs make it busy (§3.12) |
 
 **The domain strings.** They end in `_DRAFT`, as DECK-0008 §9 does for a construction that is not ratified, so that nothing built on this DECK can be mistaken for the final form. Ratifying it gives them `_V1` names and new golden vectors. After that, any change to a constant, a byte position or a formula of this DECK MUST come with new domain strings, as `CYBERSPACE_V2.md` §5.2 requires of terrain.
+
+**Visitors, the swarm and wall dwellers (2026-12-25)** are new populations with strings of their own, so they touch no resident's or traveller's dice. The trail followers' string ends in `_LOCAL`, not `_DRAFT`: it is local detail and never ratified as a fact everyone agrees on (§3.12).
 
 **Why this revision keeps two and adds two.** The rule above binds from ratification, and this DECK is not ratified, so the change of 2026-12-21 does not by itself call for new names. What decides is whether a name would come to mean two things. For residents it does not: the preimages, the byte positions and every formula of their existence and movement are as they were, and only the threshold is lower. Every resident of this revision was a sprite of the earlier drafts, with the same id, genome and path. So `RESIDENT_DOMAIN` and `STEP_DOMAIN` stay, as they stayed when `ODDS_SHIFT` first came in (2026-12-19). Travellers are a new population with a new digest, a new genome layout and a new movement, so they have strings of their own (§3.5, Room to grow), and their dice are never a resident's dice.
 
@@ -283,6 +299,74 @@ Side and family follow from the hardness at home, by the rules of §3.4 and §3.
 
 **What travellers do not do.** They do not graze, and the ground they pass over changes nothing: a movement that everyone shares cannot read the ground under each of them.
 
+### 3.9 Seasonal visitors
+
+A **season** is a difficulty period: season `p` is the blocks `p × 2016` to `p × 2016 + 2015`. A **visitor** is here for one season and then leaves (ruling 17).
+
+**The roll.** For each season `p` and each lane `j` of the class-10 currents (the slowest), every home cell of §3.8 rolls once:
+
+```
+D = SHA256(VISITOR_DOMAIN || byte(j) || u32(p) || coord_bytes)
+```
+
+`u32(p)` is the season as an unsigned 32-bit big-endian integer and `coord_bytes` the home cell's base, as in §3.8. The class is not hashed: every visitor is class 10. The cell is the home of season `p`'s visitor on lane `j` when
+
+```
+roll < T_HABITAT[hardness] << (32 - V_ODDS_SHIFT)
+```
+
+with `roll` and `hardness` read as for a traveller. A reader MAY skip `K` for a roll at or above `2^21`.
+
+**What it is.** A visitor is a traveller of current `10.j` in every other way: its genome means what a traveller's does (§3.8), its home point is `D[8..16]`, and it moves on its current (§5.7 to §5.9). Its family is **visitor**, whatever its habitat.
+
+**When it is here.** A visitor is **here** while the block its glide is heading to, the `k` of §5.8, is in its season. Before that, nobody draws it and it is in nobody's sight; after it, it has left. Its id still names it (§4.4), and a reader that shows a visitor which has left SHOULD say so rather than draw it.
+
+**Its kind.** Every visitor of one season is of the season's kind (§3.13), picked by byte 0 of `SHA256(VISITOR_DOMAIN || u32(p))`.
+
+**Reading ahead.** The roll reads the season's number, not a block hash, so an id names its visitor with no header at all, as every other id does (§4.3). The cost is that next season's visitors, and where their homes are, can be worked out today. Where they will be still waits on blocks not yet mined (§12).
+
+### 3.10 The landfall swarm
+
+There is **one landfall swarm** in all of cyberspace. Every Bitcoin block is a landfall or a port (DECK-0001 §1): its merkle root's plane bit says which. A landfall's place is `landfallCoord(hash)` (DECK-0001), on Earth's surface in dataspace. The swarm is at the **newest landfall at or below** `k`, the block the residents' glide is heading to (§5.4), so it keeps the same clock as every resident. When a new block that is a landfall comes under `k`, the swarm leaves its old landfall and gathers at the new one; a port leaves it where it is.
+
+- **Looking back.** A reader looks down from `k` for at most `SWARM_LOOK_BACK = 48` blocks. If none of them is a landfall (odds about `2^-48`), there is no swarm until one is.
+- **Its genome.** `D = SHA256(SWARM_DOMAIN || id_bytes)`, with the `id_bytes` of §4.4. Nothing is rolled.
+- **Its place.** Its centre is the landfall's gibson. It does not glide: when it moves to a new landfall, a reader fades the old one out and the new one in, which is look.
+- **What it is.** Class 7 (no other sprite's), 21 lights, family **swarm**. Its body radius is `(128 + size) / 16` gibsons, 8 to 24 (§6). It is within sight within `SWARM_SIGHT = 512` gibsons on every axis of its landfall.
+- **It does not react** to anyone (§6.1).
+
+### 3.11 Wall dwellers
+
+The LCA wall at a coordinate `x` on an axis has height `tz(x) + 1`, where `tz` is the number of trailing zero bits (`CYBERSPACE_V2.md` §4.4). **Wall dwellers** live on walls of height `WALL_MIN_HEIGHT = 8` or more: the walls at the multiples of 128.
+
+- **Patches.** Each such wall is cut into squares `2^PATCH_BITS = 128` gibsons on a side along its other two axes. A patch's base is the wall's place on its axis and the square's low corner on the other two.
+- **The roll.** `D = SHA256(WALL_DOMAIN || id_bytes)`, with the `id_bytes` of §4.4, and `roll` the unsigned 32-bit big-endian integer of `D[0..3]`. The patch holds a dweller when `roll < 2^(32 - W_ODDS_SHIFT)`: one patch in 256. Terrain does not change the odds.
+- **Habitat.** `K` at the middle of the patch on the wall's plane gives its side, and nothing else.
+- **Lights and size.** It shows `min(21, LIGHTS[D[4] >> 5] + height - 8)` lights, so a taller wall's dweller has more. Its body radius is a traveller's, `(128 + size) / 64`, times `1 + min(8, height - 8) / 2`: up to five times as large on walls of height 16 or more.
+- **Movement.** It keeps the residents' clock and glide (§5.4, §5.5). Block `h` sends it to `T(h)`: on the wall's axis 0, so it is always on its wall; on each of the other two, in axis order, `u16 × 2^PATCH_BITS` sprite units from the patch's base, where `u16` is bytes `2i` and `2i + 1` of `SHA256(WALL_DOMAIN || id_bytes || block hash)`, big-endian. It never leaves its patch.
+- **Sight.** Within `WALL_SIGHT = 256` gibsons on every axis of its centre. Class 6 (no other sprite's), family **wall**.
+
+### 3.12 Trail followers (local detail)
+
+**Trail followers** live on busy routes. Unlike every other sprite here they read players' events, so they are **local detail**: two readers that hold different events may draw different ones, and no rule of this DECK reads them.
+
+- **Legs.** A leg is a hop or a sidestep on a movement chain (`CYBERSPACE_V2.md` §8): from where the chain stood before it to where it put the identity, in one plane, created in the last day, and no longer than `2^TRAIL_LEG_BITS` gibsons on any axis. A reader takes legs only from the public chains it already holds: its player's own and those it has read of people nearby.
+- **Busy.** A route is busy where `TRAIL_BUSY = 3` or more held legs land in one chunk of `2^TRAIL_CHUNK_BITS` gibsons, in one plane. A leg held twice counts once.
+- **The roll.** On a busy route each leg rolls from `SHA256(TRAIL_DOMAIN || its event id)`: one in 4 has a follower.
+- **Movement.** It runs its leg end to end and back by the wall clock, resting a quarter of a run at each end, at a pace and phase from its genome. It reads no block.
+- **No id.** A follower has no id anyone can look up or share, no bookmark and no WATCH; it is never a sighting or a first (§8). A reader MAY record that its player has seen the kind. It MUST NOT write, send or publish anything about a follower.
+- **Honest by construction.** Everything a follower is comes from signed public events and the wall clock, so any two readers holding the same legs draw the same followers in the same places at the same moment. A reader SHOULD tell its player, in its own words, that someone who has heard of other hops may see others.
+
+### 3.13 Kinds
+
+Every sprite has a **family**, from the rules above (drifter, nebula flock and core sprite by habitat, §3.5; visitor, swarm, wall and trail by population), and within the family a **kind**: what it is, the entry a codex lists and the body a reader draws (ruling 17).
+
+A family has a table of kinds. Each kind has a weight, a whole number of 1 or more, and MAY ask for a habitat: a side, a range of hardness or a range of classes. The kinds of a family whose habitat fits the sprite deal out the 256 values of its **pick byte** in table order, by weight: with fitting weights summing to `W`, the pick byte `b` selects the kind in whose share `floor(b × W / 256)` falls. Every family has one kind that asks for no habitat, so every sprite has a kind.
+
+The pick byte is genome byte 24, `lineage` (ruling 12), for every sprite but a visitor, whose kind is its season's (§3.9). A kind is look: it moves no sprite and changes which exist nowhere.
+
+The table is not fixed in this draft: one placeholder kind per family stands until the designed kinds are ruled. Until ratification a change to the table may change a sprite's kind, never where it is; from ratification a new kind is a new revision.
+
 ---
 
 ## 4. The sprite id and bookmarks (normative)
@@ -320,6 +404,20 @@ About 1 in 2,048 of the old class 3 and 4 sprites on ordinary ground is still he
 **A bookmark whose sprite is gone (SHOULD).** A reader keeps the entry, marked as gone, with the distance it had last worked out. It does not draw the sprite, does not count the entry toward any limit on bookmarks, and never deletes it unasked: only the player removes it.
 
 **WATCH (non-normative).** A bookmark stores the text id, when it was made, the block then, and where the sprite was then. From the id any client computes the sprite's look, where it is now, how far away it is, and the path it has taken since. For a traveller the path is its current's, moved to its own home: straight glides, one a block, about 340 gibsons each for class 10 and 10,900 for class 15. A bookmark can be shared as `https://www.onosendai.tech/C/<base>?sprite=<n>` or `?sprite=<n>.<j>`: the path opens the base coordinate in any reader (`CYBERSPACE_V2.md` §2.6, An https fallback), and the query is ONOSENDAI's own switch that turns the view onto the sprite. A reader that ignores the switch opens a traveller's home, where the traveller most likely is not. A plain `cyberspace:<base>` link cannot carry the class at all, because §2.6 defines no parameter; carrying it would be a change to §2.6 (§13).
+
+### 4.4 Visitors, the landfall swarm and wall dwellers
+
+| Sprite | `id_bytes` | Text | Valid when |
+|---|---|---|---|
+| Visitor | `byte(10) \|\| byte(j) \|\| u32(p) \|\| coord_bytes`, 38 bytes | `<base>:v<p>.<j>` | `j` from 0 to 7, `p` under `2^32`, the base a home cell's |
+| Landfall swarm | `coord_bytes(landfall) \|\| u32(h)`, 36 bytes | `<landfall>:L<h>` | the base is a place in dataspace |
+| Wall dweller | `byte(64 + axis) \|\| coord_bytes`, 33 bytes | `<base>:W<axis>` | `axis` 0, 1 or 2 for X, Y and Z; the base's coordinate on that axis a nonzero multiple of 128 and its others multiples of 128 |
+
+The lengths and first bytes keep every id's bytes apart from every other's. A visitor's digest hashes its `id_bytes` without the class byte (§3.9). Numbers are written in decimal as in §4.1.
+
+A swarm's id names the swarm that was at that landfall. A reader that holds block `h`'s header MUST check that `h` is a landfall and that the id's base is `landfallCoord` of `h`'s hash, and treats an id that fails either as naming no sprite. Until it holds the header it says it does not know yet. A codex lists the swarm once, whichever landfalls it was seen at.
+
+Trail followers have no ids (§3.12).
 
 ---
 
@@ -505,6 +603,24 @@ P[a] = H[a] + O[a]
 
 **Colour.** Blue and red sprites take the colours of the nebulas ONOSENDAI draws, at the tier of their habitat hardness, and pale sprites a cool white; `hue` picks a shade within that side. Lights are glowing points with a soft halo, never furry, never solid: the design page asks that sprites read as light and code.
 
+### 6.1 Reactions: drawn on top (rulings 18 to 20)
+
+Sprites react to players, and every reaction is **look**: drawn by each reader on top of the sprite's agreed path, for the people who see it, and never a global state (ruling 18). A sprite's card, its WATCH, every sighting and every first read the agreed path of §5 and nothing here. The landfall swarm does not react. A wall dweller's reactions keep it on its wall's plane.
+
+**Temperament.** Genome byte 18 gives it: `floor(D[18] × 3 / 256)` is 0 for **shy**, 1 for **curious** and 2 for one that **ignores** players.
+
+**Herding.** A shy sprite drifts away from a player near it, and a curious one drifts toward them. A reader pushes or pulls a sprite at most 3 chunks from its agreed centre, and lets it drift back over about 5 minutes once nobody is near. A player can drive a shy flock this way (ruling 20).
+
+**Feeding.** A sprite is **fed** by a player when that player's own hops land within 32 gibsons of its agreed centre in 3 of 6 consecutive blocks, by the clock its glide keeps. It then **follows** that player, drawn trailing them, until 12 blocks after the last feeding hop (ruling 19). Following is drawn on the feeder's screen and on any reader that holds the feeder's hops, so it is local detail in the sense of §3.12: a reader holding other hops may not see it.
+
+**Formation.** A traveller is fast, so it reacts while a player is flying: flying alongside a curious one, near its heading, draws it into formation; a shy one peels away. It lets go when the player turns hard or stops (ruling 20).
+
+**At most three.** A player has at most 3 followers at once, fed and in formation together. A fourth takes the place of the one that has followed longest: the last to join wins (ruling 19).
+
+**Afterburner.** While a player's afterburner is on, their followers scatter outward; when it goes off they drift back over a few seconds, each after its own delay from its genome.
+
+**What reacts to what.** A reader reacts to its own player's position at once, and to other players from their published actions, one action behind. Nothing a reaction does is written, sent or published.
+
 ---
 
 ## 7. Finding the sprites near a place (normative for what counts, non-normative for cost)
@@ -584,7 +700,7 @@ Sprites read the ground in these places, each already defined:
 
 Sprites never change `K`, a hop's cost, a proof, the chain or any rule of the base protocol. They are read from the ground and drawn over it.
 
-**Not in this DECK, by the ruling.** The design page's earlier rounds also proposed **trail-followers** that appear where public hops pass, and sprites that **react** to hops. Both read players' events, which are neither terrain nor block time, and two readers with different relays would disagree about them. They are left out. A **landfall swarm** circling the newest Bitcoin landfall reads only block data, and **wall dwellers** gathering on high walls read only coordinates, so both could be added later without breaking the ruling, each as its own revision (ruling 12, §13).
+**Players' events, as local detail.** **Trail followers** (§3.12) and **reactions** (§6.1) read players' events, which are neither terrain nor block time, and two readers with different relays may disagree about them. So no fact of this DECK reads them: they are drawn by each reader for its own player, never written or sent, and never a sighting, a first or a bookmark (rulings 17 and 18). The **landfall swarm** (§3.10) reads only block data, and **wall dwellers** (§3.11) only coordinates, so they keep ruling 1 whole.
 
 ---
 
@@ -642,7 +758,8 @@ Single values for a quick check:
 ## 12. Security and fairness considerations
 
 - **Nobody can make, move or remove a sprite.** Everything is a hash of a place or of a Bitcoin block. A miner could grind a block hash to steer one block's targets, at the cost of discarding valid blocks (DECK-0001 §9.4 makes the same argument for landfalls); the result is one glide of one resident or one current, which buys nothing.
-- **Knowing the future.** A target is known once its block is mined, about six hours of sprite time before the sprite gets there. A player can therefore know where a sprite will be and go there. That is reading the weather, and it is allowed: a sighting still costs real movement.
+- **Knowing the future.** A target is known once its block is mined, about six hours of sprite time before the sprite gets there. A player can therefore know where a sprite will be and go there. That is reading the weather, and it is allowed: a sighting still costs real movement. **Next season's visitors can be worked out today** (§3.9): which cells will be their homes, and their genomes. Where they will be still waits on blocks not yet mined.
+- **Local detail.** Trail followers and reactions (§3.12, §6.1) come from events a reader happens to hold. Publishing many hops can make followers appear where they did not, for those who read them; it moves no sprite anyone agrees on, and nothing rests on it.
 - **Firsts read `created_at` (non-normative).** `decks/README.md` asks a game-mechanic DECK never to let `created_at` decide a game verdict. This DECK is not a game: a first is a codex record, and no rule, cost or ranking of play reads it. A game that wanted to rank players by sprite firsts would need a Bitcoin-anchored time instead, and would define it itself (§13).
 - **Backdating a first.** `created_at` is whatever the signer writes. A newcomer could build a chain with old `created_at` values and stand where a sprite was, since past positions are exactly computable. The owner ruled on 2026-12-14 that backdating is not a concern for firsts: the whole chain must validate and its work is real, so faking is an ordeal for little gain. Sprites add nothing to that argument except that the target is known exactly.
 - **Relays.** Firsts depend on which actions a reader can fetch. A first can only move earlier as more are found (§8.3); two readers with different relays may show different firsts until they see the same events.
@@ -656,14 +773,15 @@ Single values for a quick check:
 
 1. **The name.** Ruled 2026-12-19 (arkinox): **sprites**.
 2. **DECK or client-only.** Answered by this DECK: firsts and bookmarks are only meaningful if every client computes the same positions.
-3. **New families.** Ruled for later (arkinox, 2026-12-17). Landfall swarms (block data only) and wall dwellers (coordinates only) fit the ruling; each will be its own revision with its own domain strings, and touches no resident defined here. Subdividing the three habitat families, for example into twenty kinds of drifter, reads `lineage` (§3.5) and moves no sprite. Travellers (2026-12-21) are the first population added this way.
-4. **Reactions to hops.** Left out by the ruling (§9). If ever wanted, only as look: never part of the centre, a sighting or a first.
-5. **Seasonal visitors.** Round 6 mentioned rare sprites that appear for one difficulty period. They would need a roll that reads the period's first block, which the ruling allows (block time), but they would not be permanent and could not be bookmarked for long.
+3. **New families.** Ruled for later (arkinox, 2026-12-17), and added on 2026-12-25 (ruling 17): landfall swarms (§3.10) and wall dwellers (§3.11), each with its own domain strings, touching no resident or traveller. Subdividing the families into kinds reads `lineage` (§3.5, §3.13) and moves no sprite. Travellers (2026-12-21) were the first population added this way.
+4. **Reactions to hops.** Added as look on 2026-12-25 (rulings 18 to 20, §6.1): never part of the centre, a sighting or a first.
+5. **Seasonal visitors.** Added on 2026-12-25 (§3.9). Their roll reads the season's number rather than its first block, so an id names its visitor with no header; the cost is that next season's visitors can be worked out today (§12). A visitor's id names it for ever, and a reader says when it has left.
 6. **Firsts by kind.** World firsts per codex kind are not derivable (§8.4). A per-kind first could be defined over a bounded area (for example, the first of a kind within a landfall's neighbourhood), or left personal.
 7. **A class in a cyberspace link.** `cyberspace:` links can carry no parameter (`CYBERSPACE_V2.md` §2.6). Sharing a sprite as a link that every reader understands needs a parameter defined there, so that readers that ignore it still open the place.
 8. **The dials.** `T_ODDS_SHIFT` is how rare travellers are: one more halves them, and two either way is the next of the settings the owner chose between (ruling 16). `ODDS_SHIFT`, `HABITAT`, `T_HABITAT`, `LANES`, `BEAT`, `LIGHTS`, the reach range, `CANDIDATES`, `LAG` and the sight distances are tunable too. A change to any of them after ratification is a new revision with new domain strings, because it moves sprites or changes which exist. Until then it may keep the strings, on the terms of §2.
 9. **Ranked firsts.** If a game ever ranks players by sprite firsts, it needs a Bitcoin-anchored time for a sighting rather than `created_at` (§12).
 10. **Classes 5 to 9.** Unused. A traveller that keeps to a chunk or a few would be all but still at one glide a block, so giving them riders needs a faster step of their own.
+11. **The kinds.** The table of kinds (§3.13) holds one placeholder per family until the designed kinds are ruled.
 
 ---
 
@@ -698,6 +816,12 @@ The rulings left these open. Rows 1, 4, 6 and 18 were ruled (rulings 10 to 13), 
 | 23 | The travellers' clock | median time past as residents; or the mean of several medians | **the mean of 13**: no flashes on quick blocks |
 | 24 | Body and sight of a traveller | doubling with the class; or one size and one distance | **one size, 2 to 6 gibsons in radius, and 192 gibsons** |
 | 25 | A bookmark whose sprite is gone | drop it; keep drawing the old sprite for its owner only; keep the entry marked as gone (§4.3) | **keep it marked as gone** |
+| 26 | A visitor's roll (2026-12-25) | the season's number; or the season's first block hash | **the number**: an id names its visitor with no header, as every id does; next season can be read ahead (§12) |
+| 27 | The landfall swarm's clock | the residents' glide block; the clock height; the steady clock | **the residents' glide block**, so it keeps time with every resident, six hours behind |
+| 28 | Wall dwellers' walls and odds | height 8 or more, patches of 128, one in 256; or taller walls only | **as written**: a dweller every few walls of 128, larger and brighter on taller ones |
+| 29 | Trail followers' busy route | 3 legs in a chunk of 1,024 gibsons in a day, 1 in 4 legs | **as written**, low while few people travel; tunable, being local |
+| 30 | The follower cap | fed and formation counted together, last to join wins; or separate caps | **together**: one rule, at most 3 lights trailing anyone |
+| 31 | A wall dweller's reactions | free; or kept on its wall's plane | **on its wall**: it never leaves its wall in anyone's view |
 
 ---
 
@@ -705,4 +829,5 @@ The rulings left these open. Rows 1, 4, 6 and 18 were ruled (rulings 10 to 13), 
 
 - `decks/sprites-reference.py`: the reference arithmetic for residents, currents, travellers, the search and sightings, and the generator of `decks/sprites-vectors.json` (§11).
 - `decks/sprites-encounters.py`: how often a player meets one (§3.6), measured with it.
-- ONOSENDAI draws the sprites of the 2026-12-19 draft, lists them in its codex and lets a player WATCH them. It does not have this revision yet.
+- ONOSENDAI draws the sprites of the 2026-12-19 draft, lists them in its codex and lets a player WATCH them. It does not have the 2026-12-21 revision yet.
+- ONOSENDAI's draft pull requests for the 2026-12-25 additions: kinds and seasonal visitors (#1559), the landfall swarm (#1564), wall dwellers (#1567) and trail followers (#1569). Reactions follow.
