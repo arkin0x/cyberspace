@@ -144,6 +144,26 @@ const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [20.5, 16.5, 16.5], 
   .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuter).toFixed(12)) }))
 const audioGainsDefault = [[16.5, 16.5, 16.5], [17, 16.5, 16.5], [17.5, 16.5, 16.5], [20.5, 16.5, 16.5]]
   .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuterDefault).toFixed(12)) }))
+// DECK-0007 §4.1: the caps, the same wherever the source is in its region.
+// FADE START's cap F is half the region's space diagonal rounded down,
+// isqrt(3 * 4^H) >> 1 = floor(sqrt(3) * 2^(H-1)), in integers so that every
+// reader gets the same number; FADE END's cap E = max(F + 1, floor(11 F / 10)).
+function isqrt(n) {
+  if (n < 2n) return n
+  let x = n, y = (x + 1n) >> 1n
+  while (y < x) { x = y; y = (x + n / x) >> 1n }
+  return x
+}
+const fadeCap = (H) => isqrt(3n * (1n << BigInt(2 * H))) >> 1n
+const fadeEndCap = (H) => { const f = fadeCap(H); const t = (11n * f) / 10n; return t > f + 1n ? t : f + 1n }
+const audioCaps = [0, 1, 2, 3, 4, 5, 6, 9, 34, 85].map((H) => ({ height: H, fade_cap: String(fadeCap(H)), fade_end_cap: String(fadeEndCap(H)) }))
+// The same source with a `fade` and a `fade-end` of 100, both past their caps
+// at height 5 (27 and 29): read as 27 and 29. Each listener also carries the
+// loudness a reader that did not clamp would wrongly give.
+const audioFadeCapH5 = Number(fadeCap(5))
+const audioFadeEndCapH5 = Number(fadeEndCap(5))
+const audioGainsCapped = [[37.5, 16.5, 16.5], [38, 16.5, 16.5], [39, 16.5, 16.5], [39.5, 16.5, 16.5], [-16.5, 16.5, 16.5], [-20, 16.5, 16.5], [10.5, 16.5, 46]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioFadeCapH5, audioFadeEndCapH5).toFixed(12)), unclamped_gain: Number(gain(audioSource, listener, 100, 101).toFixed(12)) }))
 // DECK-0007 §4.1: the step, read back from a coordinate. k is the largest
 // integer from 1 to H with the coordinate, on every axis, a multiple of 2^k
 // plus 2^(k-1); 0 when there is none. Coordinates are decimal strings (they
@@ -343,7 +363,8 @@ console.log(JSON.stringify({
   comment: { plaintext: commentText, aes_nonce: hex(nonce12('comment')), event: comment },
   audio: {
     file_hex: audioFile.toString('hex'), file_key: hex(audioKey), file_nonce: hex(audioNonce), ciphertext_hex: audioCipher.toString('hex'), item: audioItem,
-    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { coordinate: audioSourceCoordinate, step: 2 ** placedStep(audioSourceCoordinate.map(BigInt), 5), outer: audioOuterDefault, samples: audioGainsDefault } },
+    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { coordinate: audioSourceCoordinate, step: 2 ** placedStep(audioSourceCoordinate.map(BigInt), 5), outer: audioOuterDefault, samples: audioGainsDefault }, capped: { fade: 100, fade_end: 100, radius: audioFadeCapH5, outer: audioFadeEndCapH5, samples: audioGainsCapped } },
+    caps: audioCaps,
     steps: audioSteps,
   },
   sealed_entries: {
