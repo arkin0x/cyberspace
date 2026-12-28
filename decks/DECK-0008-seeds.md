@@ -5,7 +5,7 @@ Title: Seeds
 Status: Draft
 Mandatory: no
 Created: 2026-11-10
-Last updated: 2026-11-15
+Last updated: 2026-12-17
 Requires: `CYBERSPACE_V2.md` §2 (coordinates), §4.7 (region integers, for tending), §5.2 (terrain `K`), §5.9 and §5.10 (residues and the re-roll attempt, for tending), §7.2 (region keys), §7.6 (the bag), §7.7 (contents), §8.6 (its event) and §10 (decimal tag values); DECK-0003 (SNO, the output format, and its built-in palette); DECK-0004 §3 (chests); DECK-0006 §2.2 (lineage); NIP-01, NIP-13, NIP-18, NIP-31, NIP-70; Bitcoin block headers and BIP-113 (median time past)
 
 ## Abstract
@@ -838,6 +838,8 @@ The decrypted payload is a JSON object:
 ## 10. Seeds and games (non-normative)
 
 SEEDO owns form, never behavior. A DNA reads its genes, its terroir, the clock and the block hashes, and nothing else: no game state, no movement chain, no events other than its own DNA and seed, no input, no network. A bloom is therefore the same for every reader and every game, and no game can make it depend on who is winning.
+
+Animals (DECK-0012) keep this true of the language. An animal DNA adds a `walk` line, which SEEDO grows as a second string by the same rules, and the walking turtle and the reactions that give it behaviour belong to DECK-0012, not to SEEDO.
 
 The Games DECK (DECK-0002, reserved) defines what entities do inside a virtual bracket. An entity MAY wear a bloom as its body, through a component that a future revision of the Games DECK would define: the component would name a DNA and a planting, and the game would draw the bloom where the entity stands. The game decides where the body goes and what it does; SEEDO decides only what it looks like and how it grows.
 

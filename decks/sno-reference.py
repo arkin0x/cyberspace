@@ -301,6 +301,11 @@ def validate(payload: Any, fetched_palette: Any = None) -> dict:
     # groups an editor reads, and group_counts() what a writer writes first.
     # They change nothing drawn, so nothing here rejects, and a malformed
     # group is ignored on its own.
+
+    # 24. origin is read, never validated (§1.21): drawn_origin() says which
+    # point of its gibson a hidden object is drawn from. Only the exact word
+    # "corner" counts; anything else is the center, as every object was drawn
+    # before the field existed, so nothing here rejects.
     return payload
 
 
@@ -600,6 +605,74 @@ def drawn_face(payload: dict) -> str:
 
 
 
+#: §1.21: the one word `origin` has. Anything else, absent included, is the center.
+ORIGIN_CORNER = "corner"
+
+
+def drawn_origin(payload: dict) -> str:
+    """§1.21: "corner" or "center", the point of its gibson a hidden object is drawn from.
+
+    Exactly the lowercase word "corner", else "center": absent, null, another
+    case, "centre", a word a later revision may add, a number, a boolean, an
+    array or an object. Never a rejection. A placed object, an avatar and an
+    item's model ignore the field; that is the caller's to apply.
+    """
+    return ORIGIN_CORNER if payload.get("origin") == ORIGIN_CORNER else "center"
+
+
+def origin_point(payload: dict, gibson: tuple[int, int, int]) -> tuple[Fraction, Fraction, Fraction]:
+    """§1.21: where in Cyberspace's axes the origin of an object hidden at `gibson` is drawn, in gibsons.
+
+    The center is (x + 1/2, y + 1/2, z + 1/2), every object before the field.
+    The corner is the gibson's low corner in Cyberspace's axes, (x, y, z), the
+    point the gibson's own coordinate names. Placing an object into Cyberspace
+    flips its Z (§2), so the gibson runs from it along the object's own +X, +Y
+    and -Z.
+    """
+    x, y, z = (Fraction(c) for c in gibson)
+    if drawn_origin(payload) == ORIGIN_CORNER:
+        return (x, y, z)
+    half = Fraction(1, 2)
+    return (x + half, y + half, z + half)
+
+
+def placed_point(payload: dict, gibson: tuple[int, int, int], p: tuple[Fraction, Fraction, Fraction]) -> tuple[Fraction, Fraction, Fraction]:
+    """§1.21 and §2: where the model point `p` (model units, from positions()) of an object hidden at `gibson` lands, in gibsons.
+
+    One model unit is 2^unit gibsons (§1.6), and the object's +Z is
+    Cyberspace's -Z (§2). Without `up` (§1.7); validate first.
+    """
+    ox, oy, oz = origin_point(payload, gibson)
+    k = Fraction(2) ** payload["unit"]
+    return (ox + p[0] * k, oy + p[1] * k, oz - p[2] * k)
+
+
+def part_point(parent: dict, gibson: tuple[int, int, int], offset: tuple[int, int, int], part: dict, p: tuple[Fraction, Fraction, Fraction]) -> tuple[Fraction, Fraction, Fraction]:
+    """§1.10 and §1.21: where the model point `p` of a part lands, for a parent hidden at `gibson`.
+
+    For a placement with no turn and a scale step of 0, at `offset` ticks in
+    the parent's frame. Only the parent's `origin` counts: a placed object
+    ignores its own (§1.21), so `part` is read for its unit and nothing else.
+    Validate both first.
+    """
+    k = Fraction(2) ** (part["unit"] - parent["unit"])
+    q = tuple(Fraction(offset[a], TICKS_PER_UNIT) + p[a] * k for a in range(3))
+    return placed_point(parent, gibson, q)
+
+
+def region_cut(payload: dict, base: int, height: int) -> tuple[Fraction, Fraction]:
+    """§1.12 and §1.21: the region cut on one axis, in gibsons, for a region of height `height` with base `base`.
+
+    Half a gibson outside the region's walls for an object drawn from the
+    center; the walls themselves for a "corner" object.
+    """
+    lo, hi = Fraction(base), Fraction(base + 2 ** height)
+    if drawn_origin(payload) == ORIGIN_CORNER:
+        return (lo, hi)
+    half = Fraction(1, 2)
+    return (lo - half, hi + half)
+
+
 #: §1.19: the longest group name a reader shows, in characters (Unicode code points).
 MAX_GROUP_NAME = 64
 #: §1.19: a reader stops reading groups once their members pass this many
@@ -811,18 +884,47 @@ def _motion(m: Any) -> tuple | None:
     return None
 
 
+#: §1.14 "Facing a path": the two ways a path's object may face its travel.
+PATH_FACES = ("path", "upright")
+#: The time a facing path takes to turn through a corner, in seconds, centred on the waypoint.
+PATH_TURN_SECONDS = Fraction(1, 2)
+
+
+def _face(m: Any) -> str | None:
+    """A `face` entry's mode: exactly ["face", "path"] or ["face", "upright"], else None."""
+    if isinstance(m, list) and len(m) == 2 and m[0] == "face" and isinstance(m[1], str) and m[1] in PATH_FACES:
+        return m[1]
+    return None
+
+
 def motions_of(payload: dict) -> list[tuple]:
     """§1.14: the motions a reader applies, in order, innermost first.
 
     Read, never validated: an `anim` that is not a list means none; only its
     first four entries are read; an entry that is malformed, has an unknown
     word, or is faster than two cycles a second is ignored and the
-    rest still apply. The payload is never rejected for it.
+    rest still apply. A `face` entry right after a path the reader applies
+    is read onto that path (its tuple gains the mode as a last element) and
+    is otherwise ignored; it counts as one of the four. The payload is never
+    rejected for it.
     """
     value = payload.get("anim")
     if not isinstance(value, list):
         return []
-    return [m for m in (_motion(e) for e in value[:MAX_MOTIONS]) if m is not None]
+    out: list[tuple] = []
+    before = None
+    for entry in value[:MAX_MOTIONS]:
+        face = _face(entry)
+        if face is not None:
+            if before is not None and before[0] == "path":
+                out[-1] = before + (face,)
+            before = None
+            continue
+        m = _motion(entry)
+        if m is not None:
+            out.append(m)
+        before = m
+    return out
 
 
 def motion_phase(c: int, b: int, phi: int, t: int | Fraction) -> Fraction:
@@ -887,12 +989,148 @@ def path_offset(points: tuple, u: Fraction) -> tuple:
     raise AssertionError("unreachable")
 
 
+def _leg_heading(d: tuple, face: str) -> tuple | None:
+    """§1.14 "Facing a path": the turn, as a unit quaternion (x, y, z, w), that faces a leg travelled along d; None for no heading.
+
+    The front is -Z and the top +Y (§1.18). "path" takes -Z to d and keeps
+    the top toward +Y, or toward +Z on a leg within about eight degrees of
+    straight up or down. "upright" turns about +Y alone, to d's part across
+    it, and has no heading on a leg whose part across +Y is under a
+    thousandth of its length.
+    """
+    dx, dy, dz = (float(v) for v in d)
+    n = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if n == 0:
+        return None
+    if face == "upright":
+        if math.hypot(dx, dz) <= n / 1000:
+            return None
+        th = math.atan2(-dx, -dz)
+        return (0.0, math.sin(th / 2), 0.0, math.cos(th / 2))
+    f = (dx / n, dy / n, dz / n)
+    h = (0.0, 0.0, 1.0) if abs(f[1]) > 0.99 else (0.0, 1.0, 0.0)
+    cross = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    r = cross(f, h)
+    rn = math.sqrt(sum(v * v for v in r))
+    r = tuple(v / rn for v in r)
+    u = cross(r, f)
+    # The turn's columns are where +X, +Y and +Z go: r, u and -f.
+    m = ((r[0], u[0], -f[0]), (r[1], u[1], -f[1]), (r[2], u[2], -f[2]))
+    tr = m[0][0] + m[1][1] + m[2][2]
+    if tr > 0:
+        s = 2 * math.sqrt(tr + 1)
+        return ((m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s, s / 4)
+    if m[0][0] > m[1][1] and m[0][0] > m[2][2]:
+        s = 2 * math.sqrt(1 + m[0][0] - m[1][1] - m[2][2])
+        return (s / 4, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s, (m[2][1] - m[1][2]) / s)
+    if m[1][1] > m[2][2]:
+        s = 2 * math.sqrt(1 + m[1][1] - m[0][0] - m[2][2])
+        return ((m[0][1] + m[1][0]) / s, s / 4, (m[1][2] + m[2][1]) / s, (m[0][2] - m[2][0]) / s)
+    s = 2 * math.sqrt(1 + m[2][2] - m[0][0] - m[1][1])
+    return ((m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, s / 4, (m[1][0] - m[0][1]) / s)
+
+
+def _slerp(a: tuple, b: tuple, k: float) -> tuple:
+    """The spherical blend of two unit quaternions, the shorter way, at k from 0 (a) to 1 (b)."""
+    d = sum(a[i] * b[i] for i in range(4))
+    if d < 0:
+        d, b = -d, tuple(-v for v in b)
+    if d > 0.9995:
+        q = tuple(a[i] + (b[i] - a[i]) * k for i in range(4))
+    else:
+        th = math.acos(min(1.0, d))
+        wa, wb = math.sin((1 - k) * th) / math.sin(th), math.sin(k * th) / math.sin(th)
+        q = tuple(wa * a[i] + wb * b[i] for i in range(4))
+    n = math.sqrt(sum(v * v for v in q))
+    return tuple(v / n for v in q)
+
+
+def _quat_turn(q: tuple, p: tuple) -> tuple:
+    x, y, z, w = q
+    px, py, pz = p
+    # p + 2w (q × p) + 2 q × (q × p)
+    cx, cy, cz = y * pz - z * py, z * px - x * pz, x * py - y * px
+    ccx, ccy, ccz = y * cz - z * cy, z * cx - x * cz, x * cy - y * cx
+    return (px + 2 * (w * cx + ccx), py + 2 * (w * cy + ccy), pz + 2 * (w * cz + ccz))
+
+
+def path_facing(points: tuple, c: int, b: int, face: str, u: Fraction) -> tuple | None:
+    """§1.14 "Facing a path": the turn a facing path gives its object at phase u, as a quaternion; None for none.
+
+    Each leg faces the way the object travels it (against the waypoints'
+    order when c is negative). A leg with no heading takes the nearest one
+    before it in the order of travel, round the loop. Each corner turns over
+    min(¼ s, half the leg before, half the leg after) on each side of its
+    waypoint, the same on both sides, by the spherical blend at ease(τ); a
+    corner between exactly opposite legs turns left as the object travels.
+    """
+    n = len(points)
+    sign = -1 if c < 0 else 1
+    dirs = [tuple(sign * (points[i][a] - points[i - 1][a]) for a in range(3)) for i in range(n)]
+    heads = [_leg_heading(d, face) for d in dirs]
+    if all(h is None for h in heads):
+        return None
+    for i in range(n):
+        if heads[i] is None:
+            for k in range(1, n):
+                j = (i + k) % n if c < 0 else (i - k) % n
+                if heads[j] is not None:
+                    heads[i], dirs[i] = heads[j], dirs[j]
+                    break
+
+    def opposite(a: tuple, b: tuple) -> bool:
+        """Exactly opposite, on whole ticks (under "upright", the parts across +Y)."""
+        if face == "upright":
+            a, b = (a[0], 0, a[2]), (b[0], 0, b[2])
+        cross = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+        return cross == (0, 0, 0) and a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0
+
+    def corner(i: int, k: float) -> tuple:
+        """Corner i, from leg i - 1's heading (k = 0) to leg i's (k = 1)."""
+        if not opposite(dirs[i - 1], dirs[i]):
+            return _slerp(heads[i - 1], heads[i], k)
+        # A half turn turns left as the object travels: about the top of the
+        # heading it arrives with, a positive turn, from that heading.
+        start, k = (heads[i], 1 - k) if c < 0 else (heads[i - 1], k)
+        x, y, z, w = start
+        top = (2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w))
+        sn, cs = math.sin(math.pi * k / 2), math.cos(math.pi * k / 2)
+        rx, ry, rz, rw = top[0] * sn, top[1] * sn, top[2] * sn, cs
+        q = (rw * x + rx * w + ry * z - rz * y, rw * y - rx * z + ry * w + rz * x,
+             rw * z + rx * y - ry * x + rz * w, rw * w - rx * x - ry * y - rz * z)
+        nq = math.sqrt(sum(v * v for v in q))
+        return tuple(v / nq for v in q)
+    total = sum(p[3] for p in points)
+    half_turn = PATH_TURN_SECONDS / 2 * abs(c) / b * total
+    half = [min(half_turn, Fraction(points[i - 1][3], 2), Fraction(points[i][3], 2)) for i in range(n)]
+    ease = lambda x: 3 * x * x - 2 * x * x * x
+    at = u * total
+    start = Fraction(0)
+    for i, p in enumerate(points):
+        if at < start + p[3] or i == n - 1:
+            into = at - start
+            nxt = (i + 1) % n
+            if into < half[i]:
+                return corner(i, float(ease((into + half[i]) / (2 * half[i]))))
+            if p[3] - into < half[nxt]:
+                return corner(nxt, float(ease((into - (p[3] - half[nxt])) / (2 * half[nxt]))))
+            return heads[i]
+        start += p[3]
+    raise AssertionError("unreachable")
+
+
 def move_point(motion: tuple, t: Fraction, p: tuple) -> tuple:
     """§1.14: one motion applied to the point p (ticks, in the object's model frame)."""
     word = motion[0]
     if word == "path":
-        _, c, b, phi, *points = motion
-        return _plus(p, tuple(float(v) for v in path_offset(tuple(points), motion_phase(c, b, phi, t))))
+        face = motion[-1] if isinstance(motion[-1], str) else None
+        _, c, b, phi, *points = motion[:-1] if face else motion
+        u = motion_phase(c, b, phi, t)
+        if face:
+            q = path_facing(tuple(points), c, b, face, u)
+            if q is not None:
+                p = _quat_turn(q, tuple(float(v) for v in p))
+        return _plus(p, tuple(float(v) for v in path_offset(tuple(points), u)))
     c, b, phi = motion[-3:]
     u = motion_phase(c, b, phi, t)
     axis = motion[1]
@@ -1523,6 +1761,14 @@ def _self_test() -> None:
     # so every cycle whose b divides 86,400 starts there.
     T0 = 1_795_132_800
     shuttle = ["path", 1, 60, 0, [0, 0, 0, 2], [1920, 0, 0, 2], [1920, 0, 0, 1], [0, 0, 0, 2]]
+    car = ["path", 1, 20, 0, [1920, 0, 0, 1], [1920, 0, -1920, 1], [0, 0, -1920, 1], [0, 0, 0, 1]]
+    back = ["path", -1, 20, 0, [1920, 0, 0, 1], [1920, 0, -1920, 1], [0, 0, -1920, 1], [0, 0, 0, 1]]
+    ramp = ["path", 1, 20, 0, [1920, 960, 0, 1], [0, 0, 0, 1]]
+    climb = ["path", 1, 20, 0, [1920, 0, 0, 1], [1920, 1920, 0, 1], [1920, 1920, 1920, 1], [0, 0, 0, 1]]
+    short = ["path", 1, 4, 0, [1200, 0, 0, 8], [1200, 0, -1200, 1], [0, 0, 0, 1]]
+    there_and_back = ["path", 1, 60, 0, [600, 0, 0, 1], [0, 0, 0, 1]]
+    back_and_there = ["path", -1, 60, 0, [600, 0, 0, 1], [0, 0, 0, 1]]
+    slope_and_back = ["path", 1, 60, 0, [600, 300, 0, 1], [0, 0, 0, 1]]
     poses = [
         # (motions, t, point in ticks, where it is drawn in ticks)
         ([["turn", "y", 1, 6, 0]], T0 + Fraction(3, 2), (120, 0, 0), (0, 0, -120)),
@@ -1544,6 +1790,22 @@ def _self_test() -> None:
         ([shuttle], T0 + 54, (0, 0, 0), (672, 0, 0)),
         ([["turn", "z", 1, 8, 0], ["slide", "x", 120, 1, 2, 0]], T0 + Fraction(5, 2), (120, 0, 0), (74.077988, 110.865544, 0)),
         ([["slide", "x", 120, 1, 2, 0], ["turn", "z", 1, 8, 0]], T0 + Fraction(5, 2), (120, 0, 0), (-91.844024, 221.731088, 0)),
+        # Facing a path: the point one unit ahead of the origin, (0, 0, -120), is the nose.
+        ([car, ["face", "path"]], T0 + Fraction(5, 2), (0, 0, -120), (1080, 0, 0)),
+        ([car, ["face", "path"]], T0 + Fraction(15, 2), (0, 0, -120), (1920, 0, -1080)),
+        ([car, ["face", "path"]], T0 + 5, (0, 0, -120), (2004.852814, 0, -84.852814)),
+        ([car], T0 + Fraction(5, 2), (0, 0, -120), (960, 0, -120)),
+        ([back, ["face", "path"]], T0 + Fraction(5, 2), (0, 0, -120), (0, 0, -1080)),
+        ([ramp, ["face", "upright"]], T0 + 5, (0, 0, -120), (1080, 480, 0)),
+        ([ramp, ["face", "path"]], T0 + 5, (0, 0, -120), (1067.331263, 533.665631, 0)),
+        ([climb, ["face", "upright"]], T0 + Fraction(15, 2), (0, 0, -120), (2040, 960, 0)),
+        ([climb, ["face", "path"]], T0 + Fraction(15, 2), (0, 120, 0), (1920, 960, 120)),
+        ([short, ["face", "upright"]], T0 + Fraction(25, 8), (0, 0, -120), (1283.998934, 0, -42.75773)),
+        ([there_and_back, ["face", "upright"]], T0 + 30, (0, 0, -120), (600, 0, -120)),
+        ([there_and_back, ["face", "upright"]], T0, (0, 0, -120), (0, 0, 120)),
+        ([there_and_back, ["face", "path"]], T0 + 30, (0, 0, -120), (600, 0, -120)),
+        ([back_and_there, ["face", "upright"]], T0 + 30, (0, 0, -120), (600, 0, -120)),
+        ([slope_and_back, ["face", "path"]], T0 + 30, (0, 0, -120), (600, 300, -120)),
     ]
     for anim, t, p, want in poses:
         got = animated_point(validate({**APPENDIX_A, "anim": anim}), Fraction(t), p)
@@ -1591,6 +1853,9 @@ def _self_test() -> None:
         ([["path", 1, 1, 0, [0, 0, 0, 1], [120, 0, 0, 0]]], 0, "a leg of no weight"),
         ([["path", 1, 1, 0, [0, 0, 0, 1], [120, 0, 0]]], 0, "a waypoint without its weight"),
         ([shuttle, "junk", turn], 2, "a malformed entry is ignored, the rest apply"),
+        ([shuttle, ["face", "path"], turn], 2, "a face entry is no motion of its own"),
+        ([turn, turn, shuttle, ["face", "path"], turn], 3, "a face entry is one of the four entries read"),
+        ([["face", "path"]], 0, "a face entry alone moves nothing"),
     ]
     for given, want, why in reads:
         payload = dict(APPENDIX_A) if given is absent else {**APPENDIX_A, "anim": given}
@@ -1598,7 +1863,27 @@ def _self_test() -> None:
         if got != want:
             print(f"  ANIM {given!r}: read {got} motions, expected {want} ({why})")
             failures += 1
-    print(f"{len(poses)} pose cases, {len(reads)} anim read cases (rule 17 never rejects)")
+    # Facing a path: which path a face entry is read onto, and when it is ignored.
+    car_read = _motion(car)
+    faces = [
+        ([car, ["face", "path"]], [car_read + ("path",)], "right after its path"),
+        ([car, ["face", "upright"]], [car_read + ("upright",)], "upright"),
+        ([["face", "path"], car], [car_read], "first: ignored"),
+        ([turn, ["face", "path"]], [_motion(turn)], "after a motion that is not a path"),
+        ([car, "junk", ["face", "path"]], [car_read], "after an ignored entry"),
+        ([car, ["face", "upright"], ["face", "path"]], [car_read + ("upright",)], "after another face entry"),
+        ([car, ["face", "Upright"]], [car_read], "the names are exact"),
+        ([car, ["face", "level"]], [car_read], "a name not defined here"),
+        ([car, ["face"]], [car_read], "no mode"),
+        ([car, ["face", "path", 1]], [car_read], "an element too many"),
+        ([turn, turn, turn, car, ["face", "path"]], [_motion(turn)] * 3 + [car_read], "past the fourth entry"),
+    ]
+    for given, want, why in faces:
+        got = motions_of(validate({**APPENDIX_A, "anim": given}))
+        if got != want:
+            print(f"  FACE {given!r}: read {got}, expected {want} ({why})")
+            failures += 1
+    print(f"{len(poses)} pose cases, {len(reads)} anim read cases, {len(faces)} face cases (rule 17 never rejects)")
 
     # §1.15, §1.16 and rules 18 and 19: pointsize and glow are read, never a
     # rejection. Each case is a value in and what a reader draws out, for the
@@ -1762,6 +2047,87 @@ def _self_test() -> None:
             print(f"  FACE: {given!r} read {got!r}, expected {want!r} ({why})")
             failures += 1
     print(f"{len(faces)} face read cases (rule 21 never rejects)")
+
+    # §1.21 and rule 24: origin is read, never a rejection. Only the exact
+    # word is "corner"; everything else is the center, as before the field.
+    origins = [
+        (absent, "center", "absent: every object hidden before the field"),
+        ("corner", "corner", "the word"),
+        ("Corner", "center", "another case"),
+        ("CORNER", "center", "upper case"),
+        (" corner", "center", "a space"),
+        ("", "center", "empty"),
+        ("center", "center", "a word the field does not have"),
+        ("centre", "center", "nor this spelling"),
+        ("low-corner", "center", "a word a later revision may add"),
+        (1, "center", "a number"),
+        (True, "center", "a boolean"),
+        (["corner"], "center", "an array"),
+        ({"origin": "corner"}, "center", "an object"),
+        (None, "center", "null"),
+    ]
+    for given, want, why in origins:
+        payload = dict(APPENDIX_A) if given is absent else {**APPENDIX_A, "origin": given}
+        got = drawn_origin(validate(payload))
+        if got != want:
+            print(f"  ORIGIN: {given!r} read {got!r}, expected {want!r} ({why})")
+            failures += 1
+    # The cube of §1.21, corners [0, 0, 0] and [1, 1, -1], hidden at (5, 7, 9): built along the object's own
+    # +X, +Y and -Z, which are Cyberspace's +X, +Y and +Z (§2).
+    cube = {"v": 2, "name": "cube", "unit": 0, "mode": "solid",
+            "vertices": [[i & 1, (i >> 1) & 1, -((i >> 2) & 1)] for i in range(8)], "colors": [225] * 8, "faces": []}
+    G = (5, 7, 9)
+    F = Fraction
+    def span(payload: dict) -> list[tuple[Fraction, Fraction]]:
+        pts = [placed_point(payload, G, p) for p in positions(validate(payload))]
+        return [(min(q[a] for q in pts), max(q[a] for q in pts)) for a in range(3)]
+    spans = [
+        ({**cube, "origin": "corner"}, (F(5), F(7), F(9)), [(F(5), F(6)), (F(7), F(8)), (F(9), F(10))], "corner: fills the gibson at (5, 7, 9)"),
+        (cube, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(13, 2)), (F(15, 2), F(17, 2)), (F(19, 2), F(21, 2))], "absent: half a gibson off every block, as before"),
+        ({**cube, "origin": "Corner"}, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(13, 2)), (F(15, 2), F(17, 2)), (F(19, 2), F(21, 2))], "another case: the center"),
+        ({**cube, "unit": 1, "origin": "corner"}, (F(5), F(7), F(9)), [(F(5), F(7)), (F(7), F(9)), (F(9), F(11))], "corner at unit 1: two gibsons each way"),
+        ({**cube, "unit": 1}, (F(11, 2), F(15, 2), F(19, 2)), [(F(11, 2), F(15, 2)), (F(15, 2), F(19, 2)), (F(19, 2), F(23, 2))], "absent at unit 1"),
+        # A version 1 payload: its Z is negated on read (§2), and its corner is the same point.
+        ({**cube, "v": 1, "colors": [[1, 1, 1]] * 8, "vertices": [[x, y, -z] for x, y, z in cube["vertices"]], "origin": "corner"},
+         (F(5), F(7), F(9)), [(F(5), F(6)), (F(7), F(8)), (F(9), F(10))], "a v1 payload, Z negated on read: the same cell"),
+    ]
+    for payload, at, want, why in spans:
+        if origin_point(validate(payload), G) != at or span(payload) != want:
+            print(f"  ORIGIN: {why}: drawn from {origin_point(payload, G)}, spans {span(payload)}")
+            failures += 1
+    # The cut, on one axis of a region of height 4 with base 112: 111.5 to 128.5 from the center, 112 to 128 at the walls.
+    cuts = [
+        (cube, (F(223, 2), F(257, 2)), "absent: half a gibson outside the walls"),
+        ({**cube, "origin": "corner"}, (F(112), F(128)), "corner: the walls themselves"),
+        ({**cube, "origin": "centre"}, (F(223, 2), F(257, 2)), "an unknown word: as absent"),
+    ]
+    for payload, want, why in cuts:
+        if region_cut(validate(payload), 112, 4) != want:
+            print(f"  ORIGIN CUT: {why}: {region_cut(payload, 112, 4)}, expected {want}")
+            failures += 1
+    # Both sides of a wall: a corner cube in the top gibson of one region and one in the bottom gibson of the next meet on the wall, each whole.
+    top, bottom = {**cube, "origin": "corner"}, {**cube, "origin": "corner"}
+    a = [placed_point(top, (127, 0, 0), p)[0] for p in positions(validate(top))]
+    b = [placed_point(bottom, (128, 0, 0), p)[0] for p in positions(validate(bottom))]
+    lo_a, hi_a = region_cut(top, 112, 4)
+    lo_b, hi_b = region_cut(bottom, 128, 4)
+    if not (max(a) == min(b) == hi_a == lo_b == 128 and min(a) >= lo_a and max(b) <= hi_b):
+        print(f"  ORIGIN CUT: corner cubes across the wall at 128 drew {min(a)}..{max(a)} and {min(b)}..{max(b)}")
+        failures += 1
+    # A part follows its parent's origin and ignores its own (§1.21): a corner parent placing the cube one unit along X
+    # puts it in the gibson at (6, 7, 9), whatever the cube says; a parent drawn from the center puts it half a gibson off.
+    parts_cases = [
+        ({**cube, "origin": "corner"}, {**cube, "origin": "corner"}, [(F(6), F(7)), (F(7), F(8)), (F(9), F(10))], "corner parent, corner part"),
+        ({**cube, "origin": "corner"}, cube, [(F(6), F(7)), (F(7), F(8)), (F(9), F(10))], "corner parent, part without the field: the same"),
+        (cube, {**cube, "origin": "corner"}, [(F(13, 2), F(15, 2)), (F(15, 2), F(17, 2)), (F(19, 2), F(21, 2))], "parent without the field, corner part: the center"),
+    ]
+    for parent, part, want, why in parts_cases:
+        pts = [part_point(validate(parent), G, (120, 0, 0), validate(part), q) for q in positions(validate(part))]
+        got = [(min(r[a] for r in pts), max(r[a] for r in pts)) for a in range(3)]
+        if got != want:
+            print(f"  ORIGIN PART: {why}: spans {got}, expected {want}")
+            failures += 1
+    print(f"{len(origins)} origin read cases, {len(spans)} placement cases, {len(parts_cases)} part cases and {len(cuts) + 1} cut cases (rule 24 never rejects)")
 
     # §1.19 and rule 22: groups are read, never a rejection. Every payload
     # here must validate; the Appendix A tetrahedron has 4 vertices, 4 faces
