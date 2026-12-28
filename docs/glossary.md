@@ -110,6 +110,12 @@ A bag, a door and a chat room each name one height. A bag's height is at least 1
 
 It has no key and is not a region. Shorter than 64 characters, it leaves the plane open. [§2.5](../CYBERSPACE_V2.md#25-hex-prefixes-normative)
 
+#### Cyberspace link
+
+`spec` A string such as `cyberspace:0fe6b3deeb67e952f852e8c1df15` that names a prefix region anywhere a URL can go.
+
+Its hex is read exactly as `www.onosendai.tech/C/<hex>` is, and `web+cyberspace:<hex>`, the form a web page can register for, means the same. It is not a chain link. Words such as `cyberspace:region` and `cyberspace:door` are not cyberspace links: each has a letter that is not hex. [§2.6](../CYBERSPACE_V2.md#26-cyberspace-links-normative)
+
 #### Sector
 
 `spec` A cube 2^30 gibsons on each side, about 12.5 cm in dataspace, used to ask relays what is where.
@@ -573,9 +579,9 @@ The spec's §7.6 also says "placement" for putting an event in a bag. [DECK-0003
 
 #### Avatar
 
-`spec` The shape you are drawn as, paid for with proof of work by its size and detail.
+`spec` The shape you are drawn as.
 
-**Wire:** `kind 11333`, one per identity. A client draws no avatar that has not paid. [§8.10](../CYBERSPACE_V2.md#810-avatar-event), [DECK-0003 §3.3](../decks/DECK-0003-sno.md#33-as-an-avatar)
+**Wire:** `kind 11333`, one per identity, its content at most 128 KiB. A client draws the default for a larger one. [§8.10](../CYBERSPACE_V2.md#810-avatar-event), [DECK-0003 §3.3](../decks/DECK-0003-sno.md#33-as-an-avatar)
 
 #### Look
 
@@ -808,13 +814,13 @@ Readers also listen to the 26 rooms around their own. [DECK-0005 §4](../decks/D
 
 `spec` The point a hidden sound is heard from: the center of the gibson its `C` tag names.
 
-[DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-sphere)
+[DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
 
 #### Sphere
 
 `spec` The space around a source where the sound plays at full volume.
 
-Outside it the sound fades to silence at the walls of its region. **Wire:** the `fade` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-sphere)
+Outside it the sound fades to silence at the walls of its region. **Wire:** the `fade` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
 
 #### One-shot
 
