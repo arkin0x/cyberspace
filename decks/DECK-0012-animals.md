@@ -157,7 +157,7 @@ Every tag of the seed table applies with the same meaning: `dna`, `planted`, `sc
 
 ### 5.1 The living clock
 
-Animals keep the time sprites keep, so that the two move by one clock. A reader at wall time `t`, in milliseconds, uses sprite time `s = t - 21,600,000` (DECK-0011 §5.4). The **knot** of a height `h` is `1000 × MTP(h)`, its median time past in milliseconds. A reader reads no header above its clock height, the tip minus 6 (DECK-0008 §4.1).
+Animals keep the time resident sprites keep, so that the two move by one clock. (Travelling sprites average it over 13 blocks, DECK-0011 §5.8; animals do not.) A reader at wall time `t`, in milliseconds, uses sprite time `s = t - 21,600,000` (DECK-0011 §5.4). The **knot** of a height `h` is `1000 × MTP(h)`, its median time past in milliseconds. A reader reads no header above its clock height, the tip minus 6 (DECK-0008 §4.1).
 
 ### 5.2 Generation and age
 
