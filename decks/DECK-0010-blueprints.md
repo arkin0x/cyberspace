@@ -5,7 +5,7 @@ Title: Blueprints
 Status: Draft
 Mandatory: no
 Created: 2026-11-27
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §7.2 (region keys), §7.4 (discovery scanning), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids), §8.6 (the height tag), §8.13 (the no-broadcast tag) and §11 (visualization); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table, §1.12 constraint); DECK-0004 §3 (chests and doors, taking); DECK-0005 (rooms, the chat height); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-09, NIP-31, NIP-51 (mute lists), NIP-70; WCAG 2.x (relative luminance), OKLab; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
 
 ## Abstract
@@ -28,6 +28,8 @@ Its §8.13 writes down arkinox's ruling of 2026-12-18 on the **Missile Battery**
 
 Its §8.17 writes down arkinox's rulings of 2026-12-24 on **Quarry Charge+**: the Quarry Charge's recipe in the middle of a full cube of 27, a seventh game recipe. One compile makes seven charges, each of which clears 15 by 15 by 15 cells centred on it.
 
+Its §8.18 writes down arkinox's rulings of 2026-12-21, 2026-12-22 and 2026-12-25 on **made blocks**: a third kind of prize, `"block"`, honoured only from a game recipe, and nine game recipes that yield the eight made blocks of DECK-0009 §2.3. Mossweave's recipe, a layer of Mossveil on a layer of Umberslate, is a shape the ground makes by itself, so it compiles only where every one of its blocks was placed.
+
 **Defined here:**
 
 | Thing | Value |
@@ -40,7 +42,7 @@ Its §8.17 writes down arkinox's rulings of 2026-12-24 on **Quarry Charge+**: th
 | The card | `kind 3343`, a bag item or chest entry, signed by whoever placed it, whose `content` is the creator's signed record (§7) |
 | The Compiler | a held tool, kept on the device, made only from its own recipe; it extends a smash's reach from 3 to 16 (§8) |
 | A starter recipe | a blueprint whose record reveals every block, so that its arrangement is public (§8.4) |
-| A game recipe | a starter recipe this DECK defines, which every client knows built in and which alone may yield a tool: the Compiler's (§8.3), the Quarry Charge's (§8.5), the Aurora's (§8.7), the Swarm Pod's (§8.9), the Missile's (§8.10), the Missile Battery's (§8.13) and Quarry Charge+'s (§8.17) |
+| A game recipe | a starter recipe this DECK defines, which every client knows built in and which alone may yield a tool or a made block: the Compiler's (§8.3), the Quarry Charge's (§8.5), the Aurora's (§8.7), the Swarm Pod's (§8.9), the Missile's (§8.10), the Missile Battery's (§8.13), Quarry Charge+'s (§8.17) and the nine materials' (§8.18) |
 | The Aurora | a held item from its own recipe; placed, it sets the sky of its height 12 room to a gradient in its owner's colour until its owner picks it up (§8.8) |
 | The Aurora entry | `kind 3344`, an item signed by the owner in the owner's bag of the room (`kind 33330`, `d` = the room's height 12 `lookup_id`, sealed with the room's region key), never published on its own; at most one per owner for a room and its twin together, replaced in the bag by every colour change, marked picked up by a pick-up and never removed (§8.8.4, §8.8.6). Placing is publishing the bag with the entry added, and nothing else (§8.8.3) |
 | The placement time | `placed`, the `created_at` of the entry that placed an Aurora, carried forward by every colour change; the signer's own claim, which can be backdated (§8.8.4) |
@@ -224,7 +226,7 @@ The group is the **arrangement** when both of these hold:
 
 Whichever of its cells was struck, a construction that is isolated (no other block touches it) and is at most `N` cells on every axis is gathered whole (§4.1), and nothing else joins it, because nothing else touches it. Its group, its box and its arrangement are therefore the same from every one of its cells, and so are its key and its lookup: striking any block of a correct construction compiles it.
 
-**Natural ground is never a construction.** A group made only of natural blocks, such as a floating island of the ground that nobody has edited, is not an arrangement, however it is shaped: the smash compiles nothing and breaks the connected blocks within reach, as a smash without an arrangement does (§4.3). Natural blocks still count as part of a construction that holds at least one changed block: a recipe built so that one of its cells is a natural block of the ground, the rest placed around it, is an arrangement, and the natural block is read with its own id like any other.
+**Natural ground is never a construction.** A group made only of natural blocks, such as a floating island of the ground that nobody has edited, is not an arrangement, however it is shaped: the smash compiles nothing and breaks the connected blocks within reach, as a smash without an arrangement does (§4.3). One game recipe asks for more: Mossweave's is a construction only where every one of its cells is changed (§8.18). Natural blocks still count as part of a construction that holds at least one changed block: a recipe built so that one of its cells is a natural block of the ground, the rest placed around it, is an arrangement, and the natural block is read with its own id like any other.
 
 Otherwise there is no arrangement: no encoding, no key, no lookup, and nothing compiles. This covers every way a build can fail:
 
@@ -387,10 +389,11 @@ The prize is a JSON object, UTF-8, sealed with the key under the cipher of `CYBE
 |---|---|---|
 | `"sno"` | `payload`: a SNO object payload (DECK-0003 §1.1) | the object. A reader validates the payload as DECK-0003 §1.9 says. The pubkey that counts for its objects table (DECK-0003 §1.10) is the record's creator |
 | `"tool"` | `tool`: `"compiler"`, `"quarry-charge"`, `"aurora"`, `"swarm-pod"`, `"missile"` or `"quarry-charge-plus"`; `count`: OPTIONAL, a positive integer, 1 when absent | that many of the tool: the Compiler (§8.3), Quarry Charges (§8.5), Auroras (§8.7, §8.8), Swarm Pods (§8.9), missiles (§8.10, §8.13), or Quarry Charge+ (§8.17). A tool prize is honoured only from a game recipe (§8.4) |
+| `"block"` | `block`: a made block id (DECK-0009 §2.3, 64 to 191); `count`: OPTIONAL, a positive integer, 1 when absent | that many blocks of that id, into the smasher's inventory. A block prize is honoured only from a game recipe (§8.4) |
 
-A reader MUST keep a prize whose `type` or `tool` it does not know, and say that it holds a prize it cannot show, because a later revision may define it. Made blocks as prizes, and other tools, are for later revisions (§13).
+A reader MUST keep a prize whose `type` or `tool` it does not know, and say that it holds a prize it cannot show, because a later revision may define it. Other tools, and other made blocks, are for later revisions (§13).
 
-**Tools come only from game recipes (normative).** A tool is game equipment, and anyone can publish a record. A reader MUST NOT give its user a tool from a record it read from a relay or from a card, whatever the record's prize says; it treats such a prize as one it cannot show. A tool comes only from a smash whose lookup is a game recipe's, out of the client's own copy of that recipe (§6.1, §8.4).
+**Tools and blocks come only from game recipes (normative).** A tool or a made block is game equipment, and anyone can publish a record. A reader MUST NOT give its user a tool or a block from a record it read from a relay or from a card, whatever the record's prize says; it treats such a prize as one it cannot show. A tool or a block comes only from a smash whose lookup is a game recipe's, out of the client's own copy of that recipe (§6.1, §8.4).
 
 A writer MUST seal a fresh nonce every time it publishes a record, a revision included. Writers seal prizes only with the key of the record's own arrangement. A prize that does not open with the key of the lookup in `d` is not this blueprint's prize, and a reader ignores the record when unsealing (§6.1).
 
@@ -562,7 +565,7 @@ A **starter recipe** is a blueprint whose arrangement is public: its record reve
 - A client MAY show the starter recipes it knows in a recipe book, whether or not its user holds a card for them.
 - A record of a starter recipe MAY be published and carried on cards like any record, for example the Compiler's recipe on a card in a tutorial chest. Under a game recipe's lookup, its prize is still the game recipe's own (§6.1).
 
-A **game recipe** is a starter recipe that this DECK defines. Every client that implements smashing knows each one built in: its arrangement, its lookup and its prize. Game recipes are the only blueprints whose prize may be a tool (§5.5). This revision defines six:
+A **game recipe** is a starter recipe that this DECK defines. Every client that implements smashing knows each one built in: its arrangement, its lookup and its prize. Game recipes are the only blueprints whose prize may be a tool or a made block (§5.5). This revision defines sixteen:
 
 | Game recipe | Box (X, Y, Z) | Prize | Section |
 |---|---|---|---|
@@ -573,8 +576,17 @@ A **game recipe** is a starter recipe that this DECK defines. Every client that 
 | The Missile | 1, 4, 1 | `{"type": "tool", "tool": "missile", "count": 50}` | §8.10 |
 | The Missile Battery | 2, 4, 2 | `{"type": "tool", "tool": "missile", "count": 400}` | §8.13 |
 | Quarry Charge+ | 3, 3, 3 | `{"type": "tool", "tool": "quarry-charge-plus", "count": 7}` | §8.17 |
+| Hullplate | 3, 3, 3 | `{"type": "block", "block": 64, "count": 8}` | §8.18 |
+| Bulk Hullplate | 6, 3, 6 | `{"type": "block", "block": 64, "count": 40}` | §8.18 |
+| Chromeblade | 3, 3, 3 | `{"type": "block", "block": 65, "count": 4}` | §8.18 |
+| Darkglass | 1, 3, 1 | `{"type": "block", "block": 66, "count": 3}` | §8.18 |
+| Strut | 1, 3, 1 | `{"type": "block", "block": 67, "count": 3}` | §8.18 |
+| Coil | 1, 3, 1 | `{"type": "block", "block": 68, "count": 3}` | §8.18 |
+| Thruster | 3, 3, 3 | `{"type": "block", "block": 69, "count": 1}` | §8.18 |
+| Lens | 1, 3, 1 | `{"type": "block", "block": 70, "count": 3}` | §8.18 |
+| Mossweave | 3, 2, 3 | `{"type": "block", "block": 71, "count": 12}` | §8.18 |
 
-A later revision may add game recipes. Each one needs a prize whose tool §5.5 defines (two may yield the same tool, as the Missile's and the Missile Battery's both yield missiles), a lookup that no other game recipe has, and a section here. Further starter recipes whose prizes are made blocks come with the revisions that define made blocks (§13).
+A later revision may add game recipes. Each one needs a prize §5.5 defines (two may yield the same thing, as the Missile's and the Missile Battery's both yield missiles, and Hullplate's two both yield Hullplate), a lookup that no other game recipe has, and a section here. Further recipes whose prizes are made blocks come with the revisions that allocate those blocks (§13).
 
 **Showing game recipes (non-normative).** A client may hold a game recipe back from its recipe book until its user is ready for it. ONOSENDAI shows a game recipe's blueprint to a player once they have collected any one of its block types (arkinox, 2026-11-27), with three exceptions. It shows the Swarm Pod's once the player has collected a Chronite, because Gridstone is everywhere and the usual rule would show it to everyone at once; it shows the Missile Battery's once the player holds the Missile's blueprint, since the battery is four Missiles, so its blueprint never arrives before the Missile's (in practice the two arrive together, from the same blocks); and it shows Quarry Charge+'s once the player has placed 100 Quarry Charges (§8.17). The Missile's follows the usual rule, and its blueprint says that its missiles need the Swarm Pod (ONOSENDAI #1317); the Missile Battery's says the same. Holding a blueprint back hides nothing: the arrangement is in this DECK.
 
@@ -1262,6 +1274,46 @@ Its encoding is 80 bytes; its key is `fcbe887e51896107ae211ddcab40e807097e635efa
 - **Pickups.** They float, home in and last as a Quarry Charge's do. So many blocks at once may be shown as fewer pickups that each stand for several blocks of one kind; each block is still collected once.
 - **When its blueprint is shown.** Once, when the player has placed 100 Quarry Charges in all, over all their devices.
 
+### 8.18 The materials' recipes (normative)
+
+Nine game recipes yield **made blocks** (DECK-0009 §2.3): blocks a player builds with, as they build with the ground's (arkinox, 2026-12-21 and 2026-12-22 for the first eight; 2026-12-25 for Mossweave). Every one is standard (no location lock). Layers and columns are given from `y = 0` up, and a layer is full: every cell of it holds the block named.
+
+| Recipe | Blocks | Box (X, Y, Z) | Yields |
+|---|---|---|---|
+| Hullplate | three layers of 3 by 3: Gridstone (1), Ferrovein (40), Umberslate (2) | 3, 3, 3 | 8 Hullplate (64) |
+| Bulk Hullplate | three layers of 6 by 6: Gridstone (1), Ferrovein (40), Umberslate (2) | 6, 3, 6 | 40 Hullplate (64) |
+| Chromeblade | three layers of 3 by 3: Frostshale (6), Ferrovein (40), Rimeglass (10) | 3, 3, 3 | 4 Chromeblade (65) |
+| Darkglass | a column: Canopy glass (14), Cinderrock (7), Canopy glass (14) | 1, 3, 1 | 3 Darkglass (66) |
+| Strut | a column: Ferrovein (40), Ferrovein (40), Ferrovein (40) | 1, 3, 1 | 3 Strut (67) |
+| Coil | a column: Cobaltine (41), Cinderrock (7), Cobaltine (41) | 1, 3, 1 | 3 Coil (68) |
+| Thruster | a Glowcore (42) at `(1, 1, 1)`, a Coil (68) on each of its six faces, the other cells empty | 3, 3, 3 | 1 Thruster (69) |
+| Lens | a column: Canopy glass (14), Prismite (8), Canopy glass (14) | 1, 3, 1 | 3 Lens (70) |
+| Mossweave | two layers of 3 by 3: Umberslate (2), Mossveil (4) | 3, 2, 3 | 12 Mossweave (71) |
+
+**Which way up.** The layered recipes are the same under every quarter turn about Y; upside down or on their side they are other arrangements and compile nothing. The columns and the Thruster are the same upside down; a column laid flat is another arrangement. Two builds that touch are one group (§4.1), so builds stand a cell apart to compile as separate builds.
+
+**Which hand.** Bulk Hullplate is 6 cells wide, so only the Compiler compiles it (§8.2). The others fit the bare hand's reach and compile with or without the Compiler.
+
+**Mossweave needs every block placed.** The ground makes Mossweave's arrangement by itself: where Mossveil is the surface and Umberslate lies under it (DECK-0009 §3), a patch of 3 by 3 cut free of its neighbours is the recipe. So this one recipe asks for more than §4.2 does. A group that is Mossweave's arrangement is a construction only where every one of its 18 cells is changed (§4.2: a block placed, whoever placed it). Where any of them is natural, a client MUST treat the group as §4.2 treats natural ground: the smash compiles nothing and breaks the blocks. The other recipes here keep the rule of §4.2, one changed block being enough, because no ground generates their arrangements.
+
+Each recipe's key and lookup:
+
+| Recipe | Key | Lookup |
+|---|---|---|
+| Hullplate | `36077482319a6a4f4e896b680391f68a88ee30071851698cd28af10c2cc9a40a` | `62e92bc0f85f8ff4d9710b910c8ae2ba45a379c5abb5557ecf9e531c056ebc7d` |
+| Bulk Hullplate | `a639406e8f7ec5ef84ce00f49fe74f2a52fa47a9d0247820fd04b2a8b266163c` | `5040ee33809b337fcd8ee6b83c07105614de1c22bbaaf0611d5e7fcb236dfccb` |
+| Chromeblade | `04488ecdf93dd04953ff673bfbc5504facc774bca95fb8b3b27c715ead599cde` | `4846e21c091af1f961d7666a195b30393e78477b62084e6d95f81a0e526dbf42` |
+| Darkglass | `5f295c23853a89ef4183437af0e78fc8331c0b53bf1644fb3157ed8abfbdcc49` | `9a28da2793b5ec18e58b30aa15f25cbd8b4f2611c537cd49218f58f1426ff632` |
+| Strut | `081111b384182fdd59bda85ba47992aae4bbbb8632f524ecc29ca84ec277e9f9` | `56e5af7641d86a5073676f96043566f128b7e59dbed600c5ee2b6cfe310c1cb6` |
+| Coil | `f83a0f346ea40fefa483c0186984b6de376fc75128c550896c5925fe6c07b674` | `37c73acf796dd35ff5e6b121bc60d8649690204d98aa1a684d9997e61f1b72a7` |
+| Thruster | `1ff567acc10d9e215e8b4033610f9761e045013de5cbd8591b91a45c976bf818` | `2cda33308f0cdbea7397586548d9504d4457e8beb48da7cb79471da0f8d461fd` |
+| Lens | `b4afd4c7c0be4989cd17d2f85757d8b1ee245805d822dc2649830abebcfa4776` | `619d55c6b5926abd76fc4366ef0bdaa8d38b6a806c4eeb31bf9f70a179f13fdf` |
+| Mossweave | `ebb6096bf49c5ba0ad49b364626d3fcab64b31956547572a1c81de799724d2ea` | `d9f4ff75a3390ef56af903b1b93f548e8542f62f7209dcb10f93f0f77b4890e0` |
+
+The vectors hold all nine, with Hullplate and Mossweave upside down and a Strut laid flat, none of which compiles.
+
+**Showing them (non-normative).** ONOSENDAI shows a material's blueprint once its user has collected any block the recipe uses (arkinox, 2026-12-21).
+
 ## 9. Inventory (non-normative)
 
 What a player carries is not part of this DECK, exactly as DECK-0009 §9 says of blocks, and as ADR-0001 of the ONOSENDAI project records (arkinox, 2026-11-25). A client keeps, on the device and per identity, on the honor system:
@@ -1314,6 +1366,8 @@ Some single values, for a quick check:
 - The Missile's recipe (§8.10): encoding `435942455253504143455f424c55455052494e545f56310101040007000900060008` (34 bytes), key `2cfd6f4babc465db642c975cfd16507997958dbfc588cd6108a013ce02b29530`, lookup `7130c1f0776a53730dfb8961e1269a6d0078008679ee5e57d540eeea0f6b02ae`. Upside down: lookup `190bf61af36f41e589e77ca553ad0fbe1720c45f3fa6c4d1aa34abb2803c8531`.
 - The Missile Battery's recipe (§8.13): encoding of 58 bytes, key `244c1783813cca7df2367de401c99d2f14fb025c4521f59f5ec0ccde16138c0a`, lookup `3c686803e1915ca9f0a81d01130f57a5e526de7f784e2d280ab5f18f0c004032`. Upside down: lookup `c36700e96ee381dd69bc9e9883ae91a5fa54e2157a8498f039c9a27163ce3486`.
 - Quarry Charge+'s recipe (§8.17): encoding of 80 bytes, key `fcbe887e51896107ae211ddcab40e807097e635efa2b4fd15daaa82a95f1d2a3`, lookup `2249a6089a966c2610f619278cce1e0f51b24ae95d665f41229eb44b489c9ee2`. Mirrored across X: lookup `09602481b023c750f09d3d1ad30d07abd56fbbd3bc1109d5b1b2c52c27f0d212`.
+- Hullplate's recipe (§8.18): key `36077482319a6a4f4e896b680391f68a88ee30071851698cd28af10c2cc9a40a`, lookup `62e92bc0f85f8ff4d9710b910c8ae2ba45a379c5abb5557ecf9e531c056ebc7d`.
+- Mossweave's recipe (§8.18): key `ebb6096bf49c5ba0ad49b364626d3fcab64b31956547572a1c81de799724d2ea`, lookup `d9f4ff75a3390ef56af903b1b93f548e8542f62f7209dcb10f93f0f77b4890e0`.
 
 **The gravity well (§8.12).** `gravity-well-vectors.json`, beside this DECK, is produced by `gravity-well-vectors.mjs` (Node 18 or later, no dependencies) from `gravity-well-reference.mjs`. It is not normative either. Pulls are in units of `g`, distances in gibsons, and every number is rounded to 9 decimal places, so a port agrees when it is within 1e-6 of each.
 
@@ -1366,7 +1420,7 @@ Some single values, for a quick check:
 - **Paid blueprints.** A purchase secret, delivered by Fanfares, mixed into the key as a third kind of lock, so that a non-buyer who guesses the shape cannot find or open it. It needs a Fanfares team ruling and its content policy (no adult content).
 - **Crew-only locks**, a secret shared with a crew and mixed into the key.
 - **The turntable**, a low-detail grey model of the prize that the finder can turn.
-- **Made blocks, and tools beyond the Compiler, the Quarry Charge, the Aurora, the Swarm Pod and missiles, as prizes**, with the starter recipes that yield them (Lumen brick, Glassteel, the wide pick and the rest of the design page), once made block ids (DECK-0009 §2.3, ids 64 to 191) and tool names are allocated.
+- **Made blocks beyond the eight of DECK-0009 §2.3, and tools beyond those of §5.5, as prizes**, with the recipes that yield them, once their block ids (DECK-0009 §2.3, ids 72 to 191) and tool names are allocated.
 - **Wake recipes**, structures that are tapped to start working rather than smashed (a kiln, a cabinet, a beacon). They delete nothing, so they are not blueprints in this DECK's sense.
 - **"Built it" notes**, public proof that someone built a blueprint (a hash of the key and the builder's pubkey), for build counts and, later, ratings. Ratings are parked (arkinox, 2026-11-26).
 - **More hints**: block counts, a palette, riddles, blocks revealed at a Bitcoin block height, and partial checks that smash part of a build alone. Whatever is added, an automatic "you are getting closer" signal stays out, because it would be an answer key that guessers could climb one cell at a time.
