@@ -1,5 +1,7 @@
-// Golden vectors for DECK-0004 (items, chests, item listings), DECK-0005
-// (local chat), DECK-0006 (sealed comments) and DECK-0007 (hidden audio). Deterministic: every key is
+// Golden vectors for DECK-0004 (items, chests, item listings, and the locks of
+// regions and rooms, §3.8), DECK-0005
+// (local chat), DECK-0006 (sealed comments), DECK-0007 (hidden audio) and the
+// sealed entries of CYBERSPACE_V2.md §7.6 (kind 33335). Deterministic: every key is
 // SHA-256 of a label, every nonce is fixed, and every BIP-340 signature uses
 // 32 zero bytes of auxiliary randomness. A reader MUST accept any valid
 // signature; the fixed aux only makes these files reproducible. The message
@@ -54,6 +56,32 @@ if (hex(convSeal) !== hex(convOpen)) throw new Error('conversation keys differ')
 if (nip44.decrypt(payload, convOpen) !== chestPlaintext) throw new Error('chest does not open')
 const chest = sign({ pubkey: hider, created_at: T, kind: 3341, content: payload, tags: [['C', C], ['title', 'Vault'], ['lock', item, sender], ['requires', 'Vapor Key'], ['-']] }, hiderSk)
 
+// DECK-0004 §3.2, Size: a chest at the cap, 131,072 bytes of contents, the
+// largest a chest may hold. Past 65,535 bytes NIP-44 v2 writes the extended
+// length prefix: two zero bytes, then the length as a 4-byte big-endian
+// integer. The plaintext and the payload are too large to print, so the
+// plaintext is given by its recipe (one message rumor whose content is the
+// letter x repeated) and both by their lengths and SHA-256.
+const CHEST_MAX = 131072
+const largeSenderSk = key('large chest sender'); const largeSender = getPublicKey(largeSenderSk)
+const largeMessageOf = (n) => rumorOf({ pubkey: hider, created_at: T, kind: 1, content: 'x'.repeat(n), tags: [['C', C], ['-']] })
+const largeFill = CHEST_MAX - Buffer.byteLength(JSON.stringify([largeMessageOf(0)]), 'utf8')
+const largeMessage = largeMessageOf(largeFill)
+const largePlaintext = JSON.stringify([largeMessage])
+if (Buffer.byteLength(largePlaintext, 'utf8') !== CHEST_MAX) throw new Error('the large chest is not at the cap')
+const largeConv = nip44.utils.getConversationKey(largeSenderSk, item)
+const largePayload = nip44.encrypt(largePlaintext, largeConv, nonce32('large chest'))
+if (nip44.decrypt(largePayload, nip44.utils.getConversationKey(itemSk, largeSender)) !== largePlaintext) throw new Error('the large chest does not open')
+const nip44Chars = (n, prefix) => 4 * Math.ceil((1 + 32 + prefix + nip44.utils.calcPaddedLen(n) + 32) / 3)
+// The extended prefix is six bytes; the standard one would make the payload four characters shorter.
+if (largePayload.length !== nip44Chars(CHEST_MAX, 6)) throw new Error('the large chest was not sealed with the extended prefix')
+const largePadded = Buffer.from(largePayload, 'base64').length - 1 - 32 - 32
+// The prefix NIP-44 writes before the padded plaintext: two zero bytes, then the length as a 4-byte big-endian integer.
+const largePrefixHex = hex(nip44.utils.pad(largePlaintext).subarray(0, 6))
+if (largePrefixHex !== '0000' + CHEST_MAX.toString(16).padStart(8, '0')) throw new Error('the large chest\'s prefix is not the extended one')
+const largeChest = sign({ pubkey: hider, created_at: T, kind: 3341, content: largePayload, tags: [['C', C], ['title', 'Hoard'], ['lock', item, largeSender], ['requires', 'Vapor Key'], ['-']] }, hiderSk)
+const largeChestJson = JSON.stringify(largeChest)
+
 // DECK-0004 §4: an item listing.
 const proofMessage = sha(`cyberspace:item-listing:${hider}:${item}`)
 const proof = hex(schnorr.sign(proofMessage, itemSk, AUX))
@@ -95,37 +123,261 @@ const audioX = hex(sha(audioCipher))
 const audioItem = rumorOf({ pubkey: hider, created_at: T, kind: 1063, content: 'Listen by the altar.', tags: [
   ['C', C], ['title', 'Temple bell'], ['url', `https://blossom.example/${audioX}`], ['m', 'audio/wav'], ['x', audioX], ['ox', hex(sha(audioFile))],
   ['size', String(audioCipher.length)], ['encryption-algorithm', 'aes-gcm'], ['decryption-key', hex(audioKey)], ['decryption-nonce', hex(audioNonce)],
-  ['autoplay'], ['retrigger', 'once'], ['fade', '6'], ['walk'], ['-'],
+  ['autoplay'], ['retrigger', 'once'], ['fade', '6'], ['fade-end', '14'], ['walk'], ['-'],
 ] })
-// DECK-0007 §4.2: how loud, at a few listeners, in a height-5 region (32 gibsons a side).
-function exitDistance(from, dir, side) {
-  let t = Infinity
-  for (let i = 0; i < 3; i++) { if (dir[i] > 0) t = Math.min(t, (side - from[i]) / dir[i]); else if (dir[i] < 0) t = Math.min(t, -from[i] / dir[i]) }
-  return t
-}
-function gain(src, lis, side, r) {
-  if (!lis.every((v) => v >= 0 && v <= side)) return 0
-  const dir = lis.map((v, i) => v - src[i]); const d = Math.hypot(...dir)
+// DECK-0007 §4.2: how loud, at a few listeners, about a source in a height-5
+// region (32 gibsons a side). Only the distance counts: full inside the inner
+// sphere r, silent from the outer sphere R out, the region's walls included.
+function gain(src, lis, r, R) {
+  const d = Math.hypot(...lis.map((v, i) => v - src[i]))
   if (d <= r) return 1
-  const e = exitDistance(src, dir.map((v) => v / d), side)
-  const t = Math.min(1, Math.max(0, (d - r) / (e - r)))
-  return 1 - t * t * (3 - 2 * t)
+  if (!(R > r) || d >= R) return 0
+  const t = (d - r) / (R - r)
+  return (1 - t * t * (3 - 2 * t)) ** (5 / 3)
 }
 const audioSource = [10.5, 16.5, 16.5]
 const audioRadius = Math.min(6, ...audioSource.map((v) => Math.min(v, 32 - v)))
-const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [21.25, 16.5, 16.5], [26.75, 16.5, 16.5], [32, 16.5, 16.5], [0, 16.5, 16.5], [10.5, 26.5, 26.5], [33, 16.5, 16.5]]
-  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, 32, audioRadius).toFixed(12)) }))
+// The item's fade-end, 14; and an item without one, placed on an exact gibson (one step is 1): 6 + 1.
+const audioOuter = 14
+const audioOuterDefault = audioRadius + 1
+const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [20.5, 16.5, 16.5], [22.5, 16.5, 16.5], [24.5, 16.5, 16.5], [0, 16.5, 16.5], [-1.5, 16.5, 16.5], [10.5, 26.5, 26.5], [33, 16.5, 16.5]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuter).toFixed(12)) }))
+const audioGainsDefault = [[16.5, 16.5, 16.5], [17, 16.5, 16.5], [17.5, 16.5, 16.5], [20.5, 16.5, 16.5]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuterDefault).toFixed(12)) }))
+// DECK-0007 §4.1: the step, read back from a coordinate. k is the largest
+// integer from 1 to H with the coordinate, on every axis, a multiple of 2^k
+// plus 2^(k-1); 0 when there is none. Coordinates are decimal strings (they
+// pass 2^53), each a few gibsons past 2^70, which is aligned at every height here.
+function placedStep(c, H) {
+  for (let k = H; k >= 1; k--) {
+    const side = 1n << BigInt(k)
+    if (c.every((v) => v % side === side / 2n)) return k
+  }
+  return 0
+}
+const B = 1n << 70n
+const stepCase = (name, offsets, H, placed) => {
+  const c = offsets.map((o) => B + BigInt(o))
+  const k = placedStep(c, H)
+  return { name, coordinate: c.map(String), height: H, k, step: 2 ** k, ...(placed !== undefined ? { placed_k: placed } : {}) }
+}
+const audioSteps = [
+  stepCase('an exact gibson: step 1', [10, 16, 16], 5),
+  stepCase('snapped to cells of 8: step 8', [44, 20, 4], 6),
+  stepCase('mixed axes, the centre of a cell of 8 on x and of 4 on y: step 1', [4, 2, 4], 6),
+  stepCase('placed on an exact gibson that is also the centre of a cell of 4 on every axis: reads 4, larger than placed', [6, 2, 10], 6, 0),
+  stepCase('the centre of a cell of 64, at height 3: never past the height, step 1', [32, 32, 32], 3),
+  stepCase('the same coordinate at height 6: step 64', [32, 32, 32], 6),
+]
+// The source of the gain vectors as an item would name it: 10, 16, 16 into a height-5 region, an exact gibson.
+const audioSourceCoordinate = [10, 16, 16].map((o) => String(B + BigInt(o)))
+
+// CYBERSPACE_V2.md §7.6 (Sealed entries): bag entries carried by reference
+// as kind 33335 events. Each payload is exactly the entry the bag would
+// otherwise hold inline: the key item and the message above, unchanged. The
+// `d` of each sealed entry is fixed here only to make the file reproducible; a
+// real writer draws it at random for every placement.
+const SEALED_KIND = 33335
+const SEALED_PREVIEW = 'This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech'
+const sealedD = (label) => hex(sha(`cyberspace vectors sealed entry d: ${label}`)).slice(0, 32)
+async function aesGcmOpen(k, payloadB64) {
+  const raw = Buffer.from(payloadB64, 'base64')
+  const ck = await webcrypto.subtle.importKey('raw', k, 'AES-GCM', false, ['decrypt'])
+  return new TextDecoder().decode(await webcrypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.subarray(0, 12) }, ck, raw.subarray(12)))
+}
+async function sealEntry(label, entry, k, sk) {
+  const plaintext = JSON.stringify(entry)
+  const payload = await aesGcm(k, nonce12(`sealed entry: ${label}`), plaintext)
+  if (await aesGcmOpen(k, payload) !== plaintext) throw new Error(`sealed entry ${label} does not open`)
+  const event = sign({ pubkey: getPublicKey(sk), created_at: T, kind: SEALED_KIND, content: SEALED_PREVIEW, tags: [['d', sealedD(label)], ['encrypted', 'aes-256-gcm', payload, 'cyberspace:region'], ['alt', SEALED_PREVIEW]] }, sk)
+  return { plaintext, aes_nonce: hex(nonce12(`sealed entry: ${label}`)), event }
+}
+const addressOf = (e) => `${e.kind}:${e.pubkey}:${e.tags.find((t) => t[0] === 'd')[1]}`
+const RELAY = 'wss://cyberspace.nostr1.com'
+
+// An ordinary bag: the chest inline, the key item and the message by reference.
+const sealedKey = await sealEntry('key item', keyItem, regionKey, hiderSk)
+const sealedMessage = await sealEntry('message', message, regionKey, hiderSk)
+const bagEntries = [chest, ['a', addressOf(sealedKey.event), RELAY, C], ['a', addressOf(sealedMessage.event), '', C]]
+const bagPlain = JSON.stringify(bagEntries)
+const bagPayload = await aesGcm(regionKey, nonce12('bag with sealed entries'), bagPlain)
+const bag = sign({ pubkey: hider, created_at: T + 1, kind: 33330, content: '', tags: [['d', lookupId], ['encrypted', 'aes-256-gcm', bagPayload], ['version', '2'], ['H', '12'], ['contents', 'message', '1'], ['contents', 'key', '1'], ['contents', 'chest', '1']] }, hiderSk)
+
+// A room bag (DECK-0004 §3.7.2): the room key seals the room bag and every
+// sealed entry it names.
+const doorSecret = key('door secret')
+const roomKey = new Uint8Array(sha(Buffer.concat([Buffer.from('cyberspace:door', 'utf8'), Buffer.from(regionKey), Buffer.from(doorSecret)])))
+const roomLookupId = hex(sha(roomKey))
+const roomMessage = rumorOf({ pubkey: hider, created_at: T, kind: 1, content: 'Behind the door, by reference.', tags: [['C', C], ['-']] })
+const sealedRoom = await sealEntry('room message', roomMessage, roomKey, hiderSk)
+const roomPlain = JSON.stringify([['a', addressOf(sealedRoom.event), RELAY, C]])
+const roomPayload = await aesGcm(roomKey, nonce12('room bag with a sealed entry'), roomPlain)
+const roomBag = sign({ pubkey: hider, created_at: T + 1, kind: 33330, content: '', tags: [['d', roomLookupId], ['encrypted', 'aes-256-gcm', roomPayload], ['version', '2']] }, hiderSk)
+if (await aesGcmOpen(regionKey, roomBag.tags[1][2]).catch(() => null) !== null) throw new Error('the region key must not open the room bag')
+
+// Entries a reader MUST drop.
+const foreign = await sealEntry('foreign signer', rumorOf({ pubkey: speaker, created_at: T, kind: 1, content: 'Not the hider.', tags: [['C', C], ['-']] }), regionKey, speakerSk)
+const nested = await sealEntry('nested', sealedMessage.event, regionKey, hiderSk)
+const doorSender = key('door sender')
+const doorPlain = JSON.stringify([['room', hex(doorSecret)]])
+const doorSeal = nip44.encrypt(doorPlain, nip44.utils.getConversationKey(doorSender, item), nonce32('door'))
+const door = sign({ pubkey: hider, created_at: T, kind: 3341, content: doorSeal, tags: [['C', C], ['title', 'Door'], ['lock', item, getPublicKey(doorSender)], ['requires', 'Vapor Key'], ['door', '12'], ['-']] }, hiderSk)
+// Height 12, the bag's own: a reader that wrongly opened this door would
+// derive the room key above from the bag's key and reach the room bag.
+const sealedDoor = await sealEntry('door', door, regionKey, hiderSk)
+
+// DECK-0004 §3.8: a region key and a room key as locks. The region is a real
+// aligned cube, computed from a coordinate as CYBERSPACE_V2.md §2.3, §4.6,
+// §4.7 and §7.2 compute it, so these vectors check the whole path from a
+// coordinate to a lock.
+const AXIS_BITS = 85
+const xyzToCoord = (x, y, z, plane) => {
+  let c = BigInt(plane & 1)
+  for (let i = 0n; i < BigInt(AXIS_BITS); i++) {
+    c |= ((z >> i) & 1n) << (1n + i * 3n)
+    c |= ((y >> i) & 1n) << (2n + i * 3n)
+    c |= ((x >> i) & 1n) << (3n + i * 3n)
+  }
+  return c
+}
+const cantorPair = (a, b) => { const s = a + b; return (s * (s + 1n)) / 2n + b }
+const subtreeCantor = (base, h) => {
+  let v = Array.from({ length: 2 ** h }, (_, i) => base + BigInt(i))
+  for (let l = 0; l < h; l++) v = Array.from({ length: v.length / 2 }, (_, i) => cantorPair(v[2 * i], v[2 * i + 1]))
+  return v[0]
+}
+const intToBytesBeMin = (n) => { let s = n.toString(16); if (s.length % 2) s = '0' + s; return Buffer.from(s, 'hex') }
+function regionOf(x, y, z, plane, h) {
+  const hb = BigInt(h)
+  const base = [x, y, z].map((v) => (v >> hb) << hb)
+  const regionN = cantorPair(cantorPair(subtreeCantor(base[0], h), subtreeCantor(base[1], h)), subtreeCantor(base[2], h))
+  const locationKey = new Uint8Array(sha(intToBytesBeMin(regionN)))
+  return { height: h, plane, base: base.map(String), base_coordinate: xyzToCoord(base[0], base[1], base[2], plane).toString(16).padStart(64, '0'), region_n: regionN.toString(), location_key: hex(locationKey), lookup_id: hex(sha(locationKey)), locationKey }
+}
+// The lock of a bag key: SHA-256(UTF-8("cyberspace:lock") || key), taken as a
+// secp256k1 secret when it is nonzero and below the curve order n, and its
+// BIP-340 x-only public key.
+const CURVE_N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n
+function lockOf(bagKey) {
+  const preimage = Buffer.concat([Buffer.from('cyberspace:lock', 'utf8'), Buffer.from(bagKey)])
+  const secret = new Uint8Array(sha(preimage))
+  const d = BigInt('0x' + hex(secret))
+  if (d === 0n || d >= CURVE_N) throw new Error('this key has no lock (DECK-0004 §3.8.1)')
+  return { preimage: preimage.toString('hex'), lock_secret: hex(secret), lock: getPublicKey(secret), secret }
+}
+const lockPoint = { x: (1n << 84n) + 1234567n, y: (1n << 84n) - 89012n, z: (1n << 84n) + 3456n, plane: 0 }
+const lockRegion = regionOf(lockPoint.x, lockPoint.y, lockPoint.z, lockPoint.plane, 4)
+const lockRegionH5 = regionOf(lockPoint.x, lockPoint.y, lockPoint.z, lockPoint.plane, 5)
+const lockRegionIdea = regionOf(lockPoint.x, lockPoint.y, lockPoint.z, 1, 4)
+if (lockRegionIdea.location_key !== lockRegion.location_key) throw new Error('region_n has no plane bit: the ideaspace twin shares the key')
+const regionLock = lockOf(lockRegion.locationKey)
+const regionLockH5 = lockOf(lockRegionH5.locationKey)
+if (regionLock.lock === regionLockH5.lock) throw new Error('heights 4 and 5 must give different locks')
+
+// A chest sealed to the region's lock (§3.2, unchanged) and opened with the
+// lock secret derived from the region key (§3.3, With an item).
+const lockedSenderSk = key('region lock chest sender'); const lockedSender = getPublicKey(lockedSenderSk)
+const lockedMessage = rumorOf({ pubkey: hider, created_at: T, kind: 1, content: 'You carried the right key here.', tags: [['C', C], ['-']] })
+const lockedPlain = JSON.stringify([lockedMessage])
+const lockedConvSeal = nip44.utils.getConversationKey(lockedSenderSk, regionLock.lock)
+const lockedPayload = nip44.encrypt(lockedPlain, lockedConvSeal, nonce32('region lock chest'))
+const lockedConvOpen = nip44.utils.getConversationKey(regionLock.secret, lockedSender)
+if (hex(lockedConvSeal) !== hex(lockedConvOpen)) throw new Error('region lock conversation keys differ')
+if (nip44.decrypt(lockedPayload, lockedConvOpen) !== lockedPlain) throw new Error('the region lock chest does not open')
+// The region key itself is not the lock secret: used as one, it must not open the chest.
+if (hex(nip44.utils.getConversationKey(lockRegion.locationKey, lockedSender)) === hex(lockedConvSeal)) throw new Error('the bare region key must not open the chest')
+const lockedChest = sign({ pubkey: hider, created_at: T, kind: 3341, content: lockedPayload, tags: [['C', C], ['title', 'Grate'], ['lock', regionLock.lock, lockedSender], ['requires', 'Where the old light turned'], ['-']] }, hiderSk)
+
+// A room key (§3.7.2) of the same region, and its lock.
+const lockDoorSecret = key('lock room door secret')
+const lockRoomKey = new Uint8Array(sha(Buffer.concat([Buffer.from('cyberspace:door', 'utf8'), Buffer.from(lockRegion.locationKey), Buffer.from(lockDoorSecret)])))
+const roomLock = lockOf(lockRoomKey)
+const strip = ({ secret, locationKey, ...rest }) => rest
+
+// A door sealed to the region's lock, end to end: the lock secret opens the
+// door, the door gives its door secret, and the door secret with the key of
+// the door's own room gives the room key. The door stands at C, in its own
+// region of height 4, far from the region its lock asks for.
+const coordToXyz = (c) => {
+  let x = 0n; let y = 0n; let z = 0n
+  for (let i = 0n; i < BigInt(AXIS_BITS); i++) {
+    z |= ((c >> (1n + i * 3n)) & 1n) << i
+    y |= ((c >> (2n + i * 3n)) & 1n) << i
+    x |= ((c >> (3n + i * 3n)) & 1n) << i
+  }
+  return [x, y, z, Number(c & 1n)]
+}
+const [cx, cy, cz, cplane] = coordToXyz(BigInt('0x' + C))
+const doorRegion = regionOf(cx, cy, cz, cplane, 4)
+const lockedDoorSecret = key('region lock door secret')
+const lockedDoorSenderSk = key('region lock door sender'); const lockedDoorSender = getPublicKey(lockedDoorSenderSk)
+const lockedDoorPlain = JSON.stringify([['room', hex(lockedDoorSecret)]])
+const lockedDoorConv = nip44.utils.getConversationKey(lockedDoorSenderSk, regionLock.lock)
+const lockedDoorPayload = nip44.encrypt(lockedDoorPlain, lockedDoorConv, nonce32('region lock door'))
+const lockedDoorOpened = JSON.parse(nip44.decrypt(lockedDoorPayload, nip44.utils.getConversationKey(regionLock.secret, lockedDoorSender)))
+if (lockedDoorOpened[0][1] !== hex(lockedDoorSecret)) throw new Error('the region lock door does not give its door secret')
+const lockedDoor = sign({ pubkey: hider, created_at: T, kind: 3341, content: lockedDoorPayload, tags: [['C', C], ['title', 'Cistern door'], ['lock', regionLock.lock, lockedDoorSender], ['requires', 'Where the old light turned'], ['door', '4'], ['-']] }, hiderSk)
+const lockedDoorRoomKey = new Uint8Array(sha(Buffer.concat([Buffer.from('cyberspace:door', 'utf8'), Buffer.from(doorRegion.locationKey), Buffer.from(lockedDoorSecret)])))
+
+const utf8 = (s) => Buffer.byteLength(s, 'utf8')
+const refKey = JSON.stringify(bagEntries[1])
 
 console.log(JSON.stringify({
   note: 'Deterministic vectors. Keys are SHA-256("cyberspace vectors: <label>"); AES-GCM nonces are the first 12 bytes and the NIP-44 nonce all 32 bytes of SHA-256("cyberspace vectors nonce: <label>"); BIP-340 aux randomness is 32 zero bytes. Readers MUST accept any valid signature.',
   keys: { hider_secret: hex(hiderSk), hider, item_secret: hex(itemSk), item, chest_sender_secret: hex(senderSk), chest_sender: sender, speaker_secret: hex(speakerSk), speaker, region_key: hex(regionKey), lookup_id: lookupId },
   key_item: keyItem,
   chest: { plaintext: chestPlaintext, nip44_nonce: hex(nonce32('chest')), conversation_key: hex(convSeal), event: chest },
+  large_chest: {
+    note: 'DECK-0004 §3.2, Size. A chest at the cap, sealed to the same item with the NIP-44 v2 extended length prefix. The plaintext is a list of one message rumor whose content is the letter x repeated message_content_x_count times; event is the chest with its content left out, and payload_sha256 is the SHA-256 of that content as ASCII. sealed_entry_payload_chars is the base64 length of the chest carried alone in a sealed entry (CYBERSPACE_V2.md §7.6), nonce, ciphertext and tag. over_cap is one byte past the cap, which a writer refuses.',
+    message_content_x_count: largeFill, message_id: largeMessage.id,
+    plaintext_bytes: CHEST_MAX, plaintext_sha256: hex(sha(largePlaintext)),
+    nip44_nonce: hex(nonce32('large chest')), conversation_key: hex(largeConv),
+    length_prefix_hex: largePrefixHex, padded_bytes: nip44.utils.calcPaddedLen(CHEST_MAX), padded_with_prefix_bytes: largePadded,
+    payload_chars: largePayload.length, payload_sha256: hex(sha(largePayload)),
+    event: (({ content, ...rest }) => rest)(largeChest), event_bytes: Buffer.byteLength(largeChestJson, 'utf8'),
+    sealed_entry_payload_chars: 4 * Math.ceil((12 + Buffer.byteLength(largeChestJson, 'utf8') + 16) / 3),
+    over_cap: { plaintext_bytes: CHEST_MAX + 1, padded_bytes: nip44.utils.calcPaddedLen(CHEST_MAX + 1), payload_chars: nip44Chars(CHEST_MAX + 1, 6) },
+  },
   item_listing: { proof_message: hex(proofMessage), event: listing },
   chat: { rumor, envelope_plaintext: chatPlain, aes_nonce: hex(nonce12('chat')), envelope },
   comment: { plaintext: commentText, aes_nonce: hex(nonce12('comment')), event: comment },
   audio: {
     file_hex: audioFile.toString('hex'), file_key: hex(audioKey), file_nonce: hex(audioNonce), ciphertext_hex: audioCipher.toString('hex'), item: audioItem,
-    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, samples: audioGains },
+    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { coordinate: audioSourceCoordinate, step: 2 ** placedStep(audioSourceCoordinate.map(BigInt), 5), outer: audioOuterDefault, samples: audioGainsDefault } },
+    steps: audioSteps,
+  },
+  sealed_entries: {
+    note: 'CYBERSPACE_V2.md §7.6, Sealed entries. Each payload is exactly the entry the bag would otherwise hold inline. The fixed d values stand in for the random d a real writer draws for every placement.',
+    key_item: sealedKey,
+    message: sealedMessage,
+    bag: { plaintext: bagPlain, aes_nonce: hex(nonce12('bag with sealed entries')), event: bag, reads_as: [chest.id, keyItem.id, message.id] },
+    room: {
+      door_secret: hex(doorSecret), room_key: hex(roomKey), room_lookup_id: roomLookupId,
+      message: sealedRoom,
+      bag: { plaintext: roomPlain, aes_nonce: hex(nonce12('room bag with a sealed entry')), event: roomBag, reads_as: [roomMessage.id] },
+    },
+    reject: {
+      foreign_signer: { reference: ['a', addressOf(foreign.event), '', C], sealed: foreign, why: 'the sealed entry is not signed by the bag\'s signer' },
+      nested: { reference: ['a', addressOf(nested.event), '', C], sealed: nested, why: 'the payload is itself a sealed entry' },
+      door: { reference: ['a', addressOf(sealedDoor.event), '', C], sealed: sealedDoor, why: 'a door is never carried by reference' },
+    },
+    sizes: {
+      key_item_inline_bytes: utf8(JSON.stringify(keyItem)),
+      key_item_reference_bytes: utf8(refKey),
+      key_item_reference_in_bag_bytes: Math.ceil(utf8(refKey) * 4 / 3),
+    },
+  },
+  locks: {
+    note: 'DECK-0004 §3.8. lock_secret = SHA-256(UTF-8("cyberspace:lock") || key), valid when nonzero and below the curve order; lock = its BIP-340 x-only public key. preimage is the 47 hashed bytes. region_n is decimal, given for the height 4 regions only. base is the region\'s aligned base on X, Y and Z, decimal. region_n carries no plane bit (CYBERSPACE_V2.md §4.7), so the region with the same X, Y, Z and height in ideaspace has the same location key and the same lock.',
+    point: { x: String(lockPoint.x), y: String(lockPoint.y), z: String(lockPoint.z), plane: lockPoint.plane, coordinate: xyzToCoord(lockPoint.x, lockPoint.y, lockPoint.z, lockPoint.plane).toString(16).padStart(64, '0') },
+    region: { ...strip(lockRegion), ideaspace_base_coordinate: lockRegionIdea.base_coordinate, ...strip(regionLock) },
+    region_height_5: (({ region_n, ...r }) => r)({ ...strip(lockRegionH5), ...strip(regionLockH5) }),
+    chest: { plaintext: lockedPlain, nip44_nonce: hex(nonce32('region lock chest')), conversation_key: hex(lockedConvSeal), opens_with_lock_secret: regionLock.lock_secret, event: lockedChest },
+    door: {
+      note: 'A door at C, sealed to region.lock. Its own room is the height 4 region that holds C, so its room key uses that region\'s location key (door_region), not region.location_key.',
+      door_region: strip(doorRegion), plaintext: lockedDoorPlain, nip44_nonce: hex(nonce32('region lock door')), conversation_key: hex(lockedDoorConv), opens_with_lock_secret: regionLock.lock_secret,
+      event: lockedDoor, door_secret: hex(lockedDoorSecret), room_key: hex(lockedDoorRoomKey), room_lookup_id: hex(sha(lockedDoorRoomKey)),
+    },
+    room: { location_key: lockRegion.location_key, door_secret: hex(lockDoorSecret), room_key: hex(lockRoomKey), room_lookup_id: hex(sha(lockRoomKey)), ...strip(roomLock) },
   },
 }, null, 2))

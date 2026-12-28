@@ -5,7 +5,7 @@ Title: Sealed comments on hidden things
 Status: Draft
 Mandatory: no
 Created: 2026-10-15
-Last updated: 2026-10-31
+Last updated: 2026-11-10
 Requires: `CYBERSPACE_V2.md` §7.2, §7.6 and §8.6; NIP-22; Fanfares NIP FF-1 (derived-key events)
 
 ## Abstract
@@ -31,7 +31,7 @@ This DECK writes down what ONOSENDAI (`src/lib/comments.ts`) and cyberspace-mcp'
 
 When the bag is a room bag (DECK-0004 §3.7), "the bag's region key" in this DECK means that bag's room key, which needs both the place and the door's secret (DECK-0004 §3.7.2).
 
-A sealed comment carries no `d` tag, as FF-1 requires of derived-key events. The fourth element of `encrypted` stands where FF-1 puts a key service URL: `cyberspace:region` says the key is derived from a place, and a reader MUST NOT make a network request for it.
+A sealed comment carries no `d` tag, as FF-1 requires of derived-key events. The fourth element of `encrypted` stands where FF-1 puts a key service URL. FF-1 allows a key-derivation marker there instead of a URL, and `cyberspace:region` is such a marker: it says the key is derived from a place, and a reader MUST NOT make a network request for it.
 
 The words are at most 2,000 characters, trimmed, and not empty.
 
@@ -41,6 +41,7 @@ The words are at most 2,000 characters, trimmed, and not empty.
 |---|---|
 | an inline item of the bag | `e` = the item's lineage id (§2.2), which is its event id unless it has been moved, `k` = its kind (`3330`, `1`, `3340`, `3341`, ...), `p` = its author |
 | an item hidden by reference to a sealed object | `e` = the referenced event's id, `a` = its address when the reference is an `a` reference, `k` = its kind, `p` = its author |
+| an item carried in a sealed entry (`kind 33335`, `CYBERSPACE_V2.md` §7.6) | as an inline item: the item's own lineage id, kind and author, never the sealed entry's id, address or kind. A sealed entry is only where the item is stored, so a comment stays under the item when its writer moves it from the bag into a sealed entry, or back (`CYBERSPACE_V2.md` §7.6, Sealed entries, Reading rule 6). |
 | an item inside a chest (DECK-0004 §3) | as an inline item, with that item's id, kind and author. For an unsigned item, such as a message written as a rumor, the id is its canonical id, which is how readers identify it (DECK-0004 §3.4). |
 | another comment (a reply) | `e` = the comment's id, `k` = `1111`, `p` = the comment's author |
 
@@ -74,9 +75,11 @@ Comments are rooted on the bag (§1), so they follow a move only while the item 
 2. Parse each comment's root (`A`), parent (`e`, else `a`) and parent kind (`k`), and drop a comment that lacks any of them.
 3. Decrypt the `encrypted` payload with the bag's region key. A payload that does not open is a comment this reader cannot read; it shows the placeholder, and it is not an error.
 4. A decrypted payload that begins with `{` and parses as an object with string `item` and `text` fields is the form of §2.1; any other payload is the words themselves.
-5. Thread: a comment whose `k` is not `1111` and whose parent is the item (by its lineage id, §2.2, or by address) is top-level under that item; a comment whose `k` is `1111` hangs under the comment it names; a reply whose parent is not present is left out.
+5. Thread: a comment whose `k` is not `1111` and whose parent is the item (by its lineage id, §2.2, or by address) is top-level under that item; a comment whose `k` is `1111` hangs under the comment it names; a reply whose parent is not present is left out. A top-level comment on an item that the reader does not show in the plane it is reading (`CYBERSPACE_V2.md` §7.6, Planes) is left out in the same way.
 
 A reader MUST verify each comment's signature, as for any event, before treating its words as its author's.
+
+**The plane:** A comment carries no `C`. It is shown where the item it answers is shown, which is in that item's plane (`CYBERSPACE_V2.md` §7.6, Planes), and a reply is shown under its parent. A bag holds the entries of both planes, so the query of step 1 returns comments on items of both. A reader shows a top-level comment only under an item it shows in the plane it is reading, and leaves out the rest (step 5). A comment on an entry that names no plane is shown in both planes, with the entry.
 
 ## 4. Test vectors
 
