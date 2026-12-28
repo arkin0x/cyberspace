@@ -5,7 +5,7 @@ Title: Blueprints
 Status: Draft
 Mandatory: no
 Created: 2026-11-27
-Last updated: 2026-12-24
+Last updated: 2026-12-28
 Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §7.2 (region keys), §7.4 (discovery scanning), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids), §8.6 (the height tag), §8.13 (the no-broadcast tag) and §11 (visualization); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table, §1.12 constraint); DECK-0004 §3 (chests and doors, taking); DECK-0005 (rooms, the chat height); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-09, NIP-31, NIP-51 (mute lists), NIP-70; WCAG 2.x (relative luminance), OKLab; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
 
 ## Abstract
@@ -28,6 +28,8 @@ Its §8.13 writes down arkinox's ruling of 2026-12-18 on the **Missile Battery**
 
 Its §8.17 writes down arkinox's rulings of 2026-12-24 on **Quarry Charge+**: the Quarry Charge's recipe in the middle of a full cube of 27, a seventh game recipe. One compile makes seven charges, each of which clears 15 by 15 by 15 cells centred on it.
 
+Its §8.19 writes down arkinox's rulings of 2026-12-28 on the **Region Marker**, which names the height 12 room it stands in. Like the Aurora, a placed Marker is an entry in its owner's bag of the room, with no event of its own: a title of 1 to 32 characters and a description of up to 280, sealed to the room, so that whoever reaches the room reads its name and whoever reads a relay does not. Each viewer sees their own Marker, else the first placed; an edit keeps its place in that order, and a private mute is the remedy. Its recipe follows once the made blocks it uses are merged.
+
 **Defined here:**
 
 | Thing | Value |
@@ -48,6 +50,8 @@ Its §8.17 writes down arkinox's rulings of 2026-12-24 on **Quarry Charge+**: th
 | The Swarm Pod and missiles | a held tool and a count of missiles for it: the pod from its own recipe, and missiles from the Missile's or the Missile Battery's, recipes which only the Compiler compiles; how they behave is the client's (§8.9 to §8.11, §8.13) |
 | The gravity well | 1, 2, 4, 8, 16 or 32 Singularity cores (block 196) placed together in one cell of a height 12 room, pulling walkers in its plane and room toward its centre: radius `32 × cores` gibsons, a solid core of radius `cores` gibsons, a strength of 0.5, 1 or 2 times the client's gravity, a linear fade from the core's surface to 0 at the radius, summed over wells, with the world's gravity faded under them; the walker's up follows the pull (§8.12) |
 | The gravity well entry | `kind 3345`, an item signed by the owner in the owner's bag of the room, never published on its own, with `C`, `cores`, `strength` and `placed`; marked picked up and never removed; an owner may have many (§8.12.4) |
+| The Region Marker | a held item; placed, it names its height 12 room and its twin with its owner's title until its owner picks it up. A viewer sees their own, else the first placed, by the Aurora's order (§8.19) |
+| The Marker entry | `kind 3346`, an item signed by the owner in the owner's bag of the room, never published on its own, with `C`, `title` (1 to 32 characters) and `placed`, and the description (up to 280 characters) in `content`; at most one per owner for a room and its twin; an edit keeps `placed`; marked picked up and never removed (§8.19.4). Muted one owner and room at a time with the private mute tag `["marker", <owner>, <lookup_id>]` (§8.19.8) |
 
 ## Terms
 
@@ -853,7 +857,7 @@ No proof that an Aurora was compiled is carried. The inventory is on the honor s
 
 #### 8.8.13 Placeable objects are bag entries (non-normative)
 
-The Aurora is the first object a game recipe yields that a player places in the world, and it sets the pattern for those after it: an object a player places is an entry in the placer's bag of the place where it stands, encrypted to that place, unless there is a really good reason for it not to be (arkinox, 2026-12-16). People who arrive find it; people who read a relay without knowing where it is do not. The gravity well, placed with Singularity cores, follows it (§8.12).
+The Aurora is the first object a game recipe yields that a player places in the world, and it sets the pattern for those after it: an object a player places is an entry in the placer's bag of the place where it stands, encrypted to that place, unless there is a really good reason for it not to be (arkinox, 2026-12-16). People who arrive find it; people who read a relay without knowing where it is do not. The gravity well, placed with Singularity cores, follows it (§8.12), and so does the Region Marker (§8.19).
 
 ### 8.9 The Swarm Pod's recipe (normative)
 
@@ -1262,6 +1266,172 @@ Its encoding is 80 bytes; its key is `fcbe887e51896107ae211ddcab40e807097e635efa
 - **Pickups.** They float, home in and last as a Quarry Charge's do. So many blocks at once may be shown as fewer pickups that each stand for several blocks of one kind; each block is still collected once.
 - **When its blueprint is shown.** Once, when the player has placed 100 Quarry Charges in all, over all their devices.
 
+### 8.19 The Region Marker (normative for clients that implement it)
+
+A **Region Marker** names the room it stands in. Its owner places it in a cell of a height 12 room and gives it a title, and a description if they like; whoever reaches the room sees the title, and whoever reads a relay without knowing where the room is learns nothing. It stays until its owner picks it up, and has no expiry. It lives as the Aurora lives (§8.8): a placed Marker is an entry in its owner's bag of the room, encrypted to the room, with no event of its own; placing needs no proof that the owner was in the room; the viewer's own Marker is the one they see, and otherwise the first placed; a mute is the remedy for abuse. These are arkinox's notes of 2026-12-27 and rulings of 2026-12-28 ("same as Auroric"), on a rule sheet whose every pick he accepted, with one change: a broadcast such as Cyberspace TV shows the Marker's title (§8.19.9).
+
+The Region Marker is a held item from its own game recipe, of 22 blocks: a Lens, three Voidpearl (id 193), two Struts and sixteen Chromeblade, 3 cells wide, 3 deep and 5 high, so that only the Compiler compiles it (arkinox, 2026-12-27 and 2026-12-28). The Lens, the Strut and Chromeblade are made blocks (DECK-0009 §2.3), whose ids are not yet merged, so the recipe, its key and its lookup are not written down in this revision. They follow, as a game recipe of §8.4, once the made blocks are. Everything below holds however the Marker was made.
+
+#### 8.19.1 Terms
+
+- **Room, the room's key, the room's bags:** as §8.8.1 defines them. A Marker's room is always at **height 12**, a cube of 4,096 gibsons a side (ONOSENDAI calls it the h12). A room and its twin in the other plane share one `lookup_id`, one key and one bag per author, so one Marker names both.
+- **Owner:** the identity that placed a Marker: the author of the bag that holds it, and the only one who may change it or pick it up.
+- **Viewer:** a client's user, standing in a room, in one plane.
+- **Marker entry:** a `kind 3346` item in the list of entries of one of the room's bags (§8.19.4). A **standing entry** is live: it names the room. A **picked-up entry** is the same entry marked `["status", "out"]`, and stands for nothing (§8.19.6).
+- **Title:** the room's name as the owner gave it, in the entry's `title` tag: 1 to 32 characters on one line (§8.19.4).
+- **Description:** the entry's `content`: up to 280 characters, possibly empty (§8.19.4).
+- **Character:** one Unicode code point. Lengths in this section count code points, not bytes and not UTF-16 code units.
+- **Placement time:** `placed`, the `created_at` of the Marker entry that placed a Marker, which every later entry of the same placement carries forward unchanged (§8.19.4).
+- **Standing:** a Marker whose owner's newest bag of the room holds a valid standing entry for it, the one §8.19.7 keeps for that owner.
+
+#### 8.19.2 Overview (non-normative)
+
+| Kind | Name | Published? | Signed by |
+|---|---|---|---|
+| `3346` | the Marker entry | never on its own: inline in its owner's bag of the room (`kind 33330`, `d` = the room's `lookup_id`), sealed with the room's key | the owner, who also signs the bag |
+
+Nothing else is published, and no event of a Marker's own reaches a relay. Placing a Marker writes nothing to the owner's movement chain.
+
+The life of a Marker:
+
+1. **Compile.** The player builds the recipe and smashes it with the Compiler. The Marker joins the inventory. Nothing is published.
+2. **Place.** The player places it in a cell near where they stand, and gives it a title and perhaps a description. Their client adds a standing entry to the player's bag of the room, whose `placed` is the entry's own `created_at`, and publishes the bag.
+3. **Edit.** The owner changes the title or the description. The client replaces the entry with a new one that carries the coordinate and the placement time forward unchanged, and publishes the bag again. The Marker keeps its place in the order.
+4. **Pick up.** The owner picks it up. The client marks the entry picked up, keeps it in the bag, and publishes the bag again. The Marker returns to the inventory, and viewers who saw it see the next in the order.
+5. **Place again.** Placing again, here or at another coordinate in the room or its twin, re-uses the same entry with a new placement time, so it takes a new place in the order.
+
+#### 8.19.3 Placing (normative)
+
+Placing a Marker is publishing its owner's bag of the room with a standing entry added (§8.19.4), and nothing more. There is no action on the owner's movement chain and no proof that the owner was in the room, exactly as §8.8.3 says of the Aurora.
+
+- **Local placement (client guidance).** A client SHOULD let its user place a Marker only where the user stands: in a cell of the room the user is in, in the user's plane, near the user's avatar. ONOSENDAI places it within 16 gibsons of the avatar on each axis, in open cyberspace only, never inside a game (DECK-0002) or its tutorial. A reader cannot tell where the owner stood, and MUST NOT ignore a Marker because nothing shows that its owner was in the room.
+- **One per owner, many per room.** An owner has at most one Marker in a room and its twin together (§8.19.4). Several owners may each have one in the same room; the order of §8.19.8 decides which a viewer sees. A writer cannot refuse a second owner's Marker, since it cannot read every bag of the room first; the mute is the remedy (§8.19.8).
+- **The placing entry's time.** The entry that places a Marker MUST have a `placed` equal to its own `created_at`, as §8.8.3 requires of the Aurora.
+- **First one wins.** A Marker that already stands in a room cannot be pushed aside by a later one: a player who places after it sees their own, and every other viewer still sees the first.
+
+#### 8.19.4 The entry: `kind 3346` in the owner's bag of the room (normative)
+
+**Where it stands.** A Marker stands only as an entry of its owner's bag of the room: the `kind 33330` bag whose `d` is the room's `lookup_id` at height 12, sealed with the room's key, under every rule of `CYBERSPACE_V2.md` §7.6 and §8.6. A Marker entry anywhere else stands for nothing: in a bag of another region or another height, in a room bag behind a door, inside a chest, or on its own. A reader ignores it there. A writer MUST NOT publish a `kind 3346` event on its own. A writer SHOULD carry a Marker entry inline, and a reader MUST also read one carried in a sealed entry (`kind 33335`), as §8.8.4 says of the Aurora.
+
+**One per owner and region.** A writer MUST NOT add a second Marker entry to a bag that holds one, standing or picked up: placing again re-uses the existing entry (§8.19.6). A reader that finds more than one keeps one, by the rule of §8.19.7, and ignores the rest.
+
+**The entry** is a nostr event in the bag's list of entries, signed by the owner:
+
+| Field or tag | Value |
+|---|---|
+| `kind` | `3346`. An item kind, like the card's `3343`, the Aurora's `3344` and the gravity well's `3345`: never published on its own |
+| `pubkey` | the owner: the bag's `pubkey` |
+| `created_at` | when this entry was written: on the entry that places a Marker, its placement time; on a later entry, the time of the change |
+| `content` | the description: 0 to 280 characters of plain text, empty when the owner gave none |
+| `["version", "1"]` | exactly one. The rules of this section. A reader MUST ignore an entry whose `version` it does not know |
+| `["C", "<coord_hex>"]` | exactly one. The Marker's coordinate, 64 lowercase hex. It MUST lie inside the room or its twin, as `CYBERSPACE_V2.md` §7.6 requires of every item's `C`, and its plane bit names the plane the Marker itself stands in. It is where a client draws the Marker, in that plane only; the name it gives is the name of the room and its twin alike (§8.19.8) |
+| `["title", "<text>"]` | exactly one. The title: 1 to 32 characters of plain text, stored as the owner typed it |
+| `["placed", "<seconds>"]` | exactly one. The placement time in Unix seconds, a decimal string with no sign and no leading zeros except `"0"`. On the entry that places a Marker it equals the entry's own `created_at`; every later entry of the same placement, edits and the picked-up entry included, carries it forward unchanged |
+| `["status", "out"]` | exactly one on a picked-up entry (§8.19.6), none on a standing entry |
+| `["-"]` | NIP-70's protected tag, which `CYBERSPACE_V2.md` §7.6 requires on every item a writer signs into a bag |
+
+The entry carries an `id` and a `sig` as NIP-01 gives them. It is signed by the owner's identity, not a builder key, so that a viewer who mutes the owner mutes the owner's Markers with them. A writer writes the tags above and no others. A reader ignores a tag it does not know.
+
+**The text.** Both are plain text, with no markup of any kind.
+
+- The **title** has 1 to 32 characters. It is one line: it holds no control character (U+0000 to U+001F, U+007F to U+009F) and neither U+2028 nor U+2029. It is not made of Unicode White_Space characters alone. A writer does not trim or change the case of what the owner typed; a client MAY show it in its own letters, ONOSENDAI in its HUD's capitals.
+- The **description** has 0 to 280 characters. A line break is written as U+000A alone; it holds no other control character, and neither U+2028 nor U+2029.
+
+A writer MUST NOT write a title or a description outside these rules, and a reader drops an entry whose text breaks them (§8.19.7). The limits keep a title readable on a wall label and, cut with "...", on a phone, and keep a description on one phone screen.
+
+**Nothing public says there is a Marker.** Holding a Marker changes none of the bag's public tags, exactly as §8.8.4 says of the Aurora: a writer MUST NOT count a Marker in the bag's `contents` tags, and MUST NOT add a `hint`, sector tags, an `alt`, a `k`, a title or any other public tag to the bag because it holds one. A relay, and anyone who reads it without the room's key, cannot tell a bag that holds a Marker from any other bag, and cannot read its title.
+
+**`placed` can be backdated.** It is the time its signer wrote, and nothing outside the signer witnesses it, as §8.8.4 says of the Aurora. An owner can claim an earlier placement than someone who placed honestly before them. This DECK does not guard against it. The remedy is a mute (§8.19.8).
+
+**No broadcast.** An owner who asks broadcasters not to show their Marker adds `["no-broadcast"]` to the bag that holds it (`CYBERSPACE_V2.md` §8.13). The entry carries no such tag.
+
+**An example.** An owner's bag of a room that holds an Aurora and a Marker has this plaintext (events shortened):
+
+```json
+[
+  {"kind": 3344, "pubkey": "<owner>", "created_at": 1797379200, "tags": [["version", "1"], ["C", "<coord>"], ["color", "#3a2fd0"], ["placed", "1797379200"], ["-"]], "content": "", "id": "...", "sig": "..."},
+  {"kind": 3346, "pubkey": "<owner>", "created_at": 1797600600, "tags": [["version", "1"], ["C", "<coord>"], ["title", "The Quiet Stacks"], ["placed", "1797600000"], ["-"]], "content": "Old servers, kept warm.\nWalk in slowly.", "id": "...", "sig": "..."}
+]
+```
+
+The Marker was placed at 1797600000 and edited at 1797600600; its placement time is unchanged.
+
+#### 8.19.5 Finding a room's Markers (normative)
+
+A reader finds every Marker of a room with the query that finds the room's bags, `{"kinds": [33330], "#d": ["<lookup_id>"]}`, keeping per author the newest bag, and reads the Marker entries in each. It follows **Every page** and **Never older** of §8.8.5 exactly as for Auroras. A client in the room already makes this query, and reads its Auroras, wells and Markers from the same bags.
+
+#### 8.19.6 Editing and picking up (normative)
+
+Every change is a new version of the owner's bag of the room, with a `created_at` strictly greater than the bag it replaces and with every other entry carried forward, as §8.8.6 says.
+
+- **Editing.** Only the owner edits a Marker. The owner's client replaces the standing entry with a new standing entry: the new `title` or `content`, or both, the same `C` and the same `placed`, and a `created_at` of the time of the change. An edit never touches the placement time, so a Marker keeps its place in the order of §8.19.8 however often it is edited: an edit can neither jump the queue nor lose the spot. ONOSENDAI offers EDIT only while its user stands in the room.
+- **Moving.** An entry that changes `C` is a new placement. A writer MUST give it a new `placed` equal to its own `created_at`, and MUST NOT carry the old placement time to a new coordinate.
+- **Picking up.** The owner's client writes the same entry again with `["status", "out"]` added, the same `C`, `title`, `content` and `placed`, and a `created_at` of the time of the pick-up, and publishes the bag again. A reader ignores a picked-up entry (§8.19.7), and the next Marker in the order takes over at once. ONOSENDAI returns the Marker to the inventory. Nobody but the owner can pick a Marker up.
+- **The entry is never removed, only marked.** A writer MUST NOT remove a Marker entry from a bag, and MUST NOT pick up a Marker with a NIP-09 deletion request, for the reasons §8.8.6 gives.
+- **Placing again.** Placing a Marker in a room where the owner's bag already holds a Marker entry, picked up or standing, re-uses that entry: the writer writes it again without `["status", "out"]`, with the `C`, `title` and `content` of the new placement and a new `placed` equal to its own `created_at`. It MUST NOT carry the old `placed` into a new placement, for the reason §8.8.6 gives.
+- **One change a minute.** A reader applies a change of a Marker (an edit, a pick-up, a move) no sooner than **60 seconds** after it applied the previous change of that Marker, as §8.8.10 says of the Aurora: a change that arrives sooner waits, and if several arrive, only the newest is applied. A new bag whose Marker entry is the same entry as before is no change of the Marker. A writer SHOULD NOT change one Marker more often than once every 60 seconds. The placing entry is shown at once.
+
+#### 8.19.7 Validity for readers (normative)
+
+For each author's newest bag of the room (§8.19.5), a reader reads the Marker entries of the bag's list of entries, and of the sealed entries the bag names, in both planes, and checks each:
+
+1. it is an item `CYBERSPACE_V2.md` §7.6 keeps: of `kind 3346`, signed, its signature verifies, and its `pubkey` is the bag's `pubkey`;
+2. it carries exactly one each of `version`, `C`, `title` and `placed`, and at most one `status`, each with exactly the elements shown in §8.19.4 and a well-formed value: `version` is `"1"`, `status` is `"out"`, its `C` lies inside the room or its twin, and its title and its `content` keep the rules of the text in §8.19.4. A reader does not drop it for carrying `-` or for lacking it, nor for a tag it does not know;
+3. the bag's `created_at` is at most 300 seconds ahead of the reader's clock;
+4. its `placed` is not later than its own `created_at`, and its `created_at` is not later than the bag's.
+
+An entry that fails any check is ignored alone. A reader SHOULD NOT show an error to its user for it; a client MAY show its own user why their own Marker does not count.
+
+**One Marker per owner.** A reader keeps at most one standing Marker per owner for a room and its twin together. It first leaves out every picked-up entry, then every entry that failed a check. Among the owner's entries that remain, in either plane, it keeps the one with the earliest `placed`, then the lower entry `id`, compared as lowercase hex, and ignores the rest. When none remains, the owner has no Marker in the room.
+
+A reader does not check where the owner stood, does not read the owner's chain, and does not check that `placed` is the true time of the placing entry. Opening the bag and checking the entry is the whole of the check.
+
+#### 8.19.8 Which Marker a viewer sees (normative)
+
+A room and its twin have one name. Among the standing Markers of a room and its twin, in either plane, one per owner (§8.19.7), leaving out every Marker the viewer has muted, every Marker of an owner the viewer has muted, and every Marker the viewer has set aside for this visit, the **first** is the one with the smallest `placed`; between two with the same `placed`, the one whose owner's pubkey is lower, compared as lowercase hex. This is the order of §8.8.8 (arkinox, 2026-12-28: own first, then the earliest placed).
+
+- **A viewer who owns a standing Marker in the room or its twin sees their own there**, in either plane, whatever its place in the order, so that they never wonder whether it worked.
+- **Every other viewer sees the first.** A later Marker never pushes an earlier one aside. When the first is picked up, muted or set aside, the next in the order is seen at once.
+- A viewer of a room with no standing, valid Marker that they have not left out sees no name.
+- Someone watching a place without standing in it, through a spectate, a VIEW or a broadcast such as Cyberspace TV, sees what a viewer with no Marker of their own sees. A broadcaster SHOULD NOT show a Marker whose bag carries `["no-broadcast"]` (§8.19.4), and shows the next in the order instead.
+
+**Muting.** A viewer mutes an owner with the owner's pubkey in their mute list (NIP-51, `kind 10000`), as for any identity. A viewer mutes one owner's Marker in one room, and not the owner, with the tag `["marker", "<owner pubkey>", "<lookup_id>"]` in the same list, where `lookup_id` is the room's at height 12. It mutes that owner's Marker in that room and its twin, including any the owner places there later (arkinox, 2026-12-28). That tag MUST be one of the list's private items, which NIP-51 encrypts to the viewer, or a mute kept on the device only, and MUST NOT be a public tag of the list: a public tag would tell anyone who reads the relay that the owner keeps a Marker in the room with that `lookup_id`, which the bag keeps from everyone who has not reached the room. The `marker` tag is this DECK's addition to NIP-51, beside `aurora` (§8.8.8) and `gravity-well` (§8.12.8), which clients that do not implement it ignore. A reader MUST leave out both kinds of mute before it orders. Muting is the remedy for every abuse this section does not stop: a spam title, a Marker placed in a room its owner never stood in, or a backdated `placed`.
+
+**Setting aside.** A client MAY let its user set a Marker aside for the rest of a visit, without muting it: on the device only, never published, and forgotten when the user leaves the room. A Marker set aside is left out of the order as a muted one is. The viewer's own Marker is never set aside.
+
+**How many a reader checks.** A reader checks at most **64** Marker entries in one room and its twin, the same number as for Auroras (§8.8.8), and in the same way: it opens the newest bag of each author in the order of the bags' `created_at`, oldest first, then the lower event id, leaving out muted owners and muted Markers before it counts, and stops after it has checked 64 Marker entries. A bag that holds no Marker entry does not count. The first is chosen among those it checked. The viewer's own Marker is always checked, and does not count toward the 64. A room with more than 64 Markers is one its viewers are expected to clear with mutes.
+
+#### 8.19.9 Showing a Marker (normative for clients that show it)
+
+- **Plain text, never a link.** A client MUST show a title and a description as plain text. It MUST NOT render markup in them, MUST NOT make a link, an address, a nostr entity or any other part of them tappable, and MUST NOT fetch anything they name. A description keeps its line breaks. A Marker is a stranger's sign in a public place, and a sign must not be a way to send a viewer anywhere.
+- **Where it is drawn.** A client draws the Marker itself at its `C`, in that plane only, as for every item. The name it gives belongs to the room and its twin alike.
+- **What it names.** The room, and only the room. A client MUST NOT show a Marker's title for any other region, and shows no name for a neighbouring room whose key it has not derived: no key means no name, never a wrong one.
+
+**ONOSENDAI (non-normative).** These are the client's, from the owner's rulings of 2026-12-28:
+
+- **The chip.** While its user stands in a room with a Marker they see, a chip in a place of its own at the top left, above the status row so that no other chip moves: a signpost icon and the title, cut with "..." if long. It appears once the room's bags are read, however the user arrived (walking, a hop, a jump). Tapping it opens the Marker's sheet.
+- **The sheet.** The title large, the description, the owner's face and name, "Marked" and its date, "Edited" and its date once changed, and the Marker's place. Then a row for every other Marker standing in the room, each with a switch to set it aside for this visit, and MUTE and BLOCK; muted ones are dimmed, with UNMUTE. The owner's own has EDIT and PICK UP.
+- **The walls.** In WALK and the user's own VIEW, near a face of a room with a Marker they see: "NOW ENTERING" over the title from outside, "NOW LEAVING" over the title from inside, on the nearest face on each axis, fading in from 12 gibsons away and full at 2, in the look of the height 13 and higher boundary walls. Where two named rooms share a face, the two names take turns by rows. The client derives the neighbouring room's key in the background once its user is within 64 gibsons of that face. A wall is a sign, never a barrier: it stops nothing (arkinox, 2026-12-28).
+- **Cyberspace TV.** The broadcast shows the chip when the avatar on tape stands in a room with a Marker, at the cost of one room key per replayed room, and draws no walls (arkinox, 2026-12-28).
+
+#### 8.19.10 Nothing reveals where a rare block is (normative)
+
+Nothing a Marker entry carries, and nothing a client publishes for a Marker, may say anything about where a Voidpearl or any other block of its recipe is or was, exactly as §8.8.11 says of the Aurora. The entry carries no block id, no chunk, no survey and no time of the smash, and a client publishes nothing when a Marker is compiled. A client MUST NOT default the place of a Marker, or its title, to where its blocks were found, and SHOULD NOT suggest it.
+
+#### 8.19.11 Why these choices (non-normative)
+
+- **An entry in the owner's bag of the room**, the pattern of §8.8.13 (arkinox, 2026-12-16 and 2026-12-28). A name is the plainest case for it: people who arrive should read it, and people who scrape a relay should not learn that a room has a name, or what it is. A reader in the room finds every Marker with the one query it already makes. A message entry (`kind 1`) with a marker tag would have needed no new kind, but other clients would show it as a stray message.
+- **The entry's kind, 3346.** It is the next item kind after the card's 3343, the Aurora's 3344 and the gravity well's 3345. The census of §14, item 5, found no event of kinds 3343 to 3349 other than 3342. On 2026-12-28 neither this specification and its DECKs, ONOSENDAI, cyberspace-mcp nor cyberspace-relay used 3346 anywhere. It is never published on its own, so relays never see it.
+- **The Aurora's order** (arkinox, 2026-12-28). One room has one name, as it has one sky, so a first is needed, and the Aurora's rule already gives one that every reader computes alike and that no later Marker can break. Seeing your own first answers the question a placer always has: did it work.
+- **An edit keeps `placed`.** A name that can be corrected without losing its place invites corrections, not pick-up-and-place games; a name that could take an earlier place by editing would be a way round first one wins.
+- **The mute is per owner and room**, `["marker", owner, lookup_id]`, as the gravity well's is, because an owner has at most one Marker in a room and the entry's id changes with every edit. It is private for the reason §8.8.8 gives.
+- **Setting aside for a visit.** Seeing the other Markers of a room, and stepping past one for a while, is how a viewer gets past a spam name without deciding to mute anyone.
+- **32 and 280 characters, counted in code points.** 32 fits a wall label, and a phone chip once cut; 280 fits the sheet on a phone without scrolling. Code points are what every language's string type can count the same way; bytes would give a Japanese title a third of an English one's room.
+- **Strict text, never a link.** A reader drops a Marker with a control character or an overlong text rather than cutting it, so that every reader shows the same words. A sign that could carry a tappable link would be a phishing board in every crowded room.
+- **One change a minute.** A script that renamed a Marker every second would turn a sign into a ticker. The Aurora's limit serves here too.
+- **Walls are signs.** The height 13 and higher boundary walls never stop a walker, and the owner ruled that a Marker's do not either (2026-12-28).
+- **No recipe in this revision.** The recipe needs the ids of made blocks that are still in review. The entry, the order and the mute do not depend on how the Marker was made, so they are written down first.
+
 ## 9. Inventory (non-normative)
 
 What a player carries is not part of this DECK, exactly as DECK-0009 §9 says of blocks, and as ADR-0001 of the ONOSENDAI project records (arkinox, 2026-11-25). A client keeps, on the device and per identity, on the honor system:
@@ -1330,6 +1500,22 @@ Some single values, for a quick check:
 - One core at 1x, the body 10 gibsons below its centre: `f` = 22/31, `G` = (0, 13/31, 0), about (0, 0.419, 0), and the walker's up is −Y.
 - Four cores at 2x, the body 35 gibsons along +X: `f` = 0.75, `G` = (−1.5, −0.25, 0).
 - Two one-core wells at 1x, 16 gibsons apart, the body half way between: `W` = 1, `G` = 0, and the walker's up holds.
+
+**The Region Marker (§8.19).** `marker-vectors.json`, beside this DECK, is produced by `marker-vectors.mjs` (Node 18 or later, no dependencies) from `marker-reference.mjs`, which takes its coordinates from `gravity-well-reference.mjs` and its region keys from `blueprints-reference.mjs`. It is not normative either. Signatures are left out: every entry is checked for its shape, as a reader does once the signature verifies.
+
+| Section | What it holds |
+|---|---|
+| `constants` | the entry kind, the room's height, the title's 32 and the description's 280 characters, the 64 a reader checks, the 60 seconds between changes and the mute tag's name |
+| `room` | the room of the gravity well's vectors, base (3, 2, 7) times 4,096 in dataspace, and its height 12 `lookup_id` |
+| `entries` | Marker entries checked against their room and bag: a standing entry, an edited title and an edited description (`placed` carried forward), a picked-up entry, no description, line breaks in the description, a title of 32 characters that is 33 UTF-16 code units, a description of 280 characters, a title of one character, an unknown tag and a missing `-`, and the twin's plane (all twelve kept); and twenty a reader drops, each with the check it fails: a title of 33 characters, empty, of spaces, with a line feed, a tab or U+2028, twice, missing or with an extra element; a description of 281 characters, with a carriage return or a NUL; an unknown version, `C` in the next room, `placed` with a leading zero or after `created_at`, an entry newer than its bag, a status other than `out`, another signer and the Aurora's kind |
+| `order` | bags of the room and a viewer, with the Marker the viewer sees: a stranger sees the first; each owner sees their own; a tie goes to the lower owner key; a muted owner, a muted Marker and one set aside for the visit each give the next; the first picked up gives the next; an edit keeps its place; placing again starts over; two entries of one owner in one bag (the earliest kept); a backdated `placed` (first, the remedy being a mute); and nothing standing |
+| `checked` | seventy strangers' bags, oldest first, whose Markers were placed in the opposite order: the reader checks 64 and sees the 64th; the viewer's own bag, newest of all, is checked anyway; two muted owners are left out before counting |
+| `mute` | the mute tag for one owner and the room, and the private items' plaintext that NIP-51 encrypts |
+
+Some single values, for a quick check:
+
+- The room's height 12 `lookup_id`: `faa377c86f86f7882d3012570719205a3c7b418a619ce9378e34ae13f0a3cd7f`, so the mute tag for owner `aaaa...aaaa` (64 `a`) there is `["marker", "aaaa...aaaa", "faa377c86f86f7882d3012570719205a3c7b418a619ce9378e34ae13f0a3cd7f"]`.
+- A title of 31 ASCII characters and one emoji is 32 characters and is kept; one more character and the entry is dropped.
 
 ## 12. Security and privacy considerations
 
@@ -1409,10 +1595,16 @@ Each of these was decided by Claude on delegation while writing this draft, and 
 29. **The strength may change after placing; the cores and the coordinate may not** without a new placement (§8.12.9). A client offers 1x first (§8.12.3).
 30. **The ring's size and reach** (§8.12.11): about twice the core's radius, visible from about `2R`, faint, with no bloom.
 31. **What ends the core lock** (§8.12.7): leaving the surface for any reason. The ruling of 2026-12-18 names the jump ("until I jumped"); walking off, gravity off and the well going away are added so that no walker is ever held by a core it no longer stands on. Leaving out the world's gravity while locked is new.
+32. **The Region Marker's kind, 3346** (§8.19.4): the next item kind after 3343, 3344 and 3345, unused anywhere as of 2026-12-28 (§8.19.11). The owner ruled a new entry kind on 2026-12-28 and left the number to this draft.
+33. **Characters are Unicode code points** (§8.19.1), and the text rules (no control character but the line feed in a description, none in a title, U+2028 and U+2029 out of both, a title not of white space alone) are this draft's reading of "one line, plain text" (§8.19.4). A reader drops an entry that breaks them rather than cutting it.
+34. **The order of the 64 bags breaks ties by the lower event id** (§8.19.8). §8.8.8 orders bags by `created_at` alone; the tie-break is new here, so that readers agree on which 64 they check.
+35. **Setting aside for a visit** is the device's and is forgotten on leaving the room (§8.19.8). The rule sheet named it ("a switch for this visit"); how long a visit lasts is this draft's.
+36. **The recipe is left out** of this revision (§8.19) because its made blocks' ids are still in review.
 
 ## 15. Implementations (non-normative)
 
 - `blueprints-reference.mjs` (this directory): the encoding, key and lookup, gathering and isolation, regions for the location lock, the sheet and its runs, the prize seal, the record's own checks and the order of §6.2, in JavaScript with no dependencies beyond `node:crypto`.
 - An implementation in Python written by an independent reviewer from the prose of §3, §4 and §5.3 alone, before seeing the reference code, the generator or the vectors, which reproduced every encoding, key and lookup in `arrangements` and `location`, every case in `gather`, and every accepted and rejected sheet in `sheets`: 35 cases, no mismatch (2026-11-27). Its notes on the prose were folded into this draft: the window's coverage (§4.1), one height on all axes and the cost of high heights (§3.5), world coordinates of a smashed box (§3.5), and the spelling of integers and runs (§5.3). Its gathering follows the first draft's window (the hit's minus 8 to plus 7), which the owner's rule of 2026-11-27 replaced (§4.1), so it no longer reproduces the `gather` cases; everything else still matches.
 - `gravity-well-reference.mjs` (this directory): the gravity well's pooling, falloff, room clamp, summed pull, walker's up and entry checks (§8.12), in JavaScript with no dependencies.
-- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The gravity well (§8.12) is not built yet. The Swarm Pod and missiles (§8.9 to §8.11) are built (ONOSENDAI #1301, merged 2026-12-16); its tests check both recipes' keys and lookups against the derivation of §3.4. The Missile Battery (§8.13) is in ONOSENDAI #1354, a draft; its tests check the recipe's key and lookup the same way. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.
+- `marker-reference.mjs` (this directory): the Region Marker's entry checks, its text rules, one Marker per owner, the 64 a reader checks, which Marker a viewer sees and the mute tag (§8.19), in JavaScript with no dependencies beyond this directory's other reference files.
+- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The gravity well (§8.12) is not built yet. The Region Marker (§8.19) is not built yet. The Swarm Pod and missiles (§8.9 to §8.11) are built (ONOSENDAI #1301, merged 2026-12-16); its tests check both recipes' keys and lookups against the derivation of §3.4. The Missile Battery (§8.13) is in ONOSENDAI #1354, a draft; its tests check the recipe's key and lookup the same way. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.

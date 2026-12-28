@@ -1,0 +1,2346 @@
+{
+  "about": "Test vectors for DECK-0010 §8.19, the Region Marker. Not normative: where they disagree with the DECK, the DECK is right. Signatures are left out; ids in order and checked are stand-ins for event ids.",
+  "room": {
+    "base": {
+      "x": "12288",
+      "y": "8192",
+      "z": "28672"
+    },
+    "height": 12,
+    "lookup_id": "faa377c86f86f7882d3012570719205a3c7b418a619ce9378e34ae13f0a3cd7f",
+    "note": "Every case is in this height 12 room, in dataspace, unless it says otherwise: the room of gravity-well-vectors.json."
+  },
+  "constants": {
+    "entry_kind": 3346,
+    "room_height": 12,
+    "title_max_code_points": 32,
+    "description_max_code_points": 280,
+    "max_checked": 64,
+    "change_interval_seconds": 60,
+    "mute_tag": "marker"
+  },
+  "entries": [
+    {
+      "name": "standing",
+      "note": "A standing Marker, the placing entry: placed equals created_at.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "title edited",
+      "note": "A later entry of the same placement: a new title, created_at later, placed carried forward.",
+      "bag_created_at": 1797600600,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600600,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Loud Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "description edited",
+      "note": "A new description, placed carried forward.",
+      "bag_created_at": 1797600700,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600700,
+        "content": "Now with a door.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "picked up",
+      "note": "The same entry marked picked up.",
+      "bag_created_at": 1797600900,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600900,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "status",
+            "out"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": false
+    },
+    {
+      "name": "no description",
+      "note": "An empty content: the description is optional.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "description with line breaks",
+      "note": "Line feeds are kept.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "First line.\n\nThird line.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "title of 32 code points",
+      "note": "The longest title, counted in code points: 32 code points, 33 UTF-16 code units.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "Glass Garden ..................🌐"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "description of 280 code points",
+      "note": "The longest description.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa🌐",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "one-character title",
+      "note": "The shortest title.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "K"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "unknown tag",
+      "note": "An unknown tag is ignored.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ],
+          [
+            "x-later",
+            "anything"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "no protected tag",
+      "note": "Lacking the - tag is not a reason to drop it.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "C in the twin",
+      "note": "C names the twin room (ideaspace): inside the room or its twin, so it is kept.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa801"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true
+    },
+    {
+      "name": "title of 33 code points",
+      "note": "One code point too many.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "Glass Garden ..................🌐x"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "title too long"
+    },
+    {
+      "name": "empty title",
+      "note": "The title is required.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            ""
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "title empty"
+    },
+    {
+      "name": "title of spaces",
+      "note": "A title of white space only.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "   "
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "title empty"
+    },
+    {
+      "name": "title with a line feed",
+      "note": "A title is one line.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "Two\nlines"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "title has a control character"
+    },
+    {
+      "name": "title with a tab",
+      "note": "No control character in a title.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "Tab\there"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "title has a control character"
+    },
+    {
+      "name": "title with a line separator",
+      "note": "U+2028 breaks a line too.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "Two lines"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "title has a control character"
+    },
+    {
+      "name": "description of 281 code points",
+      "note": "One code point too many.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa🌐x",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "description too long"
+    },
+    {
+      "name": "description with a carriage return",
+      "note": "Line breaks are written as a line feed alone.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "One\r\nTwo",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "description has a control character"
+    },
+    {
+      "name": "description with a NUL",
+      "note": "No control character but the line feed.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "a\u0000b",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "description has a control character"
+    },
+    {
+      "name": "missing title",
+      "note": "No title tag.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "missing title"
+    },
+    {
+      "name": "title twice",
+      "note": "Two title tags.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ],
+          [
+            "title",
+            "Again"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "title twice"
+    },
+    {
+      "name": "title with an extra element",
+      "note": "A title tag has exactly two elements.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks",
+            "en"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "title malformed"
+    },
+    {
+      "name": "version 2",
+      "note": "An unknown version.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "2"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "unknown version"
+    },
+    {
+      "name": "C in the next room",
+      "note": "C names a gibson of the next room on X.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000002b20b6da2800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "C outside the room and its twin"
+    },
+    {
+      "name": "placed with a leading zero",
+      "note": "placed is a decimal with no leading zeros.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "01797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "placed malformed"
+    },
+    {
+      "name": "placed after created_at",
+      "note": "placed is later than the entry's own created_at.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600001"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "placed after created_at"
+    },
+    {
+      "name": "created_at after the bag",
+      "note": "The entry is newer than the bag that holds it.",
+      "bag_created_at": 1797599999,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "created_at after the bag"
+    },
+    {
+      "name": "status in",
+      "note": "A status tag other than out.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ],
+          [
+            "status",
+            "in"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "status malformed"
+    },
+    {
+      "name": "other signer",
+      "note": "Signed by someone other than the bag's author.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3346,
+        "pubkey": "2222222222222222222222222222222222222222222222222222222222222222",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "signer is not the bag author"
+    },
+    {
+      "name": "aurora kind",
+      "note": "Kind 3344 is the Aurora entry, not a Marker.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3344,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "Old servers, kept warm. Walk in slowly.",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "title",
+            "The Quiet Stacks"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": false,
+      "reason": "kind"
+    }
+  ],
+  "order": [
+    {
+      "name": "a stranger sees the first",
+      "note": "Two Markers; a viewer with none of their own sees the earliest placed.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600010,
+          "id": "0000000000000000000000000000000000000000000000000000000000000002",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600000,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000001",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "0000000000000000000000000000000000000000000000000000000000000004",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000003",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha Hall"
+      },
+      "own": false,
+      "order": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "your own first",
+      "note": "The owner of the later Marker sees their own.",
+      "viewer": {
+        "viewer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600010,
+          "id": "0000000000000000000000000000000000000000000000000000000000000006",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600000,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000005",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "0000000000000000000000000000000000000000000000000000000000000008",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000007",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "title": "Bravo Yard"
+      },
+      "own": true,
+      "order": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "the first owner sees their own",
+      "note": "And the owner of the first sees theirs.",
+      "viewer": {
+        "viewer": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600010,
+          "id": "000000000000000000000000000000000000000000000000000000000000000a",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600000,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000009",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "000000000000000000000000000000000000000000000000000000000000000c",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "000000000000000000000000000000000000000000000000000000000000000b",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha Hall"
+      },
+      "own": true,
+      "order": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "a tie goes to the lower owner key",
+      "note": "Two Markers placed in the same second: the lower owner pubkey is first.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "bags": [
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600010,
+          "id": "000000000000000000000000000000000000000000000000000000000000000e",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600000,
+              "content": "",
+              "id": "000000000000000000000000000000000000000000000000000000000000000d",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600020,
+          "id": "0000000000000000000000000000000000000000000000000000000000000010",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600000,
+              "content": "",
+              "id": "000000000000000000000000000000000000000000000000000000000000000f",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha Hall"
+      },
+      "own": false,
+      "order": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "the owner muted",
+      "note": "The viewer muted A as an identity: B is seen.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "mutedOwners": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600010,
+          "id": "0000000000000000000000000000000000000000000000000000000000000012",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600000,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000011",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "0000000000000000000000000000000000000000000000000000000000000014",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000013",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "title": "Bravo Yard"
+      },
+      "own": false,
+      "order": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "the Marker muted",
+      "note": "The viewer holds the private tag [\"marker\", A, lookup_id]: B is seen.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "mutedMarkers": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600010,
+          "id": "0000000000000000000000000000000000000000000000000000000000000016",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600000,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000015",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "0000000000000000000000000000000000000000000000000000000000000018",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000017",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "title": "Bravo Yard"
+      },
+      "own": false,
+      "order": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "set aside for this visit",
+      "note": "The viewer set A aside on the device for this visit: B is seen.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "setAside": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600010,
+          "id": "000000000000000000000000000000000000000000000000000000000000001a",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600000,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000019",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "000000000000000000000000000000000000000000000000000000000000001c",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "000000000000000000000000000000000000000000000000000000000000001b",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "title": "Bravo Yard"
+      },
+      "own": false,
+      "order": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "the first picked up",
+      "note": "A picked up its Marker: the next in order, B, takes over.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600500,
+          "id": "000000000000000000000000000000000000000000000000000000000000001e",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600500,
+              "content": "",
+              "id": "000000000000000000000000000000000000000000000000000000000000001d",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "status",
+                  "out"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "0000000000000000000000000000000000000000000000000000000000000020",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "000000000000000000000000000000000000000000000000000000000000001f",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "title": "Bravo Yard"
+      },
+      "own": false,
+      "order": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "an edit keeps its place",
+      "note": "A changed its title after B placed: placed is carried forward, so A stays first.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600900,
+          "id": "0000000000000000000000000000000000000000000000000000000000000022",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600900,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000021",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall, renamed"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "0000000000000000000000000000000000000000000000000000000000000024",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000023",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha Hall, renamed"
+      },
+      "own": false,
+      "order": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "placing again starts over",
+      "note": "A picked up and placed again after B: its new placed is later than B's, so B is first.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600900,
+          "id": "0000000000000000000000000000000000000000000000000000000000000026",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600900,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000025",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600900"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "0000000000000000000000000000000000000000000000000000000000000028",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000027",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "title": "Bravo Yard"
+      },
+      "own": false,
+      "order": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    },
+    {
+      "name": "two entries in one bag",
+      "note": "A bag written against the rules holds two standing Markers of one owner: the earliest placed is kept, the other ignored.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600300,
+          "id": "000000000000000000000000000000000000000000000000000000000000002b",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600200,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000029",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Later"
+                ],
+                [
+                  "placed",
+                  "1797600200"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            },
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600050,
+              "content": "",
+              "id": "000000000000000000000000000000000000000000000000000000000000002a",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Early"
+                ],
+                [
+                  "placed",
+                  "1797600050"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "000000000000000000000000000000000000000000000000000000000000002d",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "000000000000000000000000000000000000000000000000000000000000002c",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title": "Alpha Early"
+      },
+      "own": false,
+      "order": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "a backdated placed",
+      "note": "C wrote a placed before everyone else's in a newer bag. Nothing can tell; it is first. The remedy is a mute.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600010,
+          "id": "000000000000000000000000000000000000000000000000000000000000002f",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600000,
+              "content": "",
+              "id": "000000000000000000000000000000000000000000000000000000000000002e",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "created_at": 1797600120,
+          "id": "0000000000000000000000000000000000000000000000000000000000000031",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "created_at": 1797600100,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000030",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Bravo Yard"
+                ],
+                [
+                  "placed",
+                  "1797600100"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "pubkey": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "created_at": 1797605000,
+          "id": "0000000000000000000000000000000000000000000000000000000000000033",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "created_at": 1797605000,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000032",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Charlie Was Here"
+                ],
+                [
+                  "placed",
+                  "1797599000"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": {
+        "owner": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "title": "Charlie Was Here"
+      },
+      "own": false,
+      "order": [
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "name": "nothing standing",
+      "note": "Only a picked-up Marker: nothing is seen.",
+      "viewer": {
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "bags": [
+        {
+          "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": 1797600500,
+          "id": "0000000000000000000000000000000000000000000000000000000000000035",
+          "markers": [
+            {
+              "kind": 3346,
+              "pubkey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "created_at": 1797600500,
+              "content": "",
+              "id": "0000000000000000000000000000000000000000000000000000000000000034",
+              "tags": [
+                [
+                  "version",
+                  "1"
+                ],
+                [
+                  "C",
+                  "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+                ],
+                [
+                  "title",
+                  "Alpha Hall"
+                ],
+                [
+                  "placed",
+                  "1797600000"
+                ],
+                [
+                  "status",
+                  "out"
+                ],
+                [
+                  "-"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "seen": null,
+      "own": false,
+      "order": []
+    }
+  ],
+  "checked": {
+    "note": "Seventy strangers each hold one Marker; bag i was written at T + 2000 + i and its Marker placed at T + 1000 - i. A bag with no Marker entry (owner 0000000000000000000000000000000000000000000000000000000000000100, written at T) does not count. Bags are opened oldest first by created_at.",
+    "T": 1797600000,
+    "cases": [
+      {
+        "name": "the first 64 bags",
+        "viewer": "0000000000000000000000000000000000000000000000000000000000000000",
+        "checked": 64,
+        "seen": "Stall 64",
+        "note": "Bags 1 to 64 are checked; bags 65 to 70, whose Markers were placed earlier, are not. Stall 64 is seen."
+      },
+      {
+        "name": "your own is always checked",
+        "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "checked": 65,
+        "seen": "Mine",
+        "note": "The viewer's own bag, the newest, is checked beyond the 64 and does not count; the viewer sees their own."
+      },
+      {
+        "name": "mutes before counting",
+        "viewer": "0000000000000000000000000000000000000000000000000000000000000000",
+        "muted_owners": [
+          "0000000000000000000000000000000000000000000000000000000000000101",
+          "0000000000000000000000000000000000000000000000000000000000000102"
+        ],
+        "checked": 64,
+        "seen": "Stall 66",
+        "note": "Two muted owners are left out before counting, so bags 3 to 66 are checked and Stall 66 is seen."
+      }
+    ]
+  },
+  "mute": {
+    "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "room_lookup_id": "faa377c86f86f7882d3012570719205a3c7b418a619ce9378e34ae13f0a3cd7f",
+    "tag": [
+      "marker",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "faa377c86f86f7882d3012570719205a3c7b418a619ce9378e34ae13f0a3cd7f"
+    ],
+    "private_items_plaintext": "[[\"marker\",\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"faa377c86f86f7882d3012570719205a3c7b418a619ce9378e34ae13f0a3cd7f\"]]",
+    "note": "The tag goes in the private items of the viewer's NIP-51 mute list (kind 10000), the JSON array of tags that NIP-51 encrypts to the viewer in content, never in the list's public tags. It mutes owner A's Marker in this room and its twin, and any A places there later."
+  }
+}
