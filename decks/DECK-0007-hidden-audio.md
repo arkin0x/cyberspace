@@ -5,14 +5,14 @@ Title: Hidden audio
 Status: Draft
 Mandatory: no
 Created: 2026-10-23
-Last updated: 2026-11-09
+Last updated: 2026-11-29
 Requires: `CYBERSPACE_V2.md` §2 (coordinates), §7.2 (region keys), §7.6 (the bag) and §7.7 (contents); DECK-0004 §3 (chests); NIP-01, NIP-70, NIP-94; Blossom BUD-01 and BUD-02
 
 ## Abstract
 
 **Hidden audio** is a sound file hidden at a place. Its item is a NIP-94 file event, `kind 1063`, sealed in a bag or a chest like any other item. The file itself lives on a Blossom server, encrypted with a key that exists only inside the item, so the file is noise to everyone who has not reached the place, the server included. Whoever opens the bag can play the file and save it.
 
-The item says how the sound is heard where it is hidden: whether it plays by itself, whether it loops or plays once, how far from its source it stays at full volume, and whether it is heard only in first person. A client that places it in space plays it at full volume inside a sphere about its source and fades it smoothly to silence at the walls of the region it is hidden in, so nothing is heard outside that region. A one-shot, a sound that does not loop, starts when the listener walks into its sphere.
+The item says how the sound is heard where it is hidden: whether it plays by itself, whether it loops or plays once, how far from its source it stays at full volume, how far it fades to silence, and whether it is heard only in first person. A client that places it in space plays it at full volume inside an inner sphere about its source and fades it smoothly to silence at an outer sphere. The inner sphere stays inside the region the item is hidden in; the outer one may reach past the region's walls, so a sound hidden near an edge or a corner still fills it. A one-shot, a sound that does not loop, starts when the listener walks into its inner sphere.
 
 The item is written as an unsigned **rumor** (`CYBERSPACE_V2.md` §7.6), the way a message is: a signed copy lifted out of the bag would be a valid file post by the hider, with the key that plays it and the coordinate it was hidden at (§3).
 
@@ -23,7 +23,9 @@ This DECK writes down the item format of ONOSENDAI's hidden audio, the first of 
 - **Source:** the point a hidden audio item is heard from, the centre of the gibson its `C` tag names (§4.1).
 - **Region:** the aligned region of the bag that holds the item, at that bag's height (`CYBERSPACE_V2.md` §7.2). For an item inside a chest, the region of the bag that holds the chest.
 - **Listener:** the point a client hears from (§4.3).
-- **Sphere:** the sphere about the source inside which the sound is at full volume. Its radius is the item's `fade`, never past the region's nearest wall (§4.1).
+- **Sphere:** the sphere about the source inside which the sound is at full volume, also called the inner sphere. Its radius is the item's `fade`, never past the region's nearest wall (§4.1).
+- **Outer sphere:** the sphere about the source at which the sound reaches silence. Its radius is the item's `fade-end`, always larger than the sphere's, and it may reach past the region's walls (§4.1).
+- **Step:** the side of the largest cell, up to the region's height, whose centre is the item's coordinate, read back from the coordinate itself (§4.1). For an item snapped to cells of some side when it was placed, that is usually the side it was snapped to; it can be larger than placed (§4.1).
 - **One-shot:** an item without the `loop` tag. It plays once through each time it is started.
 - **Trigger:** what starts a one-shot by itself: the listener entering the sphere (§5.2).
 
@@ -62,13 +64,14 @@ The item is a NIP-94 file metadata event carried inline in a bag's list of entri
 | `["loop"]` | OPTIONAL. The sound plays over and over. Without it the item is a one-shot. |
 | `["retrigger", "once" \| "auto"]` | OPTIONAL, and only on a one-shot. `once`, the default, plays it the first time the listener enters its sphere; `auto` plays it every time (§5.2). |
 | `["fade", "<gibsons>"]` | OPTIONAL. The sphere's radius in gibsons, a decimal integer (§4.1). |
+| `["fade-end", "<gibsons>"]` | OPTIONAL. The outer sphere's radius in gibsons, a decimal integer (§4.1). |
 | `["walk"]` | OPTIONAL. The sound is heard only in first person (§4.5). |
 | `["-"]` | the NIP-70 protected marker. MUST be present (`CYBERSPACE_V2.md` §7.6, Protected items). |
 | `["d", "<64 lowercase hex>"]` | present only on an item that has been moved: the event id of its first version (DECK-0006 §2.2). |
 
 Decimal integers here follow `CYBERSPACE_V2.md` §10: no sign, no leading zeros. Hex is written in lowercase; a reader MAY accept uppercase. The flag tags carry no value; a reader looks only at the tag's name. Where the table says "exactly one" and an item carries more, a reader uses the first.
 
-A writer writes `retrigger` only on a one-shot. A writer MAY leave out `fade`; the sphere's radius is then half the distance to the region's nearest wall (§4.1). The item MUST NOT be published on its own: its `decryption-key` tag is the file, and an item published to a relay is the file given to everyone who reads the relay.
+A writer writes `retrigger` only on a one-shot. A writer MAY leave out `fade`; the sphere's radius is then half the distance to the region's nearest wall (§4.1). A writer MAY leave out `fade-end`; the outer sphere's radius is then the sphere's plus one step (§4.1). A writer SHOULD NOT write a `fade-end` that is not larger than the sphere's radius at the place it hides the item. The item MUST NOT be published on its own: its `decryption-key` tag is the file, and an item published to a relay is the file given to everyone who reads the relay.
 
 ### 2.2 The file
 
@@ -92,7 +95,7 @@ A reader MUST skip, as an item it cannot read (`CYBERSPACE_V2.md` §7.6), a `kin
 
 A `kind 1063` without the encryption tags is not hidden audio. This DECK defines no unencrypted form, and a reader that knows only this DECK skips one.
 
-A reader reads a `fade` that is not a decimal integer as absent, a `retrigger` of any value but `auto` as `once`, and a `retrigger` on an item that loops as nothing. A missing `title` reads as "audio".
+A reader reads a `fade` or a `fade-end` that is not a decimal integer as absent, and MAY read one larger than 2^53 as absent, a `retrigger` of any value but `auto` as `once`, and a `retrigger` on an item that loops as nothing. A missing `title` reads as "audio".
 
 ### 2.4 Fetching the file
 
@@ -123,22 +126,28 @@ That is the same reasoning that made messages rumors on 2026-10-20 (`CYBERSPACE_
 
 ## 4. Hearing it in space (normative for a client that plays it in space)
 
-### 4.1 The source, the region and the sphere
+### 4.1 The source, the region and the two spheres
 
 - The source is the centre of the gibson the item's `C` tag names: half a gibson past its coordinate on each axis.
-- Distances in this section are in gibsons. A reader measures them in the region's own frame: the region's aligned base (`CYBERSPACE_V2.md` §7.2) is the origin, so every number is at most the region's side, `2^H` for a region of height `H`, however far out in cyberspace the region is.
-- The sphere's radius `r` is the item's `fade`, but never more than the distance from the source to the region's nearest wall: `r = min(fade, w)`, where `w` is that distance. Without `fade`, `r = w / 2`: half the way to the nearest wall, so the sound still fades toward that wall as it does in every other direction (a sphere that reaches the wall would be full up to it, then silent).
+- Distances in this section are in gibsons. A reader measures them in the region's own frame: the region's aligned base (`CYBERSPACE_V2.md` §7.2) is the origin, so every number is small however far out in cyberspace the region is.
+- The sphere's radius `r` is the item's `fade`, but never more than the distance from the source to the region's nearest wall: `r = min(fade, w)`, where `w` is that distance. Without `fade`, `r = w / 2`, half the way to the nearest wall.
 - A writer SHOULD NOT write a `fade` larger than `w` for the place it hides the item. A reader clamps one that is.
+- The step is `2^k` gibsons, where `k` is the largest integer from 1 to `H` such that the item's coordinate, on every axis, is a multiple of `2^k` plus `2^(k-1)` (the centre of a cell of side `2^k`, which is where a placement snapped to cells of that side lands); `k = 0`, a step of 1 gibson, when there is none. A placement snapped to cells of side `2^k`, `k` at least 1, reads back exactly that side, since such a centre is the centre of no other cell size. A placement on an exact gibson can read back larger: its coordinate may happen to be the centre of a cell on every axis. A writer that wants the default for such a placement writes `fade-end` itself (ONOSENDAI writes the sphere's radius plus one, rounded up, for every placement on an exact gibson that does not choose one).
+- The outer sphere's radius `R` is the item's `fade-end` when it is larger than `r`, and otherwise `r` plus one step. So an item written before `fade-end` existed, or a writer's `fade-end` that is not past `r`, fades over one step past its sphere. `R` is never clamped to the region: the outer sphere may reach past the region's walls.
 
 ### 4.2 Loudness
 
-The loudness `g` at the listener, from 0 (silent) to 1 (as recorded), is:
+The loudness `g` at the listener, from 0 (silent) to 1 (as recorded), is a gain on the amplitude, and depends only on the listener's distance `d` from the source:
 
-1. `g = 0` when the listener is outside the region. Nothing is heard outside the region, at any distance.
-2. `g = 1` when the listener's distance `d` from the source is at most `r`.
-3. Otherwise let `e` be the distance from the source to the region's wall along the line from the source through the listener (the ray's exit from the region's cube). With `t = (d - r) / (e - r)`, clamped to `[0, 1]`, a reader SHOULD use `g = 1 - t² (3 - 2t)` (smoothstep). Any other curve a reader uses MUST be 1 at `d = r`, 0 at `d = e`, and never rise between.
+1. `g = 1` when `d` is at most `r`.
+2. `g = 0` when `d` is at least `R`.
+3. Otherwise, with `t = (d - r) / (R - r)`, a reader SHOULD use `g = (1 - t² (3 - 2t))^(5/3)`. Any other curve a reader uses MUST be 1 at `d = r`, 0 at `d = R`, and never rise between.
 
-So the sound is full inside the sphere, falls smoothly from the sphere to the wall, and reaches silence exactly at the edge of the region in every direction, whatever the region's shape as seen from the source.
+So the sound is full inside the sphere, falls smoothly to the outer sphere, and is silent from there out, in every direction.
+
+**Why this curve (non-normative).** Perceived loudness goes roughly as the amplitude to the power 0.6 (Stevens' power law), so a fall that sounds even is a fall in loudness, not in amplitude. The curve above lets the loudness follow a smoothstep, `1 - t² (3 - 2t)`, which has no audible edge at either sphere, and turns it into an amplitude by the power 5/3: half way between the spheres the sound is half as loud, -10 dB. A smoothstep on the amplitude itself, the curve of earlier drafts of this DECK, is -6 dB half way and -16 dB three quarters of the way, clearly heard almost to the end.
+
+**The region and the outer sphere (non-normative).** The region does not cut the sound. Only whoever has opened the bag holds the item and its key, so only they hear it, and a finder who walks out of the region hears it fade as anywhere else. The outer sphere reaching past the walls exists for the region's own edges and corners: a sound hidden near a wall can fill the space up to that wall and into the corners, which a fade bound to the region's walls could not.
 
 ### 4.3 The listener
 
@@ -147,7 +156,7 @@ The listener is the point a client hears from. It is the client's choice, and a 
 - ONOSENDAI hears from the camera: in first person (WALK mode) that is the avatar's eyes, and in an orbiting view it is the camera itself, so zooming out takes the ear away from what it hears.
 - A client with no camera, such as an agent, hears from its avatar's coordinate.
 
-A client that draws the world at a scale, such as one scene unit to `2^k` gibsons, converts its scene distances to gibsons, so that the sphere and the fade stay the same size in gibsons at every scale.
+A client that draws the world at a scale, such as one scene unit to `2^k` gibsons, converts its scene distances to gibsons, so that the spheres and the fade stay the same size in gibsons at every scale.
 
 ### 4.4 Direction
 
@@ -165,12 +174,12 @@ An item with `autoplay` and `loop` plays over and over while it is heard, at the
 
 ### 5.2 A one-shot
 
-An item with `autoplay` and without `loop` is a one-shot, and its sphere (§4.1) is its trigger zone. The listener is **in the zone** when it is inside the region, within distance `r` of the source, and, for an item with `walk`, in first person. The trigger fires on an **entry**: the first moment the listener is in the zone after a moment it was not. The first moment a client knows of the item counts as an entry when the listener is in the zone then, so finding the bag while standing in the sphere plays the sound.
+An item with `autoplay` and without `loop` is a one-shot, and its sphere (§4.1), the inner one, is its trigger zone. The listener is **in the zone** when it is within distance `r` of the source (which is always inside the region), and, for an item with `walk`, in first person. The trigger fires on an **entry**: the first moment the listener is in the zone after a moment it was not. The first moment a client knows of the item counts as an entry when the listener is in the zone then, so finding the bag while standing in the sphere plays the sound.
 
 - With `retrigger` `once`, or without `retrigger`, the trigger fires the first time only. Later entries do not fire it.
 - With `retrigger` `auto`, the trigger fires on every entry: leaving the zone and entering it again plays the sound again.
 - An entry while the sound is still playing does not start it over.
-- Once started, the sound plays through to its end at the loudness of §4.2 as the listener moves, from the sphere to silence at the region's walls.
+- Once started, the sound plays through to its end at the loudness of §4.2 as the listener moves, from the sphere to silence at the outer sphere.
 - Whether a `once` trigger has fired is the reader's own record, kept on the device and never published. A client SHOULD let its user reset it (ONOSENDAI: RESET TRIGGER on the item's card), so that the next entry plays the sound once more. A reset while the listener is in the zone waits for the listener to leave and enter again.
 
 ### 5.3 Without autoplay
@@ -193,13 +202,14 @@ A bag that publishes its contents (`CYBERSPACE_V2.md` §7.7) counts hidden audio
 - Many Blossom servers list the blobs a key has uploaded. A hider who does not want their uploads counted can upload from another key or use a server that does not list them; the item does not need the uploader to be the hider.
 - A finder can share the key. Hiding a sound is giving it to whoever finds it. The rumor (§3) keeps a copy from carrying the hider's name; it does not keep the sound from spreading.
 - The URL rule of §2.3 limits what the item can name, not where its server sends the reader: a server that answers with a redirect can point the reader's fetch anywhere, its own network included, and so can a public name whose DNS answers with a private address. ONOSENDAI follows redirects, because Blossom servers commonly redirect to a CDN; a reader that refuses redirects closes this, at the cost of those servers. What any fetch can return is still checked against `x` before anything is decrypted or played (§2.4).
-- Fetching the file tells its server that someone is opening it, from the reader's network address, at that moment. A reader that fetches only once the listener is inside the item's region (ONOSENDAI's third step) tells it no more than that someone reached the place.
+- Fetching the file tells its server that someone is opening it, from the reader's network address, at that moment. A reader that fetches only once the listener is inside the item's outer sphere (ONOSENDAI) tells it no more than that someone who opened the bag is near the place.
 
 ## 8. Vectors
 
-`kinds-vectors.json`, beside this DECK, holds under `audio` a generated test tone (a 40-sample sine, never a recording), the key and nonce it is sealed with, the ciphertext as it would sit on a server, and the item that names it, written as a rumor by the vectors' hider with `autoplay`, `retrigger` `once`, `fade` `6`, `walk` and `-`. Under `audio.gain` it gives the loudness of §4.2 at eight listeners about a source at `[10.5, 16.5, 16.5]` in a height-5 region (32 gibsons a side), whose sphere is clamped to radius 6. `kinds-vectors.mjs` produces both.
+`kinds-vectors.json`, beside this DECK, holds under `audio` a generated test tone (a 40-sample sine, never a recording), the key and nonce it is sealed with, the ciphertext as it would sit on a server, and the item that names it, written as a rumor by the vectors' hider with `autoplay`, `retrigger` `once`, `fade` `6`, `fade-end` `14`, `walk` and `-`. Under `audio.gain` it gives the loudness of §4.2 at nine listeners about a source at `[10.5, 16.5, 16.5]` in a height-5 region (32 gibsons a side), with a sphere of radius 6 and an outer sphere of radius 14, two of them past or on the region's low x wall; under `audio.gain.no_fade_end`, four listeners for the same source without `fade-end`, on an exact gibson (a step of 1), so the outer sphere is 7, with the coordinate that source would carry; and under `audio.steps`, the step of §4.1 read back from six coordinates: an exact gibson, a snap to cells of 8, mixed axes, an exact placement that reads back larger than placed, and one coordinate at two heights. `kinds-vectors.mjs` produces both.
 
 ## 9. Implementations (non-normative)
 
+- ONOSENDAI, two spheres (2026-11-29): FADE START and FADE END on the hide bar, both spheres drawn on the placement ghost and in the world, the outer one fainter; FADE END defaults to one step past FADE START and may reach past the region's walls.
 - ONOSENDAI, step 1 (2026-10-23): the item, PLACE AUDIO (the file encrypted and uploaded through the Blossom server picker the profile uses), audio inside chests, the world mark (a music note in the note's blue box) with a legend entry, and the item's card with PLAY, DOWNLOAD and RESET TRIGGER. Step 2 plays sources in space (§4, §5); step 3 adds the fade sphere on the placement ghost and a limit on how many sources sound at once.
 - cyberspace-mcp drops a `kind 1063` rumor today, as `CYBERSPACE_V2.md` §7.6 allowed before this DECK. A reader that only lists what a bag holds needs §2.3 and §3.

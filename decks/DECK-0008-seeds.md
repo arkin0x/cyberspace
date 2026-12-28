@@ -5,7 +5,7 @@ Title: Seeds
 Status: Draft
 Mandatory: no
 Created: 2026-11-10
-Last updated: 2026-11-10
+Last updated: 2026-12-17
 Requires: `CYBERSPACE_V2.md` §2 (coordinates), §4.7 (region integers, for tending), §5.2 (terrain `K`), §5.9 and §5.10 (residues and the re-roll attempt, for tending), §7.2 (region keys), §7.6 (the bag), §7.7 (contents), §8.6 (its event) and §10 (decimal tag values); DECK-0003 (SNO, the output format, and its built-in palette); DECK-0004 §3 (chests); DECK-0006 §2.2 (lineage); NIP-01, NIP-13, NIP-18, NIP-31, NIP-70; Bitcoin block headers and BIP-113 (median time past)
 
 ## Abstract
@@ -154,7 +154,7 @@ P(n) -> '(175) L(leaf+1)
 
 **Unknown lines (normative).** A line that is not a rule line (it holds no `->`) and whose first word is not a known keyword is ignored: a reader does not read it, it never affects the bloom, its payload or its hash, and it does not count toward species (§3.9). It is still part of the text, so it counts toward the 8,192-byte limit, follows the rules of §3.1 for control characters, and is copied into a child's text like any other line (§6.6). Only whole unknown keyword lines are ignored. Rule lines, expressions, turtle symbols, gene lines and every known keyword stay strict, and a known keyword written in a form this section does not allow still makes the text invalid. An editor SHOULD warn its user about every unknown line, because a mistake that makes one is ignored rather than refused. Three such mistakes: a misspelled keyword (`mutat 4`); a keyword followed by a space that is not ASCII whitespace, such as a no-break space (U+00A0) or an ideographic space (U+3000), which joins `mutate`, the space and `4` into one unknown first word; and a rule typed without its arrow (`A if g < 3 A A`). In each case the DNA grows as if the line were not there: it mutates at rate 0, or has no such rule.
 
-**The language revision (normative).** A later revision of SEEDO may add keywords. One that does not change any bloom's geometry or hash, such as `anim`, the motion of a whole bloom that the block-paced animation design expects to add, or notes and metadata for people, MAY be added without a new revision number, because a reader that ignores it still grows the identical bloom. A keyword that changes the geometry or the hash of any bloom that uses it MUST come with a new revision number, and a DNA that uses it MUST declare that revision with `seedo`. A reader rejects a revision it does not know, so a reader that accepts a DNA always grows exactly the bloom every other accepting reader grows. Three rules keep that true as keywords are added:
+**The language revision (normative).** A later revision of SEEDO may add keywords. One that does not change any bloom's geometry or hash, such as `anim`, the motion of a whole bloom that a later revision may add to match DECK-0003 §1.14, or notes and metadata for people, MAY be added without a new revision number, because a reader that ignores it still grows the identical bloom. A keyword that changes the geometry or the hash of any bloom that uses it MUST come with a new revision number, and a DNA that uses it MUST declare that revision with `seedo`. A reader rejects a revision it does not know, so a reader that accepts a DNA always grows exactly the bloom every other accepting reader grows. Three rules keep that true as keywords are added:
 
 - **A DNA is read under the revision it declares.** A keyword that a later revision defines is an unknown line in a DNA that declares an earlier revision, or none. A reader that knows revision 2 therefore reads a revision-1 DNA exactly as a revision-1 reader does.
 - **A keyword added without a new revision is read leniently.** A reader that knows such a keyword ignores, as an unknown line, a line of it that is malformed, repeated beyond what its definition allows, or holds characters its definition does not. Otherwise a reader that learned `note` or `anim` would reject a DNA that older readers accept, such as the vectors' DNA with a `note` line holding `é` (§11).
@@ -195,7 +195,7 @@ So size and color are breedable on every DNA, and a DNA that never mentions them
 
 **Why its default range is `100..100` (non-normative).** The default range is what an undeclared `opacity` brings to a mix: the child's range is the wider of the parents' two (§6.4), and mutation moves an allele only inside that range. With `100..100`, two parents that never mention opacity can only have a fully solid child, so transparency never appears in a lineage that nobody bred it into, and no existing mix or bloom changes. A wider default, such as `10..100`, would let mutation make a translucent child of two solid parents in any mix whose rate is not 0, which would change existing children and their payloads. With `100..100`, the range of a child of a solid parent and a parent that declares `opacity` runs from the declaring parent's low end to 100, so that parent alone decides how far its descendants can fade, and each child can carry the solid allele back.
 
-**Why its bounds are `10..100` (non-normative).** 100 is fully solid, the way every bloom was drawn before. DECK-0003 §1.11 draws any opacity from 1 to 9 at 10, so 10 is the faintest opacity that every reader draws as written, and a bound at 10 means that a bloom never carries a value that a reader repairs.
+**Why its bounds are `10..100` (non-normative).** 100 is fully solid, the way every bloom was drawn before. When this gene was added, DECK-0003 §1.11 drew any opacity from 1 to 9 at 10, so 10 was the faintest opacity that every reader drew as written. DECK-0003 has had no floor since 2026-11-15, and the bound stays at 10 all the same. A bloom is grown to be seen. A lower bound would change which values the alleles of any DNA whose range reaches below 10 are clamped to, and so the hash of blooms already grown from it. And the one thing an object at 0 is for, casting a glow without drawing a point (DECK-0003 §1.16), is not something a bloom carries.
 
 **Opacity and revision 1 (non-normative).** `opacity` is part of SEEDO revision 1, added while this DECK is a Draft. Before it was added, `opacity` was an ordinary name: a text could declare a species gene of that name, or use it for a `let` or a rule parameter. Under this text, such a gene line declares the standard gene, with four effects: the bloom carries the payload's `opacity` when it is below 100, so its hash changes; the gene's range is narrowed to `10..100` and its alleles clamped into it, which changes what any expression reads from it, and a range wholly outside `10..100` makes the text invalid; the gene moves to the end of the genome, so every species gene declared after it moves one index down and draws a different word in a mix (§6.4); and the mix rules for `opacity` (§6.4, §6.6) apply to it. Such a `let` or rule parameter makes the text invalid, because the name is taken (§3.4).
 
@@ -309,7 +309,7 @@ These limits belong to the language and are not priced.
 | the axiom | at most the symbol cap (§3.6, §7) | invalid |
 | values | `-1,000,000..1,000,000` (§3.4) | clamped |
 | the turtle stack | 64 states (§5.2) | a push beyond it is dropped |
-| positions | 64 model units from the origin on each axis (§5.2), the bound DECK-0003 §1.8 sets for publishers | clamped |
+| positions | 64 model units from the origin on each axis (§5.2). This is Seeds' own bound. It was the bound DECK-0003 §1.8 set for publishers when revision 1 was written, and it stays `64` now that DECK-0003 allows 4,096 units, because it decides where a bloom is clamped and so what every reader grows; a bloom within it is within DECK-0003's bound | clamped |
 
 The validity limits bound the work of one symbol step: matching evaluates at most the 256 condition and chance nodes of the symbol's head and arity, and each symbol written evaluates at most four arguments of 64 nodes. The priced caps (§7) bound how many steps there are. The two node budgets are provisional (2026-11-10); the six example DNAs use at most 81 condition and chance nodes in all. Every limit of this table belongs to the revision (§3.10): a later budget or limit is a later revision's, and a DNA of revision 1 is held to revision 1's limits for as long as it exists.
 
@@ -472,7 +472,7 @@ A reader draws the string of generation `g` with a turtle, at the age of §4.1, 
 | `ONE` | `16384`, fixed-point 1.0 for directions |
 | `TICK` | `120` SNO ticks per model unit (DECK-0003 §1.2). Positions are in ticks |
 | `STEP` | `12` ticks, a tenth of a unit: one SEEDO length step |
-| `R` | `64 × TICK = 7680` ticks, the position bound |
+| `R` | `64 × TICK = 7680` ticks, Seeds' position bound (§3.8). It is not DECK-0003's bound of 4,096 units, and it does not follow that bound |
 | `fdiv(a, b)` | `a / b` rounded toward minus infinity. Note: this differs from expression division (§3.4), which truncates toward zero |
 | `fx(a)` | `fdiv(a + 8192, ONE)`: a fixed-point product brought back to ticks, rounding half up |
 | `isin(d)` | for whole degrees: `d = ((d mod 360) + 360) mod 360`; then `SIN[d]` for `d ≤ 90`, `SIN[180 - d]` for `d ≤ 180`, `-SIN[d - 180]` for `d ≤ 270`, and `-SIN[360 - d]` otherwise |
@@ -838,6 +838,8 @@ The decrypted payload is a JSON object:
 ## 10. Seeds and games (non-normative)
 
 SEEDO owns form, never behavior. A DNA reads its genes, its terroir, the clock and the block hashes, and nothing else: no game state, no movement chain, no events other than its own DNA and seed, no input, no network. A bloom is therefore the same for every reader and every game, and no game can make it depend on who is winning.
+
+Animals (DECK-0012) keep this true of the language. An animal DNA adds a `walk` line, which SEEDO grows as a second string by the same rules, and the walking turtle and the reactions that give it behaviour belong to DECK-0012, not to SEEDO.
 
 The Games DECK (DECK-0002, reserved) defines what entities do inside a virtual bracket. An entity MAY wear a bloom as its body, through a component that a future revision of the Games DECK would define: the component would name a DNA and a planting, and the game would draw the bloom where the entity stands. The game decides where the body goes and what it does; SEEDO decides only what it looks like and how it grows.
 
