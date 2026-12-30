@@ -26,6 +26,7 @@ The design goal is not to compete with glTF or USD. It is to be the three-dimens
 | Model space | X right, Y up, +Z toward the viewer: right handed, the glTF convention (§2) |
 | Position lattice | whole units plus 120ths of a unit (§1.2) |
 | Size | no ceiling on vertices or faces; the event's size is the relay's concern, as for every other kind (§1.8) |
+| Bounce | `bounce` and `springboard`: how high a walker under gravity is thrown when it lands on an object's faces, and whether stepping onto it counts as a landing (§1.13) |
 | Motion | `anim`: loops that turn or move a whole object, timed by the reader's own clock in Unix seconds (§1.14) |
 | Point size and glow | `pointsize` and `glow`: how wide an object's points are drawn, and a light or a fog around each, in `points` mode (§1.15, §1.16) |
 | Eye | `eye`: where a viewer looks from when it wears the object as an avatar and sees in first person (§1.17) |
@@ -50,6 +51,8 @@ The design goal is not to compete with glTF or USD. It is to be the three-dimens
 - **Opacity:** how solid an object is drawn, a whole percent from `0` to `100`. Absent means `100`, fully opaque. At `0` the object draws nothing of its own, and its glow, in `points` mode, still shows (§1.11).
 - **Walker:** a viewer that a client moves through a scene a step at a time, as a person walks, rather than by jumping to a place (§1.12).
 - **Constraint (`constrain`):** whether an object's faces stop a walker: `"all"`, `"opaque"`, or `"off"` for none. Absent also means none to a reader, and means "not chosen" to an authoring tool, which writes `"opaque"` (§1.12).
+- **Bounce (`bounce`):** how high a walker under gravity is thrown when it lands on one of the object's faces: a whole number of gibsons from `1` to `24`, or `"reflect"`, back to the height it fell from. Absent means no bounce (§1.13).
+- **Springboard (`springboard`):** `true` makes a fixed `bounce` throw a walker that arrives on the object's top by stepping, not only one that lands from a fall (§1.13).
 - **Motion (`anim`):** a loop that turns or moves a whole object, such as a platform that turns or a lift that rises and comes back, timed by the reader's clock in Unix seconds. Absent means the object is still (§1.14).
 - **Rest pose:** an object as written, with no motion applied (§1.14).
 - **Point size (`pointsize`):** how wide each point of an object in `points` mode is drawn, in ticks of the object's own lattice. `0` means no points. Absent means the reader's own size (§1.15).
@@ -99,6 +102,8 @@ An object is a JSON object. Fields marked required MUST be present; a reader MUS
 | `eye` | array | no | Where a viewer looks from when it wears the object as an avatar and sees in first person: three whole numbers of ticks of the object's lattice, `-491520` to `491520` each, in the payload's own frame (§1.17). Read rather than validated: absent or malformed means the automatic eye, one eighth of the avatar's height below its top. Kept, not used, by an object that is not worn. Never a rejection. |
 | `face` | string | no | How the object turns as it moves when it is worn as an avatar: `"path"` or `"upright"` (§1.18). Read rather than validated: absent, malformed or a name this document does not define means `"path"`. Kept, not used, by an object that is not worn. Never a rejection. |
 | `constrain` | string | no | Whether the object's faces stop a walker: `"all"`, `"opaque"` or `"off"` (§1.12). `"off"` and absent mean they stop nothing; a malformed value is repaired to mean the same, never rejected. An authoring tool writes `"opaque"`, and never omits it, unless its author chooses otherwise. |
+| `bounce` | integer or string | no | How high a walker under gravity is thrown when it lands on the object's faces: a whole number of gibsons `1` to `24`, or `"reflect"` (§1.13). Read rather than validated: absent or malformed means no bounce, never a rejection. |
+| `springboard` | boolean | no | `true` makes a fixed `bounce` throw a walker that steps onto the object's top as well as one that lands on it (§1.13). Anything but `true` means the same as absent. |
 | `portal` | boolean | no | `true` makes the object's own faces a portal surface, a window that leads where the item placing it says (§1.20, §3.6). Read rather than validated: anything but exactly `true` means not a portal. Never a rejection. |
 | `anim` | array | no | Up to four motions that move the object in a loop, timed in seconds by the reader's clock (§1.14). Read rather than validated: absent or malformed means the object is still, and a malformed motion is ignored while the rest apply. Never a rejection. |
 | `palette` | string or array | no | Which 256 colors the indices name (§1.3a). Absent means the built-in. |
@@ -411,6 +416,7 @@ A reader MUST perform all of the following before rendering, and MUST reject the
 22. `groups`, if present, is read rather than validated (§1.19). A value that is not a JSON array, null included, means no groups, and so does an array whose first entry is not an array of three JSON integers equal to the lengths of `vertices`, `faces` and `parts` (`0` when there are no `parts`) followed by the payload's topology check, any element after those four being ignored. A later entry that is not a group, an array whose first four elements are a JSON string and three lists of JSON integers (any element after the fourth being ignored), or whose lists begin with a run, do not ascend strictly, name an index past the end of their list, or are all empty, is ignored while the rest are read, and a reader SHOULD stop once the members of the groups read pass 16 times those three lengths added together. It is never a reason to reject.
 23. `portal`, if present, is read rather than validated (§1.20): a value that is not exactly the JSON `true`, null included, means the object is not a portal. It is never a reason to reject.
 24. `origin`, if present, is read rather than validated (§1.21): a value that is not exactly the JSON string `"corner"`, null included, and a word a later revision may add, means the center. It is never a reason to reject.
+25. `bounce` and `springboard`, if present, are read rather than validated (§1.13). A `bounce` that is not a JSON integer from `1` to `24` and not exactly the string `"reflect"`, null included, means no bounce. A `springboard` that is not exactly `true` means none. Neither is ever a reason to reject.
 
 ---
 
@@ -745,6 +751,41 @@ A walker that meets a wall it cannot see should not be left wondering what stopp
 
 (Non-normative: `decks/sno-reference.py` implements the table above as `walk_constraint` and `stops_walker`, and the authoring rule as `authored_constraint`, and its self-test carries a repair case for each kind of value in the table and an authoring case for each; there is no rejection case, because nothing in this section rejects. As with `opacity`, a reader that edits objects should keep fields it does not recognize when it writes an object back, or the first person to open a walled room in an older editor and publish it again would take its walls down for everyone after them.)
 
+### 1.13 Bounce
+
+`bounce` says how high a walker (§1.12) is thrown when it lands on one of the object's faces with gravity on. Some clients give their walker gravity: it falls when nothing is under it, lands on the first face that stops it, and jumps. ONOSENDAI's WALK with GRAVITY on is one. A bounce is a launch from such a landing, as off a trampoline or a bounce pad. A client whose walker has no gravity ignores the field.
+
+**Up is the walker's.** Gravity has a direction, and this section's up, down, under and top are all measured along it: down is the way the walker falls, up is the opposite way, which is the way a launch throws it, and an object's top is whichever of its faces looks up, against the walker's gravity, whatever the object's own `+Y` (§2). Which way a walker's gravity points is the client's to choose, not the object's to say, and nothing in this section fixes it to the cyberspace `-Y` axis. A launch goes straight up from where the walker landed, along the walker's own up, and its height is counted in whole gibsons along that one direction. A `"reflect"` launch measures the fall along the same direction. An object whose top looks up under one walker's gravity may present a side to another walker whose gravity points elsewhere; each is thrown, or not, by the faces under it.
+
+(Non-normative: ONOSENDAI points its walker's gravity along the cyberspace axis nearest the viewer's down on the screen, one of the six axis directions and never a diagonal, so that turning the view with its compass turns gravity with it, and JUMP and a launch always go up the screen. In the default view, and in any view turned only left or right, that is `-Y`. A turn of the view in mid-air holds from that moment: the walker falls from rest along the new down, starting at the gibson it has reached.)
+
+| `bounce` | A walker landing on one of the object's faces is thrown |
+|---|---|
+| a JSON integer from `1` to `24` | that many gibsons up from where it landed |
+| `"reflect"` | as many whole gibsons up as it fell, the top of its fall above where it landed, rounded down and at most `24` |
+| absent, or anything else | not at all: it lands and stands |
+
+**Only faces that hold a walker throw one.** A face can only be landed on if it stops a walker (§1.12), so an object whose own faces stop nothing (its `constrain` absent, `"off"`, or `"opaque"` while it is see-through) throws nobody, whatever its `bounce` says. An author who wants a trampoline sets both: `"constrain": "all"` (or `"opaque"` on an opaque object) and a `bounce`.
+
+**A landing, not a touch.** A fixed `bounce` throws a walker that lands on the object's faces from a fall or a jump, and one that climbs onto a face from below by a client's step-up (a stair step), since that is a short landing too. A walker that walks level onto the object's top from a floor beside it, flush with it, is not thrown, unless the object is a springboard (below). `"reflect"` throws only what fell: a walker that walked or stepped on fell from nowhere, so it is thrown nowhere, springboard or not.
+
+**`springboard`.** `"springboard": true` makes a fixed `bounce` throw a walker that arrives on the object's top in any way: a landing, a step up or down onto it, or a level walk from a floor beside it. It is for a pad set into a floor, which a walker should not have to jump onto. Touching counts: a walker that walks along the seam between a plain floor and a flush springboard is thrown. With `"reflect"` it adds nothing. Any value but `true`, the string `"true"` and `1` included, means no springboard.
+
+**The walker's own say.** A client MAY let its walker add to a launch or absorb it, with a press just before the landing: ONOSENDAI adds its walker's own jump height for a press of JUMP in the last quarter second before the landing, and absorbs the bounce, landing and standing, for a press of DOWN in that window. Whatever a client adds, a launch is never more than `24` gibsons. The window, the controls and what they add are the client's, since they are how its walker feels, not what the object is; the object says only how high it throws.
+
+**Why the cap is 24.** A launch is a rise, and in Cyberspace every gibson a walker rises is a move it proves (`CYBERSPACE_V2.md` §4). A walker thrown far would owe the work of a long move for one press, and one thrown out of the region it stands in could be thrown across a boundary whose work it cannot afford. Twenty-four gibsons is about three and a half meters at a gibson's 0.147 m, a big trampoline, and stays well inside the work a phone does for a step. A client whose walker cannot afford a rise stops it where it can, as it stops a jump (§1.12 sets out the same courtesy for walls).
+
+**A courtesy, not a rule of the space.** As with `constrain` (§1.12), nothing in a chain records what threw a walker. A launch is a set of ordinary moves, proved and signed by the one who makes them. A reader MUST NOT reject, hide or mark another avatar's movement for rising without a bounce under it, and MUST NOT apply the field to anyone's movement but its own viewer's.
+
+**It is repaired, never a reason to reject** (§1.9 rule 25). A malformed `bounce` or `springboard` is read as absent. A publisher MUST write `bounce` as a JSON integer (digits only: `12`, never `12.0` or `1.2e1`) or as the exact lowercase string `"reflect"`, and MUST write `springboard` only as `true`, omitting it otherwise. A reader whose JSON parser cannot tell `12.0` from `12` MAY read such a value as `12`.
+
+**Placed objects and avatars.** A placed object keeps its own `bounce` and `springboard`, and its parent's do not reach it (§1.10): a floor that places a trampoline throws a walker only from the trampoline's faces. An object that is nothing but placements throws nobody by its own field, since it has no faces. An avatar ignores both fields (§3.3): a person is not a trampoline.
+
+**What it costs.** Thirteen bytes for `,"bounce":12`, eighteen for `,"bounce":"reflect"`, and nineteen more for `,"springboard":true`. Nothing for an object without them.
+
+**Versioning.** Both fields are optional and their absence has a meaning, so their addition does not bump `v` (§5). An older reader ignores them, and its walkers land and stand.
+
+(Non-normative: `decks/sno-reference.py` implements the table as `bounce_of`, `springboard_of` and `launch_height`, and its self-test carries a repair case for each kind of value. ONOSENDAI's WALK has carried both fields as an experiment since 2026-11-10, and Maze Kit's AeroCarnival kit is built to them: bounce pads of 6, trampolines of 12, a rubber floor of `"reflect"`.)
 ### 1.14 Motion
 
 `anim` makes an object move by itself, in a loop, forever: a platform that turns, a pendulum that swings, a lift that rises and comes back, a shuttle that travels between two islands. It is a list of motions. Absent means the object is still, which is how every object was drawn before this field existed, and how every reader that does not know the field draws it still.
@@ -1465,7 +1506,7 @@ An avatar event (`kind 11333`, `CYBERSPACE_V2.md` §8.10) carries an SNO payload
 
 **An avatar is drawn opaque.** A reader MUST ignore `opacity` (§1.11) in an avatar's payload, and in every object the avatar places (§1.10), and draw the avatar fully opaque. An avatar is how one person knows another is present, so a translucent avatar would be a way to move unseen through a shared space.
 
-**An avatar never stops a walker.** A reader MUST ignore `constrain` (§1.12) in an avatar's payload, and in every object the avatar places (§1.10). An avatar is a person, not a wall: one standing in a doorway would shut it for every walker whose client honors the field, and one that moves would carry a wall about with it, through which nobody could follow.
+**An avatar never stops or throws a walker.** A reader MUST ignore `constrain` (§1.12), `bounce` and `springboard` (§1.13) in an avatar's payload, and in every object the avatar places (§1.10). An avatar is a person, not a wall or a trampoline: one standing in a doorway would shut it for every walker whose client honors the field, and one that moves would carry a wall about with it, through which nobody could follow.
 
 **An avatar has no point size and no glow.** A reader MUST ignore `pointsize` (§1.15) and `glow` (§1.16) in an avatar's payload, and in every object the avatar places (§1.10), and draw an avatar's points at its own size, without a glow. A point as large as its author likes, or a light or a fog reaching sixty-four units from every vertex, would let an avatar take far more of everyone's screen than its shape does.
 
@@ -1625,7 +1666,7 @@ A client MUST perform welding, deduplication and any equality test on the intege
 
 `v` is `1` or `2`, and a reader MUST support both and reject anything else. A version bump means the meaning of an existing field has changed, which is exactly what happened between the two: `v: 2` reads its Z as written and `v: 1` has it negated (§2). Nothing else differs, and nothing else should ever differ by so little: two versions are a cost, and this one buys a format that every other tool can read without a special case.
 
-A reader MUST ignore fields it does not recognize rather than rejecting them. This is what allows an optional field to be added without a version bump, and it is how `extent`, `ticks`, `up`, `spin`, `palette`, `facecolors`, `refs`, `parts`, `opacity`, `constrain`, `objects`, `anim`, `pointsize`, `glow`, `eye`, `face`, `groups`, `portal` and `origin` were each added to a format already in use: an older reader sees an object with whole-unit positions on a grid of 8, unoriented, in the built-in colors, every face interpolating its corners, placing nothing, fully opaque, stopping no walker, carrying no other objects, at rest, with its points at the reader's own size, with no glow, and, when worn, with its eye at its origin and turned the way that reader always turned avatars, with no groups for an editor to offer, with no window, and, when hidden, drawn from the center of its gibson, and draws something correct rather than nothing.
+A reader MUST ignore fields it does not recognize rather than rejecting them. This is what allows an optional field to be added without a version bump, and it is how `extent`, `ticks`, `up`, `spin`, `palette`, `facecolors`, `refs`, `parts`, `opacity`, `constrain`, `objects`, `anim`, `pointsize`, `glow`, `eye`, `face`, `groups`, `portal`, `origin`, `bounce` and `springboard` were each added to a format already in use: an older reader sees an object with whole-unit positions on a grid of 8, unoriented, in the built-in colors, every face interpolating its corners, placing nothing, fully opaque, stopping no walker, carrying no other objects, throwing nobody, at rest, with its points at the reader's own size, with no glow, and, when worn, with its eye at its origin and turned the way that reader always turned avatars, with no groups for an editor to offer, with no window, and, when hidden, drawn from the center of its gibson, and draws something correct rather than nothing.
 
 An extension that changes how an existing field is interpreted MUST bump `v`. An extension that adds a field whose absence has a well-defined meaning MUST NOT.
 
