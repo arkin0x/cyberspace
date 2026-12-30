@@ -15,7 +15,7 @@ const enc = new TextEncoder()
 
 // ---------- constants (§3) ----------
 
-export const MIN_RADIUS = 16      // a core of radius r < 16 has no grid
+export const SMALL_RADIUS = 16    // below it, N = 2r: one chunk a face
 export const CHUNK = 32           // cells along a chunk's side
 export const SHELL = 32           // layers in a shell
 export const MIN_CAP = 8          // the least height cap, layers
@@ -38,23 +38,26 @@ const dot3 = (a, x, y, z) => a[0] * x + a[1] * y + a[2] * z
 
 // ---------- sizes (§3.2) ----------
 
-// Cells per face edge: 32 x round(3r / 64), halves up, at least 32; 0 (no grid) below MIN_RADIUS.
+// Cells per face edge: 2r below SMALL_RADIUS, else 32 x round(3r / 64), halves up, at least 32.
+// Every core radius r is a power of two from 1 to 256; 0 (no grid) for anything else.
 export function cellsPerFace(r) {
-  if (!(r >= MIN_RADIUS)) return 0
+  if (!(Number.isInteger(r) && r >= 1 && r <= 256 && (r & (r - 1)) === 0)) return 0
+  if (r < SMALL_RADIUS) return 2 * r
   return CHUNK * Math.max(1, Math.floor((3 * r + 32) / 64))
 }
 
 export const heightCap = (r) => Math.max(MIN_CAP, Math.floor(r / 4))
 
-// The grid of a core of radius r, one shell built (this revision), or null when r has no grid.
+// The grid of a core of radius r, one shell built (this revision), or null when r is not a core
+// radius. layers = min(cap, 2r, 32); a face has ceil(N / 32) chunk columns (one when N < 32).
 export function gridOf(r) {
   const N = cellsPerFace(r)
   if (N === 0) return null
   const delta = QUARTER / N
   const h = r * delta
   const cap = heightCap(r)
-  const layers = Math.min(cap, SHELL)
-  return { r, N, delta, h, cap, layers, top: r + layers * h, columns: N / CHUNK }
+  const layers = Math.min(cap, 2 * r, SHELL)
+  return { r, N, delta, h, cap, layers, top: r + layers * h, columns: Math.ceil(N / CHUNK) }
 }
 
 // ---------- faces and cells (§3.1, §3.3) ----------
@@ -152,7 +155,7 @@ const DEC = /^(0|[1-9][0-9]*)$/
 // W of a placed well: its C (64 lowercase hex digits) and its cores.
 export function placedWellId(cHex, cores) {
   if (!HEX64.test(cHex)) throw new Error('C is 64 lowercase hex digits')
-  if (![16, 32].includes(cores)) throw new Error('a placed well with a grid has 16 or 32 cores')
+  if (![1, 2, 4, 8, 16, 32].includes(cores)) throw new Error('a placed well has 1, 2, 4, 8, 16 or 32 cores')
   return `placed:${cHex}:${cores}`
 }
 
