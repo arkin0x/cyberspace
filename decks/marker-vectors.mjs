@@ -18,6 +18,7 @@ check(M.roomLookupId({ x: ROOM.x + 4095n, y: ROOM.y, z: ROOM.z }) === LOOKUP, 'o
 const constants = {
   entry_kind: M.ENTRY_KIND,
   room_height: M.ROOM_HEIGHT,
+  supported_tiers: M.SUPPORTED_TIERS,
   title_max_code_points: M.TITLE_MAX,
   description_max_code_points: M.DESCRIPTION_MAX,
   max_checked: M.MAX_CHECKED,
@@ -32,7 +33,7 @@ const C0 = at(2000, 1000, 2000)
 const base = () => ({
   kind: M.ENTRY_KIND, pubkey: OWNER, created_at: T,
   content: 'Old servers, kept warm. Walk in slowly.',
-  tags: [['version', '1'], ['C', C0], ['title', 'The Quiet Stacks'], ['placed', String(T)], ['-']],
+  tags: [['version', '1'], ['tier', '12'], ['C', C0], ['title', 'The Quiet Stacks'], ['placed', String(T)], ['-']],
 })
 const edit = (fn) => { const e = base(); fn(e); return e }
 const setTag = (name, value) => (e) => { e.tags = e.tags.map((t) => (t[0] === name ? [name, value] : t)) }
@@ -48,7 +49,7 @@ const entryCases = [
   ['standing', 'A standing Marker, the placing entry: placed equals created_at.', base(), BAG],
   ['title edited', 'A later entry of the same placement: a new title, created_at later, placed carried forward.', edit((e) => { e.created_at = T + 600; setTag('title', 'The Loud Stacks')(e) }), later(600)],
   ['description edited', 'A new description, placed carried forward.', edit((e) => { e.created_at = T + 700; e.content = 'Now with a door.' }), later(700)],
-  ['picked up', 'The same entry marked picked up.', edit((e) => { e.created_at = T + 900; e.tags.splice(4, 0, ['status', 'out']) }), later(900)],
+  ['picked up', 'The same entry marked picked up.', edit((e) => { e.created_at = T + 900; e.tags.splice(5, 0, ['status', 'out']) }), later(900)],
   ['no description', 'An empty content: the description is optional.', edit((e) => { e.content = '' }), BAG],
   ['description with line breaks', 'Line feeds are kept.', edit((e) => { e.content = 'First line.\n\nThird line.' }), BAG],
   ['title of 32 code points', 'The longest title, counted in code points: 32 code points, 33 UTF-16 code units.', edit(setTag('title', title32)), BAG],
@@ -70,6 +71,10 @@ const entryCases = [
   ['title twice', 'Two title tags.', edit((e) => e.tags.push(['title', 'Again'])), BAG],
   ['title with an extra element', 'A title tag has exactly two elements.', edit((e) => { e.tags = e.tags.map((t) => (t[0] === 'title' ? ['title', 'The Quiet Stacks', 'en'] : t)) }), BAG],
   ['version 2', 'An unknown version.', edit(setTag('version', '2')), BAG],
+  ['missing tier', 'No tier tag: a reader drops it, never takes it for tier 12.', edit((e) => { e.tags = e.tags.filter((t) => t[0] !== 'tier') }), BAG],
+  ['tier 16', 'A height this revision reserves but does not define: a reader drops it.', edit(setTag('tier', '16')), BAG],
+  ['tier with a leading zero', 'tier is a decimal with no leading zeros.', edit(setTag('tier', '012')), BAG],
+  ['tier twice', 'Two tier tags.', edit((e) => e.tags.push(['tier', '12'])), BAG],
   ['C in the next room', 'C names a gibson of the next room on X.', edit(setTag('C', at(4096, 1000, 2000))), BAG],
   ['placed with a leading zero', 'placed is a decimal with no leading zeros.', edit(setTag('placed', '0' + String(T))), BAG],
   ['placed after created_at', 'placed is later than the entry\'s own created_at.', edit(setTag('placed', String(T + 1))), BAG],
@@ -89,7 +94,8 @@ check(ent['title of 32 code points'].valid && !ent['title of 33 code points'].va
 check(ent['description of 280 code points'].valid && !ent['description of 281 code points'].valid, 'description length')
 check(ent['C in the twin'].valid && !ent['C in the next room'].valid, 'C checks')
 check(entries.filter((e) => e.valid).length === 12, 'twelve kept entries')
-check(entries.filter((e) => !e.valid).length === 20, 'twenty rejected entries')
+check(!ent['missing tier'].valid && !ent['tier 16'].valid && ent['tier 16'].reason === 'unsupported tier', 'tier checks')
+check(entries.filter((e) => !e.valid).length === 24, 'twenty-four rejected entries')
 
 // ---------- which Marker a viewer sees ----------
 const A = 'a'.repeat(64), B = 'b'.repeat(64), Cc = 'c'.repeat(64), V = 'f'.repeat(64)
@@ -97,7 +103,7 @@ let idn = 0
 const nextId = () => (++idn).toString(16).padStart(64, '0')
 const marker = (owner, placed, title, { created = placed, out = false, c = C0 } = {}) => ({
   kind: M.ENTRY_KIND, pubkey: owner, created_at: created, content: '', id: nextId(),
-  tags: [['version', '1'], ['C', c], ['title', title], ['placed', String(placed)], ...(out ? [['status', 'out']] : []), ['-']],
+  tags: [['version', '1'], ['tier', '12'], ['C', c], ['title', title], ['placed', String(placed)], ...(out ? [['status', 'out']] : []), ['-']],
 })
 const bag = (owner, created, markers) => ({ pubkey: owner, created_at: created, id: nextId(), markers })
 const stdBags = () => [
@@ -177,10 +183,11 @@ const checked = {
 // ---------- the mute tag ----------
 const mute = {
   owner: A,
+  tier: '12',
   room_lookup_id: LOOKUP,
   tag: M.muteTag(A, LOOKUP),
   private_items_plaintext: JSON.stringify([M.muteTag(A, LOOKUP)]),
-  note: 'The tag goes in the private items of the viewer\'s NIP-51 mute list (kind 10000), the JSON array of tags that NIP-51 encrypts to the viewer in content, never in the list\'s public tags. It mutes owner A\'s Marker in this room and its twin, and any A places there later.',
+  note: 'The tag goes in the private items of the viewer\'s NIP-51 mute list (kind 10000), the JSON array of tags that NIP-51 encrypts to the viewer in content, never in the list\'s public tags. Its lookup_id is that of the Marker\'s tier region, for tier 12 the room\'s at height 12. It mutes owner A\'s Marker in this room and its twin, and any A places there later.',
 }
 check(M.roomLookupId({ x: ROOM.x + 17n, y: ROOM.y + 4000n, z: ROOM.z + 9n }) === mute.room_lookup_id, 'any gibson of the room')
 

@@ -12,6 +12,7 @@ export { xyzToCoord, coordToXyz, sameRoom }
 
 export const ENTRY_KIND = 3346            // the Marker entry, an item never published on its own
 export const ROOM_HEIGHT = 12             // a Marker's room is its height 12 region (4,096 gibsons a side)
+export const SUPPORTED_TIERS = ['12']     // the `tier` values this revision defines; other heights are reserved
 export const TITLE_MAX = 32               // code points
 export const DESCRIPTION_MAX = 280        // code points
 export const MAX_CHECKED = 64             // Marker entries a reader checks in one room and its twin
@@ -20,6 +21,7 @@ export const MUTE_TAG = 'marker'          // ["marker", <owner pubkey>, <lookup_
 
 const HEX64 = /^[0-9a-f]{64}$/
 const SECONDS = /^(0|[1-9][0-9]*)$/
+const HEIGHT = /^(0|[1-9][0-9]*)$/        // a decimal with no sign and no leading zeros
 
 // The room's lookup_id (CYBERSPACE_V2.md §7.2): the same for the room and its twin.
 export const roomLookupId = (room) => regionOf(room.x, room.y, room.z, ROOM_HEIGHT).lookupId
@@ -66,10 +68,12 @@ export function checkEntry(entry, room, bag) {
     return null
   }
   const val = (name) => entry.tags.find((t) => t[0] === name)[1]
-  for (const name of ['version', 'C', 'title', 'placed']) {
+  for (const name of ['version', 'tier', 'C', 'title', 'placed']) {
     const e = once(name); if (e) return { ok: false, reason: e }
   }
   if (val('version') !== '1') return { ok: false, reason: 'unknown version' }
+  if (!HEIGHT.test(val('tier'))) return { ok: false, reason: 'tier malformed' }
+  if (!SUPPORTED_TIERS.includes(val('tier'))) return { ok: false, reason: 'unsupported tier' }
   if (!HEX64.test(val('C'))) return { ok: false, reason: 'C malformed' }
   if (!sameRoom(coordToXyz(val('C')), room)) return { ok: false, reason: 'C outside the room and its twin' }
   const tp = titleProblem(val('title')); if (tp) return { ok: false, reason: tp }
@@ -129,5 +133,6 @@ export function whichMarker(bags, room, view) {
   return { seen, own: own !== null, checked: checked.length, order: order.map((e) => e.pubkey) }
 }
 
-// The private mute item that hides one owner's Marker in one room and its twin (§8.19.8).
+// The private mute item that hides one owner's Marker in one room and its twin (§8.19.8). lookupId is the
+// lookup_id of the Marker's tier region: for tier 12, the room's at height 12.
 export const muteTag = (owner, lookupId) => [MUTE_TAG, owner, lookupId]
