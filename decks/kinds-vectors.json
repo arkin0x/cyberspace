@@ -1,0 +1,1319 @@
+{
+  "note": "Deterministic vectors. Keys are SHA-256(\"cyberspace vectors: <label>\"); AES-GCM nonces are the first 12 bytes and the NIP-44 nonce all 32 bytes of SHA-256(\"cyberspace vectors nonce: <label>\"); BIP-340 aux randomness is 32 zero bytes. Readers MUST accept any valid signature.",
+  "keys": {
+    "hider_secret": "259a38c87af760be72797e8549d3342e7cf34413620295be8072a1184a44009d",
+    "hider": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+    "item_secret": "4f8306d60d55ea6a851ca01de3131aa06a1c97ffdc53903fd51173f73c033c5b",
+    "item": "17f2f2753715a844de39c398f3e6b112d36b61a2ad6a38d9a75a93579d35dec9",
+    "chest_sender_secret": "88048a8c990202a11539bbffa91c2413ccc4ef098a3e1ce9e4101e9096feb572",
+    "chest_sender": "01854685ad151dd2c88dcc9f271a9069ded309507df8d29b6fdb02959d4e559a",
+    "speaker_secret": "32d5c12b170da70e108ebd0d85c563332f5c3d53430e01e7b2db28f4b08a4624",
+    "speaker": "dcb25695efbeb5383fe529652dc549ab087aabcbde7e1a6c6e92d46e02594e9b",
+    "region_key": "b4cb40e2137415935f96f55783bd9ce9702584583a4e4981f2418a9d50888aa6",
+    "lookup_id": "1ad7a804c105d12654735c650cc3c5e1b4e46a86e79701e22d396f3ea375a91c"
+  },
+  "key_item": {
+    "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+    "created_at": 1791800000,
+    "kind": 3340,
+    "content": "Opens the vault under the bridge.",
+    "tags": [
+      [
+        "C",
+        "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+      ],
+      [
+        "title",
+        "Vapor Key"
+      ],
+      [
+        "item",
+        "17f2f2753715a844de39c398f3e6b112d36b61a2ad6a38d9a75a93579d35dec9"
+      ],
+      [
+        "secret",
+        "4f8306d60d55ea6a851ca01de3131aa06a1c97ffdc53903fd51173f73c033c5b"
+      ],
+      [
+        "-"
+      ]
+    ],
+    "id": "546b4bcae23a41111e1172fd833278e498a2bb549332873d0ef3dbb9c68740b1",
+    "sig": "d7920b9808b3fe4ff9821e9f8f533c8738b6c4f964b8c1b50b2f1657bdca075857f4ae7609d370985d65b8c124a5b65828b131fed04a956cb1445186c1d27241"
+  },
+  "chest": {
+    "plaintext": "[{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":1,\"content\":\"You found the secret sauce.\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"-\"]],\"id\":\"01fab6a847da4985548bc7ccaeb207979305ae9b2c2aaff273ed90b07202657b\"}]",
+    "nip44_nonce": "3e77567068b130fcf63e09e93f01903cf29044b2590ef442095ed6998b6f7986",
+    "conversation_key": "3ede09c8246832ab86d83f13e34871c38e38997b26a17a6b4c641e0d89a74f78",
+    "event": {
+      "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+      "created_at": 1791800000,
+      "kind": 3341,
+      "content": "Aj53VnBosTD89j4J6T8BkDzykESyWQ70Qgle1pmLb3mG89MyvcA0TBQG1p+htsBoWFzofXyzCgbAQchT2qkp0zSQ7BhX0pKnQPNtOA/QNwGLt6t+QqI9VuR/LWQkbGPa/fIXDzoLI/lEG2x5OWg3v/l06VZUsUNpxAO97KdnbmjsNTQUbhb1L/QYF7eBT+KI+xPJ606A5DaAtcgHMf3tGj4h3L4u8xKe0PdF7CNo6SApLI6Pq5gzXPuVBRFXboAwJVgX9jIy6XSnXFQ8l6V8Ms3sFQLmN4CRuFj/2xr7jWf+qw6GJZEy8Wz4+v2HNPnBf3i/Bf1GqQ7j1zZPhd1GfSr4O73l0F3TPKmT915akiQyGThbHKvsFTy2k3zKdTdK2HKZjWKX/v+HC1UhEKjLtCn9MbXRfCjihyehNKx6272sAJnVVsKdvEysv3QD7hetXe1xgBnSl4WYLqVUhGqFn1SyK/qkFzwsn6GEV5WvIw7i00BRIoMs/eKfPfcMNG7aMHc8",
+      "tags": [
+        [
+          "C",
+          "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+        ],
+        [
+          "title",
+          "Vault"
+        ],
+        [
+          "lock",
+          "17f2f2753715a844de39c398f3e6b112d36b61a2ad6a38d9a75a93579d35dec9",
+          "01854685ad151dd2c88dcc9f271a9069ded309507df8d29b6fdb02959d4e559a"
+        ],
+        [
+          "requires",
+          "Vapor Key"
+        ],
+        [
+          "-"
+        ]
+      ],
+      "id": "c58f497210ad3d398b3532d84744dab330aefdcfd21b1287090ddbc960ffaab1",
+      "sig": "8cc0b1b3c0a43c5dd7091cf1d8492e9082e5001e359a8819718a3f53097fe9c9efa50be4b0589035ba9f907a277c1d5a5a0c11efa93d7ecf0b4928cb0f4c5c20"
+    }
+  },
+  "large_chest": {
+    "note": "DECK-0004 §3.2, Size. A chest at the cap, sealed to the same item with the NIP-44 v2 extended length prefix. The plaintext is a list of one message rumor whose content is the letter x repeated message_content_x_count times; event is the chest with its content left out, and payload_sha256 is the SHA-256 of that content as ASCII. sealed_entry_payload_chars is the base64 length of the chest carried alone in a sealed entry (CYBERSPACE_V2.md §7.6), nonce, ciphertext and tag. over_cap is one byte past the cap, which a writer refuses.",
+    "message_content_x_count": 130787,
+    "message_id": "2a8a08844c97c2daf6068d6857849e2f0c7ac7683bddd1eb915d431fca93315e",
+    "plaintext_bytes": 131072,
+    "plaintext_sha256": "96f15ac1f11d068ac4c02921406afd4b18f2dbf3e80257bf36b0945ec9701110",
+    "nip44_nonce": "13d82aa38a4b243d4d6b3f5dd1c563223382d79c8f62c5c860665e7a49a3a811",
+    "conversation_key": "1f46bd1ffe3eb3fc9d8504b33abd79b24a14971c9ce76364c056a80a5fdedc87",
+    "length_prefix_hex": "000000020000",
+    "padded_bytes": 131072,
+    "padded_with_prefix_bytes": 131078,
+    "payload_chars": 174860,
+    "payload_sha256": "a375800d3b31aba07e879bd6bd59183a05eb0d95dd7b4666ff0035d7c08b52bd",
+    "event": {
+      "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+      "created_at": 1791800000,
+      "kind": 3341,
+      "tags": [
+        [
+          "C",
+          "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+        ],
+        [
+          "title",
+          "Hoard"
+        ],
+        [
+          "lock",
+          "17f2f2753715a844de39c398f3e6b112d36b61a2ad6a38d9a75a93579d35dec9",
+          "5b7867d9db042997c9c96b1e48af1333cb9503daae9948fed62ef6826286f28c"
+        ],
+        [
+          "requires",
+          "Vapor Key"
+        ],
+        [
+          "-"
+        ]
+      ],
+      "id": "5cba172522108d5ca9228a89af364192d569ef0d1b0a402b3f17b4494a2245df",
+      "sig": "2bae54c20289427fad1fa46e03b87e5141a2628bb82c734183ab37b95af881f772d0fb138883111a255ed6b96980652ace4d662c7a837fa09a8532ae4c31acce"
+    },
+    "event_bytes": 175469,
+    "sealed_entry_payload_chars": 233996,
+    "over_cap": {
+      "plaintext_bytes": 131073,
+      "padded_bytes": 163840,
+      "payload_chars": 218548
+    }
+  },
+  "item_listing": {
+    "proof_message": "7280db9d03d428f7c4988953013c18c804052fe912df82028cd765647e7ac527",
+    "event": {
+      "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+      "created_at": 1791800000,
+      "kind": 33340,
+      "content": "Opens the vault under the bridge.",
+      "tags": [
+        [
+          "d",
+          "17f2f2753715a844de39c398f3e6b112d36b61a2ad6a38d9a75a93579d35dec9"
+        ],
+        [
+          "name",
+          "Vapor Key"
+        ],
+        [
+          "proof",
+          "17549c1f75c707c5d96a8db6aba5273809c9730694fd9e10a35f64f1a4d60bb91e957a2fec0a1a6bee80af8c78a66a626c9fd436b042b494ffc80c65dac4c0c9"
+        ]
+      ],
+      "id": "8b232f949ac1d7be49a7577e31327c7ccab01f3bd0ade6024ca77769999aa7c3",
+      "sig": "8b0a0d98548e92b8d4a13a0bd284e0995b5eb1ebaa086ba2dc169874caafb24b51687de7e6a7e11c2f5db6fdf3e44583f20f8d24f6426bb63be528ff2e810dd6"
+    }
+  },
+  "chat": {
+    "rumor": {
+      "pubkey": "dcb25695efbeb5383fe529652dc549ab087aabcbde7e1a6c6e92d46e02594e9b",
+      "created_at": 1791800000,
+      "kind": 23333,
+      "content": "meet at the port nostr:npub1placeholder",
+      "tags": [
+        [
+          "d",
+          "1ad7a804c105d12654735c650cc3c5e1b4e46a86e79701e22d396f3ea375a91c"
+        ],
+        [
+          "C",
+          "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+        ],
+        [
+          "p",
+          "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c"
+        ]
+      ],
+      "id": "0210b1a6090c213e2bd4a3392116fbbd1d116cd53231b90ce5c2a8151f97c977"
+    },
+    "envelope_plaintext": "[{\"pubkey\":\"dcb25695efbeb5383fe529652dc549ab087aabcbde7e1a6c6e92d46e02594e9b\",\"created_at\":1791800000,\"kind\":23333,\"content\":\"meet at the port nostr:npub1placeholder\",\"tags\":[[\"d\",\"1ad7a804c105d12654735c650cc3c5e1b4e46a86e79701e22d396f3ea375a91c\"],[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"p\",\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\"]],\"id\":\"0210b1a6090c213e2bd4a3392116fbbd1d116cd53231b90ce5c2a8151f97c977\"}]",
+    "aes_nonce": "045357c6c422f3b82f92b0b4",
+    "envelope": {
+      "pubkey": "dcb25695efbeb5383fe529652dc549ab087aabcbde7e1a6c6e92d46e02594e9b",
+      "created_at": 1791800000,
+      "kind": 23330,
+      "content": "",
+      "tags": [
+        [
+          "d",
+          "1ad7a804c105d12654735c650cc3c5e1b4e46a86e79701e22d396f3ea375a91c"
+        ],
+        [
+          "encrypted",
+          "aes-256-gcm",
+          "BFNXxsQi87gvkrC0kFiVroNbN7HYdbLrEE+l42nM9B7JA/NL02/P6LFco5rhO34iwNqfSQs6Z5GBK5ndnMAjWw0ttxFt1Eeyh4sDCaXNg9UhVCRcOJmRTOZAAY0aRSTUv8spImiX/DVtvZ6hul3Q7RkJ81+gw6/tdPsPM0ms/TtDDOehlb68xyUyYFcU6HhhEY4OTue/8O2C5tPfUchtTrHWr0fODoDerhNZ0bIZiltdf1QwZtHEh9o9scWv92rgzwRZfm/Op3KRzPtbdR5U/Z4UT6FmQAYArGAe9bDWvHw2Jt6LLZ8LPTKqdJi/z1vPnY+SIEYq08viInJ2t1NVfjoB9nleVAqEUx2s3rCC88h84Wi6ZI3UVeLnyBMPYCYCQuYuKNZ2Q9UAPAM5pUJd1I9JxM2SPZau/jvDyTNU6Ek37PImlM37cO4l0rjron+5azGjPjJ3lWvrou+8OYhtbl/DXlnJfm57C2Z7ExkeYC7rnheawbY7Um/LwTauXPdOx8+Q1QqwaX9JKmsq+v4FOslZ2DWsxYOtZpP/M69dDokq22m+5u+4ojlBa6iY3SuhS4mlEsf8ZV9F/OKgcuaohfJOIdV7+QdxlBkIH3gC/04udpnhKRO/VwkCdHo0mum+HJ6Nq5c1MMYBkZIqbiIwTg=="
+        ],
+        [
+          "version",
+          "2"
+        ],
+        [
+          "H",
+          "12"
+        ]
+      ],
+      "id": "2999953c6b5bcf375ef51e89ba7f9ee5cc514c21d6cf8fba67bd955218a59cbc",
+      "sig": "9f165e1acff620cff202daf4acf9ce315b8a604fad0f9c7b9edce271156e40ad0180866c2137e1ad12052f5192b4028743b0c8cf96eb3fefff2ea0ec61565328"
+    }
+  },
+  "comment": {
+    "plaintext": "Took one. Thanks for the riddle.",
+    "aes_nonce": "dfb50d3d220af0eeb38dce72",
+    "event": {
+      "pubkey": "dcb25695efbeb5383fe529652dc549ab087aabcbde7e1a6c6e92d46e02594e9b",
+      "created_at": 1791800060,
+      "kind": 1111,
+      "content": "This comment is hidden at an undisclosed location in cyberspace. Happy hunting: https://onosendai.tech",
+      "tags": [
+        [
+          "A",
+          "33330:d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c:1ad7a804c105d12654735c650cc3c5e1b4e46a86e79701e22d396f3ea375a91c"
+        ],
+        [
+          "K",
+          "33330"
+        ],
+        [
+          "P",
+          "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c"
+        ],
+        [
+          "e",
+          "546b4bcae23a41111e1172fd833278e498a2bb549332873d0ef3dbb9c68740b1",
+          "",
+          "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c"
+        ],
+        [
+          "k",
+          "3340"
+        ],
+        [
+          "p",
+          "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c"
+        ],
+        [
+          "encrypted",
+          "aes-256-gcm",
+          "37UNPSIK8O6zjc5ycW4AFqaaxXLUWtHEgzJIdpK9yWwOAdYiOEGrgMSFYEun/RCgSfnZ3opD+cdzpNhL",
+          "cyberspace:region"
+        ]
+      ],
+      "id": "2cd735b49a5b151c3438708fdad5266ac3e6da144a33bf67954faf397d81eadc",
+      "sig": "aae879fc99560e4d12dec10129af300d76435916d87e855aa7e15b119e5bf8762a1318f7d670288c1d1bb1ffe8dadc285b35556a42dfd2dbc86d82903d5d1d78"
+    }
+  },
+  "audio": {
+    "file_hex": "524946467400000057415645666d74201000000001000100401f0000803e00000200100064617461500000000000020d7a180d21b825ed25a6216519230e350122f477e894df87dae7d9c9ddb7e5c0f097fdb70a9216c21f31253a26bf22271b59109d0373f66beaefe020dbadd9c2dc02e491ee30fb60089314571e",
+    "file_key": "87091e8d38c109c3a2a368d63b93d5417a1a30de23f209ca39f8bc5170a3d466",
+    "file_nonce": "3d5f7fe8f35782320007781b",
+    "ciphertext_hex": "a59037f2fa5c182d94f5655e8653f87ba3932bae1c6f84c0a3e587a44e3b481eb29173afec7af054ce9d4f1fb6ca03e81171e2c776ebe9490568a44d5c40d9ff6e37efa6b7582e21cafb0e826ddcbb856f8ab1814b406bbda08eb27d75e352b025ba39c0a77d9d92f5f2cc2b1de59a400c5cbc049b8550c5bddc91d0e9708911824507dacfab137256e1a526",
+    "item": {
+      "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+      "created_at": 1791800000,
+      "kind": 1063,
+      "content": "Listen by the altar.",
+      "tags": [
+        [
+          "C",
+          "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+        ],
+        [
+          "title",
+          "Temple bell"
+        ],
+        [
+          "url",
+          "https://blossom.example/a4323aae800351931c1551c2f59f26e71aa7a33aaa662fcbaf96c949e129dda4"
+        ],
+        [
+          "m",
+          "audio/wav"
+        ],
+        [
+          "x",
+          "a4323aae800351931c1551c2f59f26e71aa7a33aaa662fcbaf96c949e129dda4"
+        ],
+        [
+          "ox",
+          "57c909abcba8c7d6bf2b1a13785f293ccc874473d143ea9209e8498b8182c982"
+        ],
+        [
+          "size",
+          "140"
+        ],
+        [
+          "encryption-algorithm",
+          "aes-gcm"
+        ],
+        [
+          "decryption-key",
+          "87091e8d38c109c3a2a368d63b93d5417a1a30de23f209ca39f8bc5170a3d466"
+        ],
+        [
+          "decryption-nonce",
+          "3d5f7fe8f35782320007781b"
+        ],
+        [
+          "autoplay"
+        ],
+        [
+          "retrigger",
+          "once"
+        ],
+        [
+          "fade",
+          "6"
+        ],
+        [
+          "fade-end",
+          "14"
+        ],
+        [
+          "walk"
+        ],
+        [
+          "-"
+        ]
+      ],
+      "id": "29d33e43d02f52bfb41f34818e9333e074c0decd748fb72bc914cd2d5e0edc47"
+    },
+    "gain": {
+      "region_height": 5,
+      "side": 32,
+      "source": [
+        10.5,
+        16.5,
+        16.5
+      ],
+      "fade": 6,
+      "radius": 6,
+      "fade_end": 14,
+      "outer": 14,
+      "samples": [
+        {
+          "listener": [
+            10.5,
+            16.5,
+            16.5
+          ],
+          "gain": 1
+        },
+        {
+          "listener": [
+            16.5,
+            16.5,
+            16.5
+          ],
+          "gain": 1
+        },
+        {
+          "listener": [
+            20.5,
+            16.5,
+            16.5
+          ],
+          "gain": 0.314980262474
+        },
+        {
+          "listener": [
+            22.5,
+            16.5,
+            16.5
+          ],
+          "gain": 0.045328015953
+        },
+        {
+          "listener": [
+            24.5,
+            16.5,
+            16.5
+          ],
+          "gain": 0
+        },
+        {
+          "listener": [
+            0,
+            16.5,
+            16.5
+          ],
+          "gain": 0.223284417214
+        },
+        {
+          "listener": [
+            -1.5,
+            16.5,
+            16.5
+          ],
+          "gain": 0.045328015953
+        },
+        {
+          "listener": [
+            10.5,
+            26.5,
+            26.5
+          ],
+          "gain": 0
+        },
+        {
+          "listener": [
+            33,
+            16.5,
+            16.5
+          ],
+          "gain": 0
+        }
+      ],
+      "no_fade_end": {
+        "coordinate": [
+          "1180591620717411303434",
+          "1180591620717411303440",
+          "1180591620717411303440"
+        ],
+        "step": 1,
+        "outer": 7,
+        "samples": [
+          {
+            "listener": [
+              16.5,
+              16.5,
+              16.5
+            ],
+            "gain": 1
+          },
+          {
+            "listener": [
+              17,
+              16.5,
+              16.5
+            ],
+            "gain": 0.314980262474
+          },
+          {
+            "listener": [
+              17.5,
+              16.5,
+              16.5
+            ],
+            "gain": 0
+          },
+          {
+            "listener": [
+              20.5,
+              16.5,
+              16.5
+            ],
+            "gain": 0
+          }
+        ]
+      },
+      "capped": {
+        "fade": 100,
+        "fade_end": 100,
+        "radius": 27,
+        "outer": 29,
+        "samples": [
+          {
+            "listener": [
+              37.5,
+              16.5,
+              16.5
+            ],
+            "gain": 1,
+            "unclamped_gain": 1
+          },
+          {
+            "listener": [
+              38,
+              16.5,
+              16.5
+            ],
+            "gain": 0.753395421149,
+            "unclamped_gain": 1
+          },
+          {
+            "listener": [
+              39,
+              16.5,
+              16.5
+            ],
+            "gain": 0.045328015953,
+            "unclamped_gain": 1
+          },
+          {
+            "listener": [
+              39.5,
+              16.5,
+              16.5
+            ],
+            "gain": 0,
+            "unclamped_gain": 1
+          },
+          {
+            "listener": [
+              -16.5,
+              16.5,
+              16.5
+            ],
+            "gain": 1,
+            "unclamped_gain": 1
+          },
+          {
+            "listener": [
+              -20,
+              16.5,
+              16.5
+            ],
+            "gain": 0,
+            "unclamped_gain": 1
+          },
+          {
+            "listener": [
+              10.5,
+              16.5,
+              46
+            ],
+            "gain": 0,
+            "unclamped_gain": 1
+          }
+        ]
+      }
+    },
+    "caps": [
+      {
+        "height": 0,
+        "fade_cap": "0",
+        "fade_end_cap": "1"
+      },
+      {
+        "height": 1,
+        "fade_cap": "1",
+        "fade_end_cap": "2"
+      },
+      {
+        "height": 2,
+        "fade_cap": "3",
+        "fade_end_cap": "4"
+      },
+      {
+        "height": 3,
+        "fade_cap": "6",
+        "fade_end_cap": "7"
+      },
+      {
+        "height": 4,
+        "fade_cap": "13",
+        "fade_end_cap": "14"
+      },
+      {
+        "height": 5,
+        "fade_cap": "27",
+        "fade_end_cap": "29"
+      },
+      {
+        "height": 6,
+        "fade_cap": "55",
+        "fade_end_cap": "60"
+      },
+      {
+        "height": 9,
+        "fade_cap": "443",
+        "fade_end_cap": "487"
+      },
+      {
+        "height": 34,
+        "fade_cap": "14878203147",
+        "fade_end_cap": "16366023461"
+      },
+      {
+        "height": 85,
+        "fade_cap": "33502735074470165430294338",
+        "fade_end_cap": "36853008581917181973323771"
+      }
+    ],
+    "steps": [
+      {
+        "name": "an exact gibson: step 1",
+        "coordinate": [
+          "1180591620717411303434",
+          "1180591620717411303440",
+          "1180591620717411303440"
+        ],
+        "height": 5,
+        "k": 0,
+        "step": 1
+      },
+      {
+        "name": "snapped to cells of 8: step 8",
+        "coordinate": [
+          "1180591620717411303468",
+          "1180591620717411303444",
+          "1180591620717411303428"
+        ],
+        "height": 6,
+        "k": 3,
+        "step": 8
+      },
+      {
+        "name": "mixed axes, the centre of a cell of 8 on x and of 4 on y: step 1",
+        "coordinate": [
+          "1180591620717411303428",
+          "1180591620717411303426",
+          "1180591620717411303428"
+        ],
+        "height": 6,
+        "k": 0,
+        "step": 1
+      },
+      {
+        "name": "placed on an exact gibson that is also the centre of a cell of 4 on every axis: reads 4, larger than placed",
+        "coordinate": [
+          "1180591620717411303430",
+          "1180591620717411303426",
+          "1180591620717411303434"
+        ],
+        "height": 6,
+        "k": 2,
+        "step": 4,
+        "placed_k": 0
+      },
+      {
+        "name": "the centre of a cell of 64, at height 3: never past the height, step 1",
+        "coordinate": [
+          "1180591620717411303456",
+          "1180591620717411303456",
+          "1180591620717411303456"
+        ],
+        "height": 3,
+        "k": 0,
+        "step": 1
+      },
+      {
+        "name": "the same coordinate at height 6: step 64",
+        "coordinate": [
+          "1180591620717411303456",
+          "1180591620717411303456",
+          "1180591620717411303456"
+        ],
+        "height": 6,
+        "k": 6,
+        "step": 64
+      }
+    ]
+  },
+  "sealed_entries": {
+    "note": "CYBERSPACE_V2.md §7.6, Sealed entries. Each payload is exactly the entry the bag would otherwise hold inline. The fixed d values stand in for the random d a real writer draws for every placement.",
+    "key_item": {
+      "plaintext": "{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":3340,\"content\":\"Opens the vault under the bridge.\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"title\",\"Vapor Key\"],[\"item\",\"17f2f2753715a844de39c398f3e6b112d36b61a2ad6a38d9a75a93579d35dec9\"],[\"secret\",\"4f8306d60d55ea6a851ca01de3131aa06a1c97ffdc53903fd51173f73c033c5b\"],[\"-\"]],\"id\":\"546b4bcae23a41111e1172fd833278e498a2bb549332873d0ef3dbb9c68740b1\",\"sig\":\"d7920b9808b3fe4ff9821e9f8f533c8738b6c4f964b8c1b50b2f1657bdca075857f4ae7609d370985d65b8c124a5b65828b131fed04a956cb1445186c1d27241\"}",
+      "aes_nonce": "97f96547f56cfcaae30ee0aa",
+      "event": {
+        "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+        "created_at": 1791800000,
+        "kind": 33335,
+        "content": "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech",
+        "tags": [
+          [
+            "d",
+            "8cd8c91c7fe29332151ad6dbcb863c97"
+          ],
+          [
+            "encrypted",
+            "aes-256-gcm",
+            "l/llR/Vs/KrjDuCq2Frf4XJmzpkxmZ0UpXbR0RIPLsNuUNT8aFyywk1w1IyN6Px9AnWuy9NoxtNdQxLO4ZEGulKtcN+bTO6wbUpfEO8ztq03HZVc6mnfpaleGv0DvtyyYwDsTp+qePo8KsDpl4PcNRZdf5+AHCetYW08paRE0BQxZ7FGm8h60SnPgRwXF7jZS8Qf0K+Ad1MY1QFqPjpDEk0/uiE0L3E52fwvqRjMOxHfQ2W9RI/2v5RdZWZdk9OK7al2+oq3LE7hPvJXlBJWoYpNq4l4xmVuoZTVYiVLwHSC8dLgOuL38OraLEi1+2jjiNrlikeIq5p7RM+vS7kyckANK/0UoLbfzP7Dw89bMSR3VepMEhgEacFMJ4EIHryHTU7/1Kki7JuiMhf4W7nnVWLYmZ6m6V8Go92FlBCZNw/vB5f0FSpXpl7ZlEDBqu0NIhNBWYvMj6i299dWDqoBY/QHvy1A5i4Whts4iGoglxBZcng66PWc8QnGXYaRn7CsUFzJwMibyMB3zwTn03HOOE2XoBw83pYO8ZnZeK9CrnkuZ8dl5qq8xo+rodu8o1uh4q/J+mdi3gxYvlFkqcfGX15ROx56DmYdbxMwgxP/jWEmba/oNO0vkvkpA/YFT/HOR11E8bfXUaTKJoAjJfUR2DlQWX7pYjT0GbUyC15l23dNSbDxH9hBCb116LXGLXKlR1/P0VP5A92ZmaUhrllFdZHX/3GHFOn3BO9I9BwltUltR0U4GDeK6nHqjUA5yVnHa2qFE7sszo9lWex4c44f9AE/mElrE+O39XJiDfzK9dizobgKXrGXXbmJzMMT2CEySTSse+RjodFkEH/J6u7PQmXTGBtnuUfNxz1XFZ6XvdcS4kZF",
+            "cyberspace:region"
+          ],
+          [
+            "alt",
+            "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech"
+          ]
+        ],
+        "id": "d9468ce02e66648658c63b767331a61d25d742c3930edb20ab848b7d3978e5d2",
+        "sig": "a893476fdfd1dcb134dc8b8f36519ef49699b8a768ead2a8733c47f585f59958ec1a6e2b0ad923b53c3df695f77bc7bf3d0106237a879909845e8a3732170bac"
+      }
+    },
+    "message": {
+      "plaintext": "{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":1,\"content\":\"You found the secret sauce.\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"-\"]],\"id\":\"01fab6a847da4985548bc7ccaeb207979305ae9b2c2aaff273ed90b07202657b\"}",
+      "aes_nonce": "95636f6300b45471687ebbdb",
+      "event": {
+        "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+        "created_at": 1791800000,
+        "kind": 33335,
+        "content": "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech",
+        "tags": [
+          [
+            "d",
+            "42708e003321d2ebaf7233f55a0bbb7a"
+          ],
+          [
+            "encrypted",
+            "aes-256-gcm",
+            "lWNvYwC0VHFofrvbfd0PGFucdUYyCNJwSI5e0wI9h6xc2ywxossLnnYXaygJ4PXZwGoFf0CLLYX8T2koFfnx8hDWijmcRSo06pKq1Gu4FPZKYICWg8cNgqqbjzcTKMB6dYDHBaP2iddCCg2B2uePYJW6XBdWOZ8KysGz8Z22pz7+BekqZNu9tuGJHc8yAwnLvp2FlVFknJWASwcAlIgqrk/HaDtvnmFqYjmLoFZVoXzy3hqx5FD9DIxdgcQVpVX4qyQbwBqR/Ng+o+RBa87uikE2XQI7WubrTpfw6XAs9LRco7MJ4Oy+cMLC705d1V+UQHb1cigevZB8dR0H+jZ8lSntc2UbwLERCDpzbD1Q/5HYk5rrnwpn9cUGRQHfOc6AAkzZJEqA99aVULoSW16MZzlPpSWgEvzFNUOUGzvRaTxKMufUTdeL8e7xYMrji428PV8=",
+            "cyberspace:region"
+          ],
+          [
+            "alt",
+            "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech"
+          ]
+        ],
+        "id": "840ff2c72509ff4d8aaa952dc5f5631f5fc59876062e281c0ece4408607d4cb8",
+        "sig": "467ef306eae5590325f850107ab22c481cc7b9f48dc7b3bba58a9f0aba769ca5466b6d2ae5baaa58d9a9b480931edee5c8abec0d69ca8a3b6e142ed305b0be40"
+      }
+    },
+    "bag": {
+      "plaintext": "[{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":3341,\"content\":\"Aj53VnBosTD89j4J6T8BkDzykESyWQ70Qgle1pmLb3mG89MyvcA0TBQG1p+htsBoWFzofXyzCgbAQchT2qkp0zSQ7BhX0pKnQPNtOA/QNwGLt6t+QqI9VuR/LWQkbGPa/fIXDzoLI/lEG2x5OWg3v/l06VZUsUNpxAO97KdnbmjsNTQUbhb1L/QYF7eBT+KI+xPJ606A5DaAtcgHMf3tGj4h3L4u8xKe0PdF7CNo6SApLI6Pq5gzXPuVBRFXboAwJVgX9jIy6XSnXFQ8l6V8Ms3sFQLmN4CRuFj/2xr7jWf+qw6GJZEy8Wz4+v2HNPnBf3i/Bf1GqQ7j1zZPhd1GfSr4O73l0F3TPKmT915akiQyGThbHKvsFTy2k3zKdTdK2HKZjWKX/v+HC1UhEKjLtCn9MbXRfCjihyehNKx6272sAJnVVsKdvEysv3QD7hetXe1xgBnSl4WYLqVUhGqFn1SyK/qkFzwsn6GEV5WvIw7i00BRIoMs/eKfPfcMNG7aMHc8\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"title\",\"Vault\"],[\"lock\",\"17f2f2753715a844de39c398f3e6b112d36b61a2ad6a38d9a75a93579d35dec9\",\"01854685ad151dd2c88dcc9f271a9069ded309507df8d29b6fdb02959d4e559a\"],[\"requires\",\"Vapor Key\"],[\"-\"]],\"id\":\"c58f497210ad3d398b3532d84744dab330aefdcfd21b1287090ddbc960ffaab1\",\"sig\":\"8cc0b1b3c0a43c5dd7091cf1d8492e9082e5001e359a8819718a3f53097fe9c9efa50be4b0589035ba9f907a277c1d5a5a0c11efa93d7ecf0b4928cb0f4c5c20\"},[\"a\",\"33335:d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c:8cd8c91c7fe29332151ad6dbcb863c97\",\"wss://cyberspace.nostr1.com\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"a\",\"33335:d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c:42708e003321d2ebaf7233f55a0bbb7a\",\"\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"]]",
+      "aes_nonce": "5e12ecfd7652922d8a71dd7b",
+      "event": {
+        "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+        "created_at": 1791800001,
+        "kind": 33330,
+        "content": "",
+        "tags": [
+          [
+            "d",
+            "1ad7a804c105d12654735c650cc3c5e1b4e46a86e79701e22d396f3ea375a91c"
+          ],
+          [
+            "encrypted",
+            "aes-256-gcm",
+            "XhLs/XZSki2Kcd17lNFXc0TpJxsJuCoa5PTKpAAaNLcq1KCr6aQ6tccQ2zDqwuSreN5BnKoVhTlcPMaSUnyLuv1mPqWknMSfuizMLVDNDPL2zpCt9sp6At7scJrpa+sKzxjoKXZOi1ELO1k6CweiDfkWIUJUj64jBeO/exk71W1tNHnvElwnM9Q7qFg9I9AjDSHI1aomaDvU5LxH9w0Bb426poRhT9Wf4f4Izyuwq3sgNE3bll2Q9A786gC/XeuykB9z+LS2zjWLQXdMMlILQLXWDjg73oB4HA/zOwCoey2gRDsMuAI1RtF9RHINrP6kYFMxqFgZN6xW+jWLFdWqz86nB53D8SyRkK9n4ZiupBtue1Kj90znJ8S0L1VPCObfbI4icddimVGOzZvq9/zWfvzs67NaNX39xeRXxPrarCDH7nK6QSOyX1ttYPv3IY5qv3WBmosruf3BrmboZ0QhcLNJ1QNcfpgLUpLE4u2n7IPaZnhtOoh+E3cQw8SSgYoOSRa1Jdupc3srSR2DpzY9OlzPg4rbss3/pNOdqjVqPIK38v+NyH05RH2bVDjqjkhzBO+AOVo9djIZINtXyUXU0B8lfwlDnFj61qmOGB2WdOatH7BE5Q2XU2rZ3COyyjxhDp8t2UnqENSEBbJxFFPDkx2DgK4GfvHRslQNpD+aoX04Z1fDAcTDY2qI1W93DtqXGr21s6NJCa6f6uBBjUrR4HysmWWtWeKmKqaVIbsamu3fXuko4SDQSmacvJdCrkcYX0K1Ppc9TeWNOr944CmDfOZk5k4xJyiWRzgLZX1vmH+lq0MSayaTqdACtDrSaVqnNMz2dvP6XmPvl8kDekLlRKlZM2VZCE7yYMD7mOHI/fCMZ7GP+fSiLfOuIvjU2VIulreclFnPRaijzQTFUWJqfLgKq8V2TusTGX8UHx+PfyEg7LQPHc2ErgH6e7uqS0lU8+RfEpAQZPfHIsjIlNh9Zl1vV7Y1HlDqjgJ3RtQD4WsIOJcECY2OyS20neheBnMxgsBfl0PsB7oSXnFZMtdbDqvcv6akXSJ+nXtvvJ7/4IS01GE0XCIlfRtskEo+c5fWllPytSqXehs7GZLMuB4apCzjjD3tX7YOf8Ndrq8lOhrHCOg6NKfgo+/DZ1yVezJ0bfJun05B6onVgVWjTJdapVwsZEGRuEYDkIf/y6+V2fY/6q7SRHU34td9H/3oQ4RdVTS5lbFSQp0fWcSJw8R/61gEhs0T0Xo7F4NdCOj6bE04spHQTgF2P03RumhYDU11MA3ZMe/jAvRQZX7gtGdy0IJPYB6P3A6e/ef5qtixOF48p5fL3tcUWNNSQDCZx5qGD2jDBxBYv9vpcW/NdFsxb0eAu4GrC3GWwGd55Kd2CvpPUGCRXUJyW4zt+osvG/bSEicyE1F5idAEySo6ifvFQ//uQ/rkJGBCnriRzzHZGgfwXYeullWOjmLNJ//pD/4YV/CNdyN6Ez2tLZEM6kzsrNtwZ2cm1VZ6WsXM6mo5o8VejygvaDbcm6JzYZg8I78C3XN3MS3k2E8tvgDbpxaRO/4EXhG6JFK21kNw/SJyIwrR8j0zC0TtLEBzao+8j1sZR9I0jQiQn4p25ui0y/6HiOcUFWVbO6jT13PYK2NxY/vlvjpG8smQAhf+fcMdDJJCfgGapncCCJRb0/RYUvsohnq6sUuotKdAkd9N3OfK9fQdUSbXc83cosgUW5i+1wEmlg4eoIuqIitmuLydNu2Jfg3IvpSKx6WhtZ+Vpp4QMvpcggJsSyo2zqHHpU2UCHagXQZKYBoR3hsjEqI5eBAcRCFzpuMz/169nXSyi/sTV8Dgun4eDiL9n7owPT8sn9WMVz5OEX+2YTfv7p9tPwZZvMdkZmOtMiGM+rbWLg6viFbrSOAPjEt3TxLGKURM9vHDYK76V7YbFzsROr7If2+UsFDw4LpcNIkVhbM4Mnn2pv3AyZmoKoE4bbcrTp1IllzzEQ3kSkTgldjxj+KnWUJYAfbgszTAv+P03aowSakTDKXkSnLH65rjflxowT2BC2k4eSo+YyuMmEI6vQ=="
+          ],
+          [
+            "version",
+            "2"
+          ],
+          [
+            "H",
+            "12"
+          ],
+          [
+            "contents",
+            "message",
+            "1"
+          ],
+          [
+            "contents",
+            "key",
+            "1"
+          ],
+          [
+            "contents",
+            "chest",
+            "1"
+          ]
+        ],
+        "id": "c3e765ec4ee06838f482e5f6cebabf009d976c8d2ad13dd7344de97c78dee276",
+        "sig": "3d037d2a0b05f2da7d5049fd17de0b3f05c2cf4f29a9fd332311176c25736d6610d1172ac7e0d345adbc718fc4cce8bb153f3f372d4c1254d2aabb9c35c31861"
+      },
+      "reads_as": [
+        "c58f497210ad3d398b3532d84744dab330aefdcfd21b1287090ddbc960ffaab1",
+        "546b4bcae23a41111e1172fd833278e498a2bb549332873d0ef3dbb9c68740b1",
+        "01fab6a847da4985548bc7ccaeb207979305ae9b2c2aaff273ed90b07202657b"
+      ]
+    },
+    "room": {
+      "door_secret": "d2783c856451b06510dd491931353f08d070cf13d9087de1830c674e98860b94",
+      "room_key": "5bf6de2b1f0ba2f077b748dc374748c717bbc583d86906fe8d2ab3aaff2a5cd9",
+      "room_lookup_id": "0b0e73f34bc4f6da41d94476157edd71f3e2c65d540d87be6381700386200c1f",
+      "message": {
+        "plaintext": "{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":1,\"content\":\"Behind the door, by reference.\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"-\"]],\"id\":\"24cdb4148bcd8212b919a6851a128b76303f2549afda18923932be2bb17dd987\"}",
+        "aes_nonce": "0e2f14cf48500df42b21362d",
+        "event": {
+          "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+          "created_at": 1791800000,
+          "kind": 33335,
+          "content": "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech",
+          "tags": [
+            [
+              "d",
+              "80225885e39ec543a4deeb11c326a6e4"
+            ],
+            [
+              "encrypted",
+              "aes-256-gcm",
+              "Di8Uz0hQDfQrITYtrKEJJ6u8/9u/pfHa/k7xNhT9LFVBTF8qvdAjk+2pzSVpzeOiS0EaKrxEaHQMB/3srrJxISuy4ATXjxAEzmJfS5Pu8+LMiMqjeJp93NYpeNdSOwPU6bI0itGkZzymfII6PUW5nlxweAWR5aalRdPAxhznAbg/3DQrEbBbddYCHNRI2H96uzJQwN5E3h6bbNEaeyeyHsy3W+tmoW0Q6fiukdnavfaGVngPI+Tlc0PC0o7+CWjptV9zg3jZ/ozDZBYNJXG+1Bb3nI5otQDHinXo4CQ7eOdAtsDV6k0jQdj1lk1J1z0xVdzj49HFF9bVSIC3Yn9VxgOgrSF0VUWQPjaXpOD6xKO84icoouYtnVMAx+aG2fEOgjPV9+BRuZuFeopJV5k3G2OjtAf5zdZ+BIY97x++b2LK8K3XWfEdaVp6Ysk2le88OYEzi5E=",
+              "cyberspace:region"
+            ],
+            [
+              "alt",
+              "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech"
+            ]
+          ],
+          "id": "90ae208451b28bd718d983c37bc6ecda27d00cd5d5bbf410d2d64c70671316e6",
+          "sig": "8305dd3be796efeed711efcb5d5363a790fdb181800ed5de1f91821c0217ee3e95620dd0f64ee2aa996bc744b975b56bba4a1dd60a026efb6bb0a423d83d206c"
+        }
+      },
+      "bag": {
+        "plaintext": "[[\"a\",\"33335:d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c:80225885e39ec543a4deeb11c326a6e4\",\"wss://cyberspace.nostr1.com\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"]]",
+        "aes_nonce": "ca5b179ff3fbe9def3c2ac2e",
+        "event": {
+          "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+          "created_at": 1791800001,
+          "kind": 33330,
+          "content": "",
+          "tags": [
+            [
+              "d",
+              "0b0e73f34bc4f6da41d94476157edd71f3e2c65d540d87be6381700386200c1f"
+            ],
+            [
+              "encrypted",
+              "aes-256-gcm",
+              "ylsXn/P76d7zwqwuYVUiieqS1MeEBLQqhTtm3eZfYgNQzrOmMQ0Ei6LlNiRliknTgmFqthyT47JqrbFzSpuWazo7wA8n+IfX+N1Q5OIp3LXCdx94MBhr7n97Jjag0vD3rkz9orcV8/0f8et/8UYO7f2Q79e8OLvEySLgaOq9XbdVaSzNzIhSnd8VSiLomdMUK3QE0lFgyqdR8ShfXTDOG07cVpXwpKibrE+UI51Vwzz9JkzenMRTyeAZTmCsC7ioUSTC3rclxYriOKp6gbaSANz1NqnqwizXMUYai9V7E0enFq7kJbeZHIpea3/dNQ=="
+            ],
+            [
+              "version",
+              "2"
+            ]
+          ],
+          "id": "7c4ec59430aebfd0881d1aecfb31495ee4a663a122a3820830c76c2b34d00530",
+          "sig": "609488496e895aceef173cc36cac340353f7cbf39d538bf0fbe1fb76a44d9c796d3a3735aafba1ba8de63e71c659c5182a36224a93468e673b9466d20e686c7a"
+        },
+        "reads_as": [
+          "24cdb4148bcd8212b919a6851a128b76303f2549afda18923932be2bb17dd987"
+        ]
+      }
+    },
+    "reject": {
+      "foreign_signer": {
+        "reference": [
+          "a",
+          "33335:dcb25695efbeb5383fe529652dc549ab087aabcbde7e1a6c6e92d46e02594e9b:824260cf9e3fba78f7ef26319b60a6ae",
+          "",
+          "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+        ],
+        "sealed": {
+          "plaintext": "{\"pubkey\":\"dcb25695efbeb5383fe529652dc549ab087aabcbde7e1a6c6e92d46e02594e9b\",\"created_at\":1791800000,\"kind\":1,\"content\":\"Not the hider.\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"-\"]],\"id\":\"dc1572c9216647c8ad16f6f98d578ff6c5ad99fd20363fcc88ee7096bb329b19\"}",
+          "aes_nonce": "f3398a164befeeeacb257872",
+          "event": {
+            "pubkey": "dcb25695efbeb5383fe529652dc549ab087aabcbde7e1a6c6e92d46e02594e9b",
+            "created_at": 1791800000,
+            "kind": 33335,
+            "content": "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech",
+            "tags": [
+              [
+                "d",
+                "824260cf9e3fba78f7ef26319b60a6ae"
+              ],
+              [
+                "encrypted",
+                "aes-256-gcm",
+                "8zmKFkvv7urLJXhyirUQ8qsstIO58abG6r0f/7Y8/0mw4yU83DhAH/xojEO1aRxy0Ql4fXvfWJ3YkLwcVh9TwvTBaChhMmbuwC5ja7+G+IdU8en+jIZvXSIFgvrpVQx5KmkVPoQQhB/CpuynziMAa1tw5e0BkdRsSOA1/FHJk8fD9fGYRxqg0jxWXrQRnbYEcf6hI4Jrxd0wnyZPrgY9WczTaZaShTEhxtf/gcFlVnEbNBOrwOCKRtS6uwNRVlZgJNDJVzqGCu9QTmvE3ZPtngg5AM/SnSc4SkigL5YD84Nn8osm3BbhumSJpf2swWJdrVpWNX6LY/ZfVNKlZJOrwu09OHR/119Rbx6M0nEqI8wIhZjQ5t9lbvw5xF7x3Ae4rUGiL2ApOmTbMlloiunuPLk+iCXJNjoKAas12TkPYgFnR/TwNQ==",
+                "cyberspace:region"
+              ],
+              [
+                "alt",
+                "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech"
+              ]
+            ],
+            "id": "69278bd0d27ca9fb9da32946fb9b0730014390dfe089a5fb9a1b39286a1351d7",
+            "sig": "f9231081f160a64e27332891ad0399556ce11105f6161d3f342f64f5906770d4e908e02fa2abe01c13ab361569a3efdefceed9b70f6c3d562b452742f9e6b45c"
+          }
+        },
+        "why": "the sealed entry is not signed by the bag's signer"
+      },
+      "nested": {
+        "reference": [
+          "a",
+          "33335:d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c:a16165b88e7c4cd85369160fcbfbd492",
+          "",
+          "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+        ],
+        "sealed": {
+          "plaintext": "{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":33335,\"content\":\"This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech\",\"tags\":[[\"d\",\"42708e003321d2ebaf7233f55a0bbb7a\"],[\"encrypted\",\"aes-256-gcm\",\"lWNvYwC0VHFofrvbfd0PGFucdUYyCNJwSI5e0wI9h6xc2ywxossLnnYXaygJ4PXZwGoFf0CLLYX8T2koFfnx8hDWijmcRSo06pKq1Gu4FPZKYICWg8cNgqqbjzcTKMB6dYDHBaP2iddCCg2B2uePYJW6XBdWOZ8KysGz8Z22pz7+BekqZNu9tuGJHc8yAwnLvp2FlVFknJWASwcAlIgqrk/HaDtvnmFqYjmLoFZVoXzy3hqx5FD9DIxdgcQVpVX4qyQbwBqR/Ng+o+RBa87uikE2XQI7WubrTpfw6XAs9LRco7MJ4Oy+cMLC705d1V+UQHb1cigevZB8dR0H+jZ8lSntc2UbwLERCDpzbD1Q/5HYk5rrnwpn9cUGRQHfOc6AAkzZJEqA99aVULoSW16MZzlPpSWgEvzFNUOUGzvRaTxKMufUTdeL8e7xYMrji428PV8=\",\"cyberspace:region\"],[\"alt\",\"This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech\"]],\"id\":\"840ff2c72509ff4d8aaa952dc5f5631f5fc59876062e281c0ece4408607d4cb8\",\"sig\":\"467ef306eae5590325f850107ab22c481cc7b9f48dc7b3bba58a9f0aba769ca5466b6d2ae5baaa58d9a9b480931edee5c8abec0d69ca8a3b6e142ed305b0be40\"}",
+          "aes_nonce": "9600fbed2c925aa2da2cf2ab",
+          "event": {
+            "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+            "created_at": 1791800000,
+            "kind": 33335,
+            "content": "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech",
+            "tags": [
+              [
+                "d",
+                "a16165b88e7c4cd85369160fcbfbd492"
+              ],
+              [
+                "encrypted",
+                "aes-256-gcm",
+                "lgD77SySWqLaLPKr8/j+Tfa6O+HzpqFZ0Ob1FF0+UV0Is5CHnYVfR/UkTHeW7+tpSvAPU+lDA+Q4wQ71qL3YjVaIKfOHjsbPUu24Fqjd+jg/qEKXJQiVH2x8vVqFBYzZ5QoxWB4fIGfkxF/mUkgjH4Czz0qTDPVL7MJyTv8Yqxx8mB8X3UWd2vVEQgc+xIbivU3SLWixbWwl9l29WAcivG+YrZYVgurMlBpAjoGSv1oz3MCXshD30ysBwMWNOZS1P572cNOYlTUO36HcLJBVFqXr5Y62FkkADv9Rcx3ZHqmGOO5RNqBdmfDO+pOJGQ/ycezw4QXtYXNvi78zTeMV6azpKU0mCOejlKU30GJK6V3eOgvP68fZ1cWGOvfeOhYysLmg75PmYJlXz0rIDDlUbzArLSYqTzcOdEaMN3phHcOjjiJnCPrs2z+VSz6RxBvmI4XYwDGRRMilU4Yentiii7f9SqYE37cCiOBExBauabS86/QPDVqOBN3i4XAhCtVOCsCk/Psad0Jkpu2wAlb59bZDF5LAeu6ZDY8EnZEfPZ7HsDelGkWeDo/9A/58/JOhPhW4+xMoZ9ToHxi827kS5EgPA8t5tyAeTucp36qom949vAi9mFqwvFCRECLvvHn5bhHzBmBXSLj90PJMIJzpX6MB11KyWX5HjcfurRh2ZihfG1pUTr1Nccw3VCmwJDVf2aykQqMAbQ17gatVe4Ngzt0I+Ez2pB52ZMNwdWqzSPmydm55Fh//VXViWIKN+0G5200a3in6/gKj0f0CYenhx8MWopSXAVi+R2u46M+lh+GLWWo6DhQkb/4iYfoQDXD251s9VNpegIzUn65phCKknln+MfFs7S15RmpxIjWHDSkE4i/c5O9wsLmkjZTO/NwDPemDP6NrEjZxZWvM1bdjQrzG6fc1Oe1pMu2Q4sGz7Q43TmJ4lPLGvsKT323RKIY5jgFUk8CVJTfYY/RjY6xXkKfORK2o3ex+UKyXLOjr5hfM/qq0pptnscfucFixpQmEG9E0mfzGbudiosVUpLPVvLoF8D1jPVgrafcZgTgDFULVMUdbmCkRgZ3MGznXK7txSIESDEo8FiqIO0/YD6ur+0+EsjhtD379vCdBBx/SnXw/kpV1MIWyK0KF0p1XCW15a93OngadKDdpcY0/YJsQ4R3ZNjRM6i553ZlEBCLfiFSVTW2vCA2NCD2FVLiRn+OniwqnPXbcbafIwt85zIBK1xADJ0cPMMYVbmyQ4WjWdopXWSWrPWmsjxr91ZA3ZJTKyNpbL5HE5aF0B+J3Bcd1rvJBcbZCC5zL0et/L+SBcdZ5DImLs94dG//6VO4tvziOBlYGJDjP2YSj52oiGe+vbn9BHtWNs1GH1A2rwy5qgFhvrDIG0Z/CjhYGY8bvVtoakE83G9OTaAt/y9tA7DltvRV+tXp3hcKPm1EZQQXctRIx+/UXJLUsCiUTa0u1Tg==",
+                "cyberspace:region"
+              ],
+              [
+                "alt",
+                "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech"
+              ]
+            ],
+            "id": "3f68f71ee87662fbe0c3abee3ca42da819ff3d3f1defd66f16b39b2aded6f706",
+            "sig": "676468c19108b0567ec617b541ccf036f997d51c8d1e0ccc3629818aa303066bdcfe7b7b13cca8a517a56a0350bf500f0996fbfad4f035ead2f85dfe013b2f9c"
+          }
+        },
+        "why": "the payload is itself a sealed entry"
+      },
+      "door": {
+        "reference": [
+          "a",
+          "33335:d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c:92cead3aa8ef03ff4370cce0ebe7a1e8",
+          "",
+          "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+        ],
+        "sealed": {
+          "plaintext": "{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":3341,\"content\":\"AiTubdmI6dx1PE+FWmDc24kMlt1kbQhLum4CWvj1DPPZlq6yr3omoFTM1Pbsl2C/TmNCTPGsXeT7Cugh2Gnw+zcgWUXh4Nafo12KW7g6V12fD3C22wzUiRRSUeh8PhNVX85n36e0LoItjsA/l1VyPRFqPBnC3kkqyUec0mNUyu2Js6AKZNL+zwOAQKoaMB/acpVLXUOwlgkWrSK9L48aitEuGQ==\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"title\",\"Door\"],[\"lock\",\"17f2f2753715a844de39c398f3e6b112d36b61a2ad6a38d9a75a93579d35dec9\",\"59abe616d5f01b12a1c59177be5040fd5cd0818220693d889707d6e4273613d8\"],[\"requires\",\"Vapor Key\"],[\"door\",\"12\"],[\"-\"]],\"id\":\"59180480b24179dff9fc50a95b28decb007a3ff77fc81436c40a261f92586a7d\",\"sig\":\"d37b951ffa250cfed823f7aac5806bf7a0aee03a3494d2471e2c3f05fa63830497f9b85ec66531b24b4116bd87453e06236279781773055b03d0f9c3ae377856\"}",
+          "aes_nonce": "a3faf12805711806f15453d7",
+          "event": {
+            "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+            "created_at": 1791800000,
+            "kind": 33335,
+            "content": "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech",
+            "tags": [
+              [
+                "d",
+                "92cead3aa8ef03ff4370cce0ebe7a1e8"
+              ],
+              [
+                "encrypted",
+                "aes-256-gcm",
+                "o/rxKAVxGAbxVFPXwLeeK7bRGH614RyEoKQlC1LedvvKoZ2++/kN6JHh7Q10QU26BvEQlWcRKJaCuKvcnmrdzK/IVJI9tqcMWqzlBfQH/qzjfOjgkFcUlJMNYbuO4EvUpHKqRhlU5anDZGqOdfwwM6Npq0/fTEzua42/POR51rCZfyeu/AOE24DvyCncNM/DqbpGL9omdoZEPTSm0Wz2C3AP+POkZIxvgPuJ7Ja4Hgzo/iinA2HAJ8KKbhZCxmWBSn7hSxAkeYKdHVsXbq0Rs4E/C8gAUrtAWFqASAb0uB96k07mcSuUm5l3VQnOc0H6BGLMS6UYiFpdxxfXx7e44ZI7Nr93U1Vms+N+dHizgdDvpPiPdSJafnfEIjljGXkjIntoNUGUtMm2UVaJd2MmZiRoyw905+s3SGgzX3EsaXAax3Dxa2+7y+TcViM9CvQ0USUU/ZXY9UeFynrzui4JdZCO3RblQ4e10qY4/u3VM3G61qxzWNvd3DpJI54yehQeJg1MpkpEtXHzlhNO4Y3cn7EYW5hEUE9/RmuNvXkxdec3N1EGdr8hjcdNdrmt6M74vFdSzpJwh1YFIAbsO6nRnhF6naqbvRcPIXWuN9T2QzPzcMBA0NeDczvIj+4gcek0bVlaC6A8/IfYPaahXBkUTq22mkY2ljfdiGR6gxahptmkQon5QWs4zkt75Oyfd1IOzl7XfXQOzB0RBBi+AGFzHRiF000DJsWeLYnW0oknNnuCv9tGcIyqRdRoQYHtbrRHvKmj4dj0m8yfH905L0lKs0hXgQ8qz36pz+KlPYOfzowGf6wvNIm61pkejOsxpYzx3yiAw9LKqhH5tAWcdoqaVJLgcoHnNuALM+G1NsU4/JWPw6VRdIhyy9DpIDrePVMYhpOiTTF2gw+w69A9IRZERHZpm/ipSm44x33yoEeR+oOxwXPVUYJWwCYzLjJcPmbn7lqJ9N8koRzRLRLzsiRNkQqhGYZ0cmKr+xaKvKq9VnRLG0jWc3yaX2siopyIBRrSjQXGLIreqkKZTyoguiVzVDvP4wH0vj61ZUtw6VYEAAg7kkKj2bxelGZ82ot1+QieJ+vpL0CQJU0WnwzISNFkXW5i7xeHdvizckYBNO1nus3q89+CoMHqD0H823laNeJymz7rJPUV",
+                "cyberspace:region"
+              ],
+              [
+                "alt",
+                "This is hidden at a place in cyberspace. Find it with ONOSENDAI: https://onosendai.tech"
+              ]
+            ],
+            "id": "009e76294fc8307bdb928c5c468e0b052248c0a0818fed5200e0abd3772fe984",
+            "sig": "5d96876b9db8bdc6f42f839e9b6ebbccfb9ab0f59dad6588dfe91f80e56e844f7e928ed74709cb2181ecc2da4cb563289bc2715f87236c3ba53ee6a424c0269d"
+          }
+        },
+        "why": "a door is never carried by reference"
+      }
+    },
+    "sizes": {
+      "key_item_inline_bytes": 632,
+      "key_item_reference_bytes": 208,
+      "key_item_reference_in_bag_bytes": 278
+    }
+  },
+  "locks": {
+    "note": "DECK-0004 §3.8. lock_secret = SHA-256(UTF-8(\"cyberspace:lock\") || key), valid when nonzero and below the curve order; lock = its BIP-340 x-only public key. preimage is the 47 hashed bytes. region_n is decimal, given for the height 4 regions only. base is the region's aligned base on X, Y and Z, decimal. region_n carries no plane bit (CYBERSPACE_V2.md §4.7), so the region with the same X, Y, Z and height in ideaspace has the same location key and the same lock.",
+    "point": {
+      "x": "19342813113834066796533383",
+      "y": "19342813113834066795209804",
+      "z": "19342813113834066795302272",
+      "plane": 0,
+      "coordinate": "a92492492492492492492492492492492492492492492492c961a287c3500b48"
+    },
+    "region": {
+      "height": 4,
+      "plane": 0,
+      "base": [
+        "19342813113834066796533376",
+        "19342813113834066795209792",
+        "19342813113834066795302272"
+      ],
+      "base_coordinate": "a92492492492492492492492492492492492492492492492c961a287c3500000",
+      "region_n": "50128698034659296876244338111991708042582855625303336098328426512228486933900970133192628580067412469046986419898890290566165031550257202540487236990599902986486394472203880657367748504446992313896467581075408715218931542969738712601491581017075016109201274866256244551086247531033701700328443874119965290288883544187405777736012811337232881338894510112838776608830816620554880707956800364932918462952254151598114273840996568827678285894136531012037418613320955484376578446476478543852095662277190184679783542164838000187092707601913967737086235955147016845146377496962723420508074469302647463825491072850576177541871604966682617420214091796073864363175494290679105609641471095176018815366946659388675713379599720848059789098079052066562923188436850650952606111719824734565262720639967983483163842197216867081668787343671556028920299341860334706218608895059902138981551818056923648997785698504819600064786032635405457448769377405784229192211015134449872497873377105407324030616763501599869234995262140433040071761673580945069047431936270433826734944287116817346655359793321165948651082079772001826989528546456637435165866776566025754418749181873084844901495343539002411398322206149422524571817642776009034371561378356533504190618420275134116747423230616934648333456204983764700703626926555101756171897301592899997461949853916085156521475555377651267165006404960980934129888711733419611362008049323466508695955881700634134917387728092468643070377310887190771039693438902110139323949017711263362263519004376487768409511957767695576945842431176671925821694050469033138659712444889563029333245816494977552630984311189274736006342110767884432",
+      "location_key": "78d749966d5bd372baccaa7f72cc844af5ffed9ad4f4415bc95330f63aefe37a",
+      "lookup_id": "4108bb43f7e359d1cd2a9fbe62688e45a9fbcfe4a1848046245695850728540a",
+      "ideaspace_base_coordinate": "a92492492492492492492492492492492492492492492492c961a287c3500001",
+      "preimage": "637962657273706163653a6c6f636b78d749966d5bd372baccaa7f72cc844af5ffed9ad4f4415bc95330f63aefe37a",
+      "lock_secret": "dd5ac16b2c785b35f32d1db9ba05ff985bfab7371c53aca7602b36b79477ce5d",
+      "lock": "aca9d6fa2946087f2d8ae0d66d4156b15aaac8b4b3faa68b21dfc14a03b173d5"
+    },
+    "region_height_5": {
+      "height": 5,
+      "plane": 0,
+      "base": [
+        "19342813113834066796533376",
+        "19342813113834066795209792",
+        "19342813113834066795302272"
+      ],
+      "base_coordinate": "a92492492492492492492492492492492492492492492492c961a287c3500000",
+      "location_key": "eebea0507d3316f62e90c4b0582a6c196f767931f5310d9b02e0fb04f28da510",
+      "lookup_id": "8e617b714bf58c868b36bb13a46608ec394d09d414baf586112eb1b4111ebe24",
+      "preimage": "637962657273706163653a6c6f636beebea0507d3316f62e90c4b0582a6c196f767931f5310d9b02e0fb04f28da510",
+      "lock_secret": "136fd7a01f769dc9daa1e1b6feb1dacdbae13a5a6e7c8c04c4cf044c3ecc5ba3",
+      "lock": "ae1799b030dd7b93f451abcd5eef1772b6ffbd08558ade6e9c5fd35f97087457"
+    },
+    "chest": {
+      "plaintext": "[{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":1,\"content\":\"You carried the right key here.\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"-\"]],\"id\":\"1936dbd841d640c0ba076049fd05985846f9e3cd319627c18aace8e39cddc0cf\"}]",
+      "nip44_nonce": "35851cc9974914c048b9527bb886eb4a37462ce09b4a7e5f7362816c070037fa",
+      "conversation_key": "f0916e5386c1b836c42afc873f51d7ce772868bd594bafeb60134b41090dd909",
+      "opens_with_lock_secret": "dd5ac16b2c785b35f32d1db9ba05ff985bfab7371c53aca7602b36b79477ce5d",
+      "event": {
+        "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+        "created_at": 1791800000,
+        "kind": 3341,
+        "content": "AjWFHMmXSRTASLlSe7iG60o3Rizgm0p+X3NigWwHADf63301NyXfwYfhhwmLe36dEggpqOgeKHsyTxtTLxYgm1+Czxy42UA8J7IDoGIZXv7O42CEU0nMvN8jFber6P+z7ZW+iol64xw8i5hJHpPLBQn/cfrSOkThKwKyEpbGH0vVTEYaRP0ycsMEYOkTF5OSEDwfK2Uh2LC05WzI3c07F1QMYpkavpb/49TQjF43GA+ixn1x8MuwqOUbx8f71rWe5OXutaW4SFg7N1tABZs5SrWLlaKKTW3P649wCTrSe63ELgqkUDtORyXKU9g0KVROianeA34C5I3l3L2v0OtCKoHDtswE5I7K8LzAT0AwMaiAQC3QOc9+7KD5WU21d+ObJzthYF/57seiVQddtACwZKbxVhvcpQcowYGVL4kHSL66knb0v/+zrOX0quEORjfUhLDR569nGlN9kid5JIrrwPJiWpwwA2KmOGLC6F+0UsPtMBlj8udJCetNrSr5Rt14c/GU",
+        "tags": [
+          [
+            "C",
+            "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+          ],
+          [
+            "title",
+            "Grate"
+          ],
+          [
+            "lock",
+            "aca9d6fa2946087f2d8ae0d66d4156b15aaac8b4b3faa68b21dfc14a03b173d5",
+            "bd59e03d559362b0e0ec130290ea4873fe95989d9d712a7984f96915b6a180e0"
+          ],
+          [
+            "requires",
+            "Where the old light turned"
+          ],
+          [
+            "-"
+          ]
+        ],
+        "id": "acf810e4d210b9040c5dd8b860dde96f7a5ede40f2e39950f32467caff8c8ef4",
+        "sig": "399248571bafbdf60589c52c9cd4535914438d0c48947564761134b5363f189fa3a5572f9060b30025415a4f3f013b6a0b5cbb6749a7c2c42c26cee37ff5793d"
+      }
+    },
+    "door": {
+      "note": "A door at C, sealed to region.lock. Its own room is the height 4 region that holds C, so its room key uses that region's location key (door_region), not region.location_key.",
+      "door_region": {
+        "height": 4,
+        "plane": 0,
+        "base": [
+          "19342813127125118666892448",
+          "19342813119585780601271680",
+          "19342813060997114102794976"
+        ],
+        "base_coordinate": "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd0000",
+        "region_n": "50128699613894433067391511889279326693452304044608643824831946496744869351398190701530342035179903068973035328075515857800377953559202733272032507821477669401192511594916186797227833028298309280291619064419879188729808761452799205310289442820262405877400186254240231914206829971872928929049892849839755747244933992623625039974101854752972788824732508905068881553682565669324967132797562667023676557846638941055290175001129258474961005012860226329304775103842929658551055322660787707610283943883129212997156690199370857774497569729012457607745261299367528115231479405069418797552997887476600661059247427738175264739684540986880797184089177399575985321966159297724802419820730788108421788791190098739506913423756602112052852498573630062944780649050719874649694360186712307625264616804569021559533360011246994101022165325877641627316587100637324815112765130371722215184535752442530961898109826795527904065432723306802319950141592920752885728559122980471196135468768055767850765899167588087801301498237200973011251188123193539789103290501639925786839543670014669950807293361564012978843070730610000082685886241574683119262252202509373274151895522153561151829094930509523418744575563600507822408389694538121743880777160345365912792573340858676846982474073707260929261889871443103870299147519862801455083365941893855379308905270243849645254795875830400859924912538083964619316417583568097195375828510339394977636222254646763798650555775245153775237065060960294626935120469816778184879922861295574591307896003556738458096591570484376341711524547473580237492027174905255344243191395296362541571090817498417096697028731683118557905176509189499920",
+        "location_key": "0b4b24d2fe56cb82a468eb7151fbc21f4460a948463abb69a77463af904ed04f",
+        "lookup_id": "f81d756a3d0d42ae544e92de03cff4f690d5c8424b81c72c026edd909e62fa98"
+      },
+      "plaintext": "[[\"room\",\"5c10b87a8b7fb0c78045cbbf3d4b8103322926a841eff0d87f149a8d3fc4f6ce\"]]",
+      "nip44_nonce": "30d605087e114359fecb6a6f9b4d01a842216a699674f96af1570f7baa905cd6",
+      "conversation_key": "247196fc6aebf0517f1e3e165d60d35bd55dcfe01b7717afb215bc52978bb950",
+      "opens_with_lock_secret": "dd5ac16b2c785b35f32d1db9ba05ff985bfab7371c53aca7602b36b79477ce5d",
+      "event": {
+        "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+        "created_at": 1791800000,
+        "kind": 3341,
+        "content": "AjDWBQh+EUNZ/stqb5tNAahCIWpplnT5avFXD3uqkFzW3nlX8y31h2FnEXKocSbRMbFSegvXzdZHFd3BfF/txzz0A7GVbRKwEXjISYoVLYPsG9sWKTrsX5jfjY6nNkK+1veASlJnkixOiLTHz/WebbEExo25HVQlsciEz8SqpubOZLWabB0Ht2FgiTG6Qdw1eBXGtdN6C87mSVp6aVF4sDiBVQ==",
+        "tags": [
+          [
+            "C",
+            "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+          ],
+          [
+            "title",
+            "Cistern door"
+          ],
+          [
+            "lock",
+            "aca9d6fa2946087f2d8ae0d66d4156b15aaac8b4b3faa68b21dfc14a03b173d5",
+            "7f43785829caf0f9f5c6febe915aa0880e4a0606062754848e90142fd7d6d941"
+          ],
+          [
+            "requires",
+            "Where the old light turned"
+          ],
+          [
+            "door",
+            "4"
+          ],
+          [
+            "-"
+          ]
+        ],
+        "id": "794a11b64f0dfde75e6039719cafd6d1b72481a2de76810847768aaec928935d",
+        "sig": "7670f68b9c6ff49c616eedea4bd0cf636e9b528b064dbf6c0ca7ae923e2f176a024cf7b396c661a63b45072c08f68e0f4262d01bc73af1a4d2cf30d1d43e3bf6"
+      },
+      "door_secret": "5c10b87a8b7fb0c78045cbbf3d4b8103322926a841eff0d87f149a8d3fc4f6ce",
+      "room_key": "b13ad1c7705c82f4f3646035db2c1d2fcf4d4ef0d87d02a41ec221a54c6863f7",
+      "room_lookup_id": "bde7e68920a5cd267775efb01593d446b84364a26be7c1b3c5764f19460b9d2b"
+    },
+    "room": {
+      "location_key": "78d749966d5bd372baccaa7f72cc844af5ffed9ad4f4415bc95330f63aefe37a",
+      "door_secret": "30efc02f532b5f7b117b23bae57036cbde2163eaf643ed2305017d3dad786649",
+      "room_key": "f2f2c2c83702a57d35a7cd01a6ff158818442c08336d82225bfaa57d89676491",
+      "room_lookup_id": "e9b3051490a55438b728e340ae5b02de39d5454b718388349efd9406eb1fcf3f",
+      "preimage": "637962657273706163653a6c6f636bf2f2c2c83702a57d35a7cd01a6ff158818442c08336d82225bfaa57d89676491",
+      "lock_secret": "58098a0d5eef6d75d8196b68b0ec34a4a3a52a6d02d6fa6caa65d34ee875d8db",
+      "lock": "24bd8076a3714248ee856dd201625a29f065b1d52a71d789ce5ae9f512a10a22"
+    }
+  },
+  "melody": {
+    "note": "DECK-0004 §3.8.7. melody_key = PBKDF2-HMAC-SHA256(password = the notes, one byte each; salt = UTF-8(\"cyberspace:melody:1\") || location_key || tag_salt; 500,000 rounds; 32 bytes). lock_secret and lock are made from it as from a region key. The five locks use made-up location keys. The chest and the door stand at C in a bag of height 4, so their location key is that of locks.door.door_region.",
+    "locks": {
+      "tune": {
+        "notes": [
+          71,
+          74,
+          78,
+          81,
+          89,
+          80,
+          83,
+          77
+        ],
+        "password_bytes": "474a4e515950534d",
+        "location_key": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tag_salt": "22222222222222222222222222222222",
+        "melody_key": "f16bfe5962519ada11fe3320e37290f51048dd963851b06717c5726f48c26455",
+        "lock_secret": "271d5e12912ffa7f302d0f801c2617e70ee9c23f367ddc3750f2b656499bec29",
+        "lock": "a419ea586fae224f6363397c6d43750acadfe24375fc296c959ed2f156598f68"
+      },
+      "another_salt": {
+        "notes": [
+          71,
+          74,
+          78,
+          81,
+          89,
+          80,
+          83,
+          77
+        ],
+        "password_bytes": "474a4e515950534d",
+        "location_key": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tag_salt": "23232323232323232323232323232323",
+        "melody_key": "64ba8943f7ac715dfff26d4e7789a18a094dd46cde9612120d48e8f05ca83efd",
+        "lock_secret": "ac47ce8805d5d6f00cab4b8307558b7b2c389e1f30c274c3681752c0f170e492",
+        "lock": "a7ae885f0e02ae2fb5ca8bb4afeebf1799ed2f1da31945a92e0652041e9023d4"
+      },
+      "another_place": {
+        "notes": [
+          71,
+          74,
+          78,
+          81,
+          89,
+          80,
+          83,
+          77
+        ],
+        "password_bytes": "474a4e515950534d",
+        "location_key": "1212121212121212121212121212121212121212121212121212121212121212",
+        "tag_salt": "22222222222222222222222222222222",
+        "melody_key": "7432b4f065c3a97e05de3997921c85177dd99ba9754442486c865cfab55bfdee",
+        "lock_secret": "c8b713266c2621a85251382b7794a2e1e744f8f551113df0f282f0b563339cc8",
+        "lock": "611ecb5e5d926dc021218105feae10786ea1dd90bccd5ff79bbd1807650cfb55"
+      },
+      "shortest": {
+        "notes": [
+          72,
+          79,
+          84
+        ],
+        "password_bytes": "484f54",
+        "location_key": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tag_salt": "22222222222222222222222222222222",
+        "melody_key": "8e1312c08314cbf7f9006987f2985e39ba5906c19b3e142efaa40f1554461be0",
+        "lock_secret": "3a42f3c480c5b611ae68701d12910d58b421dd4077cd2ce85971045a7194a5e2",
+        "lock": "8702080a72156739971e1accf590d1f0850cde99d3e0943f448a12e9ca473325"
+      },
+      "longest": {
+        "notes": [
+          72,
+          74,
+          76,
+          77,
+          79,
+          81,
+          83,
+          84,
+          86,
+          88,
+          89,
+          85,
+          82,
+          80,
+          75,
+          71
+        ],
+        "password_bytes": "484a4c4d4f5153545658595552504b47",
+        "location_key": "1111111111111111111111111111111111111111111111111111111111111111",
+        "tag_salt": "22222222222222222222222222222222",
+        "melody_key": "a36cf39f885f340e28647ce7dccccb103ec90f21a61da072349f4ad17e540c78",
+        "lock_secret": "0c482a7ba8765d9f0a2d0d6aa64fc86db717a1154b195e5b1f9f3634a25f9862",
+        "lock": "8e8181779fcdf568129ebc76a3c41005adb979de9d2f9ed25424178c06e9881d"
+      }
+    },
+    "chest": {
+      "notes": [
+        72,
+        79,
+        77,
+        81,
+        84
+      ],
+      "password_bytes": "484f4d5154",
+      "location_key": "0b4b24d2fe56cb82a468eb7151fbc21f4460a948463abb69a77463af904ed04f",
+      "tag_salt": "4687ee7d1a145669df23e6bd59779b66",
+      "melody_key": "991388f04cdbe27aaf8b1281b08e06de412addeecbb55935ca70e696fabef6fa",
+      "lock_secret": "623cc0d86889f1ffcd8b74c57a7c2f8c0eedbc830d925736ece1acd4e4f726fb",
+      "lock": "755860067caf5944ea43ff60efe58f7f999c829927d0fcdb272d3d1379e5d2c5",
+      "plaintext": "[{\"pubkey\":\"d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c\",\"created_at\":1791800000,\"kind\":1,\"content\":\"Well played.\",\"tags\":[[\"C\",\"c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724\"],[\"-\"]],\"id\":\"35946e947859ffe06a7a34818febbd96b27eb984691a7d2d3f69e70c80d0b0a7\"}]",
+      "nip44_nonce": "e870a76a813defcbb0cb01f5e52e5e021a7276cdad34234a14848107bc265e8e",
+      "conversation_key": "5fbf0c7baff71482dc0c52816dbc4c24f41da78f206ca07e8af3905f5bb504d0",
+      "event": {
+        "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+        "created_at": 1791800000,
+        "kind": 3341,
+        "content": "Auhwp2qBPe/LsMsB9eUuXgIacnbNrTQjShSEgQe8Jl6O65RV4kH8IJC3nqIrGBP3vojQtHIbbRqU+rHoxM2RaLj39T3DIagvqASAoQAN8gLWs/3L7ZQrMOJ1N9yU2/jTYwCy+oawTzK0Dc5mYUKMcEdGggFZWCu6bQymfjHzX6c2RUwjcD9LbzuOjktB6cXM8EU28hxfMes7jZLw7COyQpX+tYfQWH6xzrMLbPwskT8BqTTNhVwX8MtdBverMPp11eXXRDJZZKY0UitajKjdrXQtTwxBT2HXFDnkIs+kAA4zjMeYNdOeGKnfA2ekEO09M2t4U6bAaJnYVtNikMfXUN+pm0mNPtaitcnO63RkfrP7zb6C5/UwrehWIE0dA0li6H4Dk2aDmP9LaTX2Jj9S7DwFFC6JvXmKMyKaw659qFDUX6BL2qdUA4ChFwQoCjauPOQUQuHBvhzxAyKB7CcYVjj30+Pb/CnRzMACPxhIKRMiKz87WdzW8CmWnmRIhE4ep8NS",
+        "tags": [
+          [
+            "C",
+            "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+          ],
+          [
+            "title",
+            "Humming Box"
+          ],
+          [
+            "lock",
+            "755860067caf5944ea43ff60efe58f7f999c829927d0fcdb272d3d1379e5d2c5",
+            "1dceb0417058c6e1a45ef61e2607f920562d2302af473e3db7aed150fbc387ec"
+          ],
+          [
+            "requires",
+            "a melody"
+          ],
+          [
+            "melody",
+            "1",
+            "5",
+            "4687ee7d1a145669df23e6bd59779b66"
+          ],
+          [
+            "-"
+          ]
+        ],
+        "id": "d92b936b08b38f8a61c5b44e966773ebf8a41e575fc9205b6565ab7d57f1384a",
+        "sig": "8490aaf56951aea439f5e4c5e2a645cb133fa413e315f919e511e869d0ce09aa7ddcfe01540d54681368747e5d1d516cb946d43f0612027b35d9d6cfa683e51a"
+      }
+    },
+    "door": {
+      "notes": [
+        84,
+        81,
+        79,
+        76,
+        77,
+        72
+      ],
+      "password_bytes": "54514f4c4d48",
+      "location_key": "0b4b24d2fe56cb82a468eb7151fbc21f4460a948463abb69a77463af904ed04f",
+      "tag_salt": "be8b3c4d5c89f7e059276104890ffbec",
+      "melody_key": "adf3d3346e0b9e12978cc6df667457b259fd942268094894b5cdd0b383d25fea",
+      "lock_secret": "7637df3d6242915cc1963f71d52e0a29a8bc34e85a982a1c5885420fc352ba1e",
+      "lock": "6a19966048f963b3ea1b043126fa8a98279e5d430dc18b11b9715db6e8f5e995",
+      "plaintext": "[[\"room\",\"73e1613808b3c003bfafcaba48804a979e0ac92b9da85e5503e49687fabd4c39\"]]",
+      "nip44_nonce": "b318fe94192c704c0be5f06bedf32f9ed42e9834a182b14633b2e2387af564dd",
+      "conversation_key": "0ef7d13eb373d51388e7151baf9aa37bd7d1a54a1d6773ea6e2af2ed906577aa",
+      "event": {
+        "pubkey": "d6453e0ec7126a6c7e7d3732f8c836165fafadfdd1b661fee85bcf1066fd841c",
+        "created_at": 1791800000,
+        "kind": 3341,
+        "content": "ArMY/pQZLHBMC+Xwa+3zL57ULpg0oYKxRjOy4jh69WTd/Sh3frEkZN1wMF+mPd58sSQ3Y1AsNfBpvE9SgsEsGAy8hZqTSXXpZyHnJ0V6pfVEdNKQt1Vzo7k+A28bxCeKJuxI/gfyEkRyHKzAGjD1RPkXpGyNhM+st1rbVGEV3SjHekYQNbxJmqdZYdgXWMNYaI+c5iHS0TzyFSw9dNUrh/9E+w==",
+        "tags": [
+          [
+            "C",
+            "c4924924924924924924920c53c81e9d260623340e5c3a75b6de6e4715cd1724"
+          ],
+          [
+            "title",
+            "Humming Door"
+          ],
+          [
+            "lock",
+            "6a19966048f963b3ea1b043126fa8a98279e5d430dc18b11b9715db6e8f5e995",
+            "c28538c2f821c9844a529509ce5b2b7af78b62ce89955f7259b14bc9a51413ab"
+          ],
+          [
+            "requires",
+            "a melody"
+          ],
+          [
+            "door",
+            "4"
+          ],
+          [
+            "melody",
+            "1",
+            "6",
+            "be8b3c4d5c89f7e059276104890ffbec"
+          ],
+          [
+            "-"
+          ]
+        ],
+        "id": "f0adc3dd7a5ebc9539562b0dcfad94bdcc95a6b4c3c8bbebb00c2ed898ac18a9",
+        "sig": "e0bc9377e957e3a62cbb40f51442333f7f102c13101bd019de9b5693b4b93cb2872a4303ad0b79b628b8e95f2a18a7b879777b0e781b10fc69a8397e30b29a16"
+      },
+      "door_secret": "73e1613808b3c003bfafcaba48804a979e0ac92b9da85e5503e49687fabd4c39",
+      "room_key": "90c3ffa16a58521c90eb7b554d91af71e8cfb828eb894ad8db0544abf3ae8389",
+      "room_lookup_id": "001b20290e08a11bf4ce3c792245150ca072d8c133e32264573833b893f9d88f"
+    },
+    "room_bag": {
+      "note": "A chest in the room bag of melody.door. lock is right: it is made with the location key of the room's region. wrong_lock is what the room key would give.",
+      "notes": [
+        71,
+        74,
+        78,
+        81,
+        89,
+        80,
+        83,
+        77
+      ],
+      "password_bytes": "474a4e515950534d",
+      "location_key": "0b4b24d2fe56cb82a468eb7151fbc21f4460a948463abb69a77463af904ed04f",
+      "tag_salt": "22222222222222222222222222222222",
+      "melody_key": "94927d936c0a785b2037051abd7da29a8805d751c8357a0a7c4e7edf1ae86943",
+      "lock_secret": "0c880d96c14f3b14eb7e9a35e5adde6e32ba005938242adfce11484a6406d6a4",
+      "lock": "92752ca77aef46cba5e667048399048eca54d6dc9d460a733108c1c7c72ccc1d",
+      "wrong_lock": "b0ab4cd63211998862cd4361c4a1f7dd4f1d42a8c0adcf45e9da975f1d97d94e"
+    }
+  }
+}

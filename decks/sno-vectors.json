@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "deck": "DECK-0003",
  "about": "Conformance vectors for SNO (Simple Nostr Objects). Every `expected` was produced by decks/sno-reference.py; run decks/sno-vectors.py to check that they still agree. DECK-0003 §9.1 says how to use them.",
  "conventions": {
@@ -8,7 +8,7 @@
   "strict": "true: a conformant reader MUST give this result. false: the spec leaves room, or is unclear, and `note` says how; the result shown is the reference's.",
   "detail": "\"summary\": `expected` carries counts rather than per-vertex arrays, to keep this file small.",
   "expected.valid": "false: a reader MUST NOT render the object. `rule` names the §1.9 rule the reference cited, or the section, such as `§3.1`, when the event rather than its payload is refused; `error` is its message, which is informative and need not match word for word.",
-  "expected.status": "\"object\": a payload was read. \"hidden\": a kind 33331 sealed to a place (§3.4). \"default-avatar\": a kind 11333 with empty content (§3.3).",
+  "expected.status": "\"object\": a payload was read. \"hidden\": a kind 33331 whose payload is sealed (§3.4), to a place or for sale. \"default-avatar\": a kind 11333 with empty content (§3.3).",
   "expected.extent": "After repair (§1.8).",
   "expected.remainders": "`ticks` expanded, one triple per vertex (§1.2).",
   "expected.positions_ticks": "Each position in whole ticks, 120 to a model unit, in the frame of §2: a v1 payload's Z is already negated.",
@@ -616,17 +616,17 @@
    }
   },
   {
-   "id": "valid/extent-65-repaired",
-   "description": "An extent of 65 is out of range and becomes 8.",
+   "id": "valid/extent-4097-repaired",
+   "description": "An extent of 4097 is out of range and becomes 8.",
    "sections": ["§1.8"],
    "strict": true,
    "event": {
-    "id": "b3d57ca72cc9179e230a9df7807ed235799a50a63920936fbcc5182a43414e4d",
+    "id": "4856fbf0b92e0db0cea4425d6eb5bc5295ce44dc86d9c8dda40aadd2e6de857e",
     "pubkey": "5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f",
     "created_at": 1792022418,
     "kind": 33331,
     "tags": [["d", "sno-vector-018"]],
-    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[1,2,1]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]],\"extent\":65}"
+    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[1,2,1]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]],\"extent\":4097}"
    },
    "expected": {
     "valid": true,
@@ -722,17 +722,17 @@
   },
   {
    "id": "valid/vertex-past-publisher-bound",
-   "description": "A vertex 100 units out, past the 64-unit bound a publisher MUST NOT cross. The reference repairs the extent to 100.",
+   "description": "A vertex 5000 units out, past the 4,096-unit bound a publisher MUST NOT cross. The reference repairs the extent to 5000.",
    "sections": ["§1.8", "§8 question 3"],
    "strict": false,
    "note": "§1.8 lets a reader either reject this payload or repair it. The reference repairs; a reader that rejects is also conformant.",
    "event": {
-    "id": "2cc744e05d7cd10b22b3531592159c6585a8766ae6e0dedae9b257c6863b0a4f",
+    "id": "ec0f8ef58b134d4014a5f728bc210ed27215a74b355958de2cb35e120fb9b019",
     "pubkey": "5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f",
     "created_at": 1792022420,
     "kind": 33331,
     "tags": [["d", "sno-vector-020"]],
-    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[100,0,0]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]]}"
+    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[5000,0,0]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]]}"
    },
    "expected": {
     "valid": true,
@@ -740,18 +740,18 @@
     "v": 2,
     "mode": "solid",
     "unit": 0,
-    "extent": 100,
+    "extent": 5000,
     "vertex_count": 4,
     "face_count": 4,
     "palette_length": 256,
     "color_form": "palette",
     "remainders": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]],
-    "positions_ticks": [[0, 0, 0], [240, 0, 0], [120, 0, 240], [12000, 0, 0]],
-    "positions": [["0", "0", "0"], ["2", "0", "0"], ["1", "0", "2"], ["100", "0", "0"]],
+    "positions_ticks": [[0, 0, 0], [240, 0, 0], [120, 0, 240], [600000, 0, 0]],
+    "positions": [["0", "0", "0"], ["2", "0", "0"], ["1", "0", "2"], ["5000", "0", "0"]],
     "faces": [[0, 1, 2], [0, 3, 1], [1, 3, 2], [0, 2, 3]],
     "colors": [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 255]],
     "face_colors": null,
-    "fronts": [[0, -57600, 0], [0, 0, 0], [0, -2822400, 0], [0, 2880000, 0]],
+    "fronts": [[0, -57600, 0], [0, 0, 0], [0, -143942400, 0], [0, 144000000, 0]],
     "refs": [],
     "parts": []
    }
@@ -1942,16 +1942,16 @@
   },
   {
    "id": "valid/parts-at-bound",
-   "description": "Placements at exactly +7680 and -7680 ticks, the 64-unit bound.",
+   "description": "Placements at exactly +491520 and -491520 ticks, the 4,096-unit bound.",
    "sections": ["§1.10"],
    "strict": true,
    "event": {
-    "id": "11cac50ab0132fb3e9b241b10908bcbb6594c60e0040561d8b052129979a1ed9",
+    "id": "2325631592344b3c94a92287632cb44e839a44db72d100fb38c2d86689cc22c3",
     "pubkey": "5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f",
     "created_at": 1792022454,
     "kind": 33331,
     "tags": [["d", "sno-vector-054"]],
-    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[1,2,1]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]],\"refs\":[[\"e\",\"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"]],\"parts\":[[0,7680,-7680,7680,0,0,0,0]]}"
+    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[1,2,1]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]],\"refs\":[[\"e\",\"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"]],\"parts\":[[0,491520,-491520,491520,0,0,0,0]]}"
    },
    "expected": {
     "valid": true,
@@ -1972,7 +1972,7 @@
     "face_colors": null,
     "fronts": [[0, -57600, 0], [0, 28800, -57600], [57600, 14400, 28800], [-57600, 14400, 28800]],
     "refs": [["e", "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"]],
-    "parts": [[0, 7680, -7680, 7680, 0, 0, 0, 0]]
+    "parts": [[0, 491520, -491520, 491520, 0, 0, 0, 0]]
    }
   },
   {
@@ -4282,40 +4282,40 @@
   },
   {
    "id": "invalid/parts-past-bound",
-   "description": "A placement at 7681 ticks, past the 64-unit bound.",
+   "description": "A placement at 491521 ticks, past the 4,096-unit bound.",
    "sections": ["§1.9 rule 12"],
    "strict": true,
    "event": {
-    "id": "358b2385ba744ff4ff0c1916801bf30ba240d7589ff5afbcd0234b8cf34ae24f",
+    "id": "9a2b74e4deb61283ffcacea75be9181916d344a51883628423041f195da352c9",
     "pubkey": "5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f",
     "created_at": 1792022553,
     "kind": 33331,
     "tags": [["d", "sno-vector-153"]],
-    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[1,2,1]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]],\"refs\":[[\"e\",\"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"]],\"parts\":[[0,7681,0,0,0,0,0,0]]}"
+    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[1,2,1]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]],\"refs\":[[\"e\",\"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"]],\"parts\":[[0,491521,0,0,0,0,0,0]]}"
    },
    "expected": {
     "valid": false,
     "rule": "rule 12",
-    "error": "rule 12: a placement stands past the 64-unit bound"
+    "error": "rule 12: a placement stands past the 4,096-unit bound"
    }
   },
   {
    "id": "invalid/parts-past-bound-negative",
-   "description": "A placement at -7681 ticks.",
+   "description": "A placement at -491521 ticks.",
    "sections": ["§1.9 rule 12"],
    "strict": true,
    "event": {
-    "id": "43cee5718d429b7d16d8aee8f187ebb9f1fa2fe05e764a858fcd6cb3b84ad14d",
+    "id": "abfc693e7d3d13fea18bccd796cd169a6b5fcba1d4e3fb3edbe3f18b4a86d129",
     "pubkey": "5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f5e0f",
     "created_at": 1792022554,
     "kind": 33331,
     "tags": [["d", "sno-vector-154"]],
-    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[1,2,1]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]],\"refs\":[[\"e\",\"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"]],\"parts\":[[0,0,0,-7681,0,0,0,0]]}"
+    "content": "{\"v\":2,\"name\":\"tetra\",\"unit\":0,\"mode\":\"solid\",\"vertices\":[[0,0,0],[2,0,0],[1,0,2],[1,2,1]],\"colors\":[238,235,239,225],\"faces\":[[0,1,2],[0,3,1],[1,3,2],[0,2,3]],\"refs\":[[\"e\",\"cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\"]],\"parts\":[[0,0,0,-491521,0,0,0,0]]}"
    },
    "expected": {
     "valid": false,
     "rule": "rule 12",
-    "error": "rule 12: a placement stands past the 64-unit bound"
+    "error": "rule 12: a placement stands past the 4,096-unit bound"
    }
   },
   {
