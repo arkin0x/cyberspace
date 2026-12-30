@@ -5,7 +5,7 @@ Title: SNO (Simple Nostr Objects)
 Status: Draft
 Mandatory: no
 Created: 2026-09-14
-Last updated: 2026-12-17
+Last updated: 2026-12-30
 Requires: `CYBERSPACE_V2.md` (spec version `2026-03-16-h34-corrected`)
 
 ## Abstract
@@ -33,6 +33,7 @@ The design goal is not to compete with glTF or USD. It is to be the three-dimens
 | Facing | `face`: how an avatar turns as it moves, along its path or upright to the one who sees it (§1.18) |
 | Groups | `groups`: named sets of an object's own vertices, faces and placements, for an editor to hand its author a piece of a large object as one thing. Never drawn (§1.19) |
 | Portal | `portal`: an object whose own faces are a window (§1.20); where it leads, the `portal` tag on the item that hides it (§3.6) |
+| Lanes | `lanes`: lines to ride along, each with an up and a left and right half-width per point, a side's half-width null where there is no edge, and an optional strength that overrides a vehicle's. How a vehicle feels them is the client's (§1.22) |
 | Credit for a copy | the NIP-18 `q` tag naming the original's address; a `p` naming its author on a public remix only (§3.5) |
 | Reference implementation | `decks/sno-reference.py`, which is §1.9 written as code |
 | Conformance vectors | `decks/sno-vectors.json`, events with the result a reader must reach, checked against the reference by `decks/sno-vectors.py` (§9.1) |
@@ -74,6 +75,7 @@ The design goal is not to compete with glTF or USD. It is to be the three-dimens
 - **Objects table (`objects`):** an optional field of a payload that holds the payloads of objects placed in this build, at any depth beneath this payload, so that a reader can draw them without fetching them. It is a JSON object. Each key is the address that a ref names, such as `"33331:<pubkey hex>:0d4b8f1e2c97a356"`, and each value is the payload of the object at that address. One key and its value are called an entry (§1.10).
 - **Group (`groups`):** a named set of an object's own vertices, faces and placements, held by their indices, which an editor offers its author as one thing to pick, such as a kit piece pasted into a level. It changes nothing about how the object is drawn. Absent means the object has no groups (§1.19).
 - **Counts:** the first entry of `groups`: the lengths of `vertices`, `faces` and `parts` that the groups were written against, and a topology check of the faces and placements, so that a reader can tell when an editor that does not know groups has changed those lists since (§1.19).
+- **Lane:** one entry in an object's `lanes`: a line of points in the object's own frame, an up for each point, how far the lane reaches to its left and right at each point (null for no edge on that side), and optionally a strength of its own. A rider is on the lane whose line is nearest. Absent means the object has no lanes (§1.22).
 - **Carried object:** an object whose payload travels as an entry in another object's objects table, instead of as an event of its own. For example, a pool of water that a room places, and that its author never published, can be carried in the room's `objects` (when the room is the object being rendered) under the key `"33331:<pubkey hex>:0d4b8f1e2c97a356"` (§1.10).
 
 ---
@@ -114,13 +116,14 @@ An object is a JSON object. Fields marked required MUST be present; a reader MUS
 | `parts` | array | no | Where each placed object stands, turns and scales, one entry per placement (§1.10). Absent means the same. |
 | `objects` | object | no | The objects table: the payloads of objects placed in this build, at any depth beneath this payload, carried inside this payload instead of as events of their own (§1.10). It is a JSON object. Each key is the address that an `a` entry in `refs` names, such as `"33331:<pubkey hex>:<d>"`, and each value is the payload of the object at that address. A reader never rejects a payload because of this field. A malformed value is read as absent, and each entry is checked on its own. Absent means that every placed object is fetched. |
 | `groups` | array | no | Named sets of the object's own vertices, faces and placements, for editors: the counts, then one `[name, vertices, faces, parts]` per group, each list of indices run-length encoded, a reader ignoring any element of a group after the fourth (§1.19). Read rather than validated: absent or malformed means no groups, and a malformed group is ignored while the rest are read. Never drawn. Never a rejection. |
+| `lanes` | array | no | Lines to ride along, for vehicles that read them: each lane a JSON object of `points` (ticks), one `up` and one `[left, right]` half-width per point (ticks, or null for no edge on that side), and an optional `strength` (§1.22). Read rather than validated: absent or malformed means no lanes, a malformed lane is dropped while the rest are read, and only the first 16 are read. Ignored by an avatar. Never a rejection. |
 | `origin` | string | no | Which point of its gibson an object hidden at a coordinate is drawn from: `"corner"` means its origin is drawn at the low corner of that coordinate's gibson in Cyberspace's axes, the point `(x, y, z)` for the gibson at `(x, y, z)`, and it is cut at its region's walls (§1.21). Read rather than validated: absent, malformed, or a word this document does not define means the center of that gibson, cut half a gibson outside the walls, which is how every object was drawn before this field existed. Ignored by a placed object, an avatar and an item's model. An authoring tool SHOULD write `"corner"` on a new object, and MUST keep whatever an existing object says. Never a rejection. |
 
 `vertices` and `colors` MUST have the same length. Any field not listed here MUST be ignored by a reader, not rejected (§5).
 
 **A name is required, and a writer supplies one.** A payload whose `name` is missing, is not a string, or is empty once leading and trailing whitespace are set aside is invalid, and a reader MUST reject it (§1.9 rule 1a). (Non-normative: a writer should give an object a placeholder name such as `"Untitled"` from the moment it is created, and should put one back if its author clears the name, so that nobody publishes an invalid object by leaving a text box empty.)
 
-**Absent and null are different.** An optional field is either present with a value of the shape the table gives, or absent. A reader MUST reject a payload in which `ticks`, `palette`, `facecolors`, `up`, `spin`, `refs` or `parts` is present with the value null, and each of those fails the rule of §1.9 that checks that field. The exceptions follow from rules stated elsewhere: `extent` is repaired rather than validated, so a null `extent` is malformed and means `8` like any other malformed one (§1.8); every field that §1.9 repairs or reads rather than validates (rules 14 to 25: `opacity`, `constrain`, `objects`, `anim`, `pointsize`, `glow`, `eye`, `face`, `groups`, `portal`, `origin`, `bounce` and `springboard`) reads a null as it reads any other malformed value; and `type` is ignored whatever its value (§1.1a). A required field that is null has the wrong type and fails its rule, as it always has. A publisher MUST omit a field it has no value for and MUST NOT write null.
+**Absent and null are different.** An optional field is either present with a value of the shape the table gives, or absent. A reader MUST reject a payload in which `ticks`, `palette`, `facecolors`, `up`, `spin`, `refs` or `parts` is present with the value null, and each of those fails the rule of §1.9 that checks that field. The exceptions follow from rules stated elsewhere: `extent` is repaired rather than validated, so a null `extent` is malformed and means `8` like any other malformed one (§1.8); every field that §1.9 repairs or reads rather than validates (rules 14 to 26: `opacity`, `constrain`, `objects`, `anim`, `pointsize`, `glow`, `eye`, `face`, `groups`, `portal`, `origin`, `bounce`, `springboard` and `lanes`) reads a null as it reads any other malformed value; and `type` is ignored whatever its value (§1.1a). A required field that is null has the wrong type and fails its rule, as it always has. A publisher MUST omit a field it has no value for and MUST NOT write null.
 
 (Non-normative: the rule is strict because it can be loosened later and could not be tightened. No published object that could be read when this rule was made, on 2026-10-15, carries a null field, so refusing null costs nothing today. If a future revision decided that null means absent, every object valid under this rule would still be valid under that one; going the other way, from a lenient rule to a strict one, would turn objects already published into objects a reader refuses.)
 
@@ -396,7 +399,7 @@ A reader MUST perform all of the following before rendering, and MUST reject the
 
 **The one exception is `objects` (rule 16).** A payload's `objects` field holds the payloads of objects placed in this build, at any depth beneath it (§1.10). A reader does not check those payloads together with the payload that carries them. Instead, it checks each one on its own, by these same rules, at the time a placement draws from it. A carried payload that fails is drawn as a placeholder at each placement that names it. This is exactly what happens to an object that is fetched and fails. A failing entry is never a reason to reject the payload that carries it. That payload is unaffected.
 
-"If present" below means present with a value. An optional field present with the value null is not absent: it fails the rule that checks that field, which is rule 7 for `ticks`, 8a for `palette`, 8c for `facecolors`, 10 for `up` and `spin`, 11 for `refs` and 12 for `parts`. `extent` (rule 9) and the fields that rules 14 to 25 repair or read rather than validate are the exception: for them null is malformed, and is read as any other malformed value is (§1.1).
+"If present" below means present with a value. An optional field present with the value null is not absent: it fails the rule that checks that field, which is rule 7 for `ticks`, 8a for `palette`, 8c for `facecolors`, 10 for `up` and `spin`, 11 for `refs` and 12 for `parts`. `extent` (rule 9) and the fields that rules 14 to 26 repair or read rather than validate are the exception: for them null is malformed, and is read as any other malformed value is (§1.1).
 
 1. `v` is `1` or `2`. A `type` field, if present, is ignored and never rejected on (§1.1a).
 1a. `name` is a string, and at least one of its characters is not whitespace. Whitespace means the characters Unicode gives the White_Space property: U+0009 to U+000D, U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F and U+3000. Its length is not checked: a long name is truncated for display, never rejected (§1.8).
@@ -427,6 +430,7 @@ A reader MUST perform all of the following before rendering, and MUST reject the
 23. `portal`, if present, is read rather than validated (§1.20): a value that is not exactly the JSON `true`, null included, means the object is not a portal. It is never a reason to reject.
 24. `origin`, if present, is read rather than validated (§1.21): a value that is not exactly the JSON string `"corner"`, null included, and a word a later revision may add, means the center. It is never a reason to reject.
 25. `bounce` and `springboard`, if present, are read rather than validated (§1.13). A `bounce` that is not a JSON integer from `1` to `24` and not exactly the string `"reflect"`, null included, means no bounce. A `springboard` that is not exactly `true` means none. Neither is ever a reason to reject.
+26. `lanes`, if present, is read rather than validated (§1.22). A value that is not a JSON array, null included, means no lanes. Only its first 16 entries are read, and an entry that is not a well-formed lane, as §1.22 lists, is dropped while the rest are read. It is never a reason to reject.
 
 ---
 
@@ -466,7 +470,7 @@ Positions are ticks and turns are whole degrees because everything else in this 
 
 **Why the placements are in the payload and not in the event's tags.** A copy of the payload is the whole object, on the clipboard, in a bag, in another client; placements carried as tags would fall off it. Inside a bag the tags are encrypted with everything else, so nothing would be gained there. A publisher of a public `kind 33331` SHOULD also write each `refs` entry as an `e` or `a` tag on the event, unchanged, so a relay can answer "what places this object" (`#a`, `#e`); a reader MUST take the placements from the payload and MUST NOT read them from tags. A hidden object (§3.4) is also a `kind 33331`, but it MUST NOT carry these tags, because its tags are not encrypted (§3.4).
 
-**What a placed object keeps and what it loses.** A placed object keeps its own `palette`, `mode`, `opacity`, `constrain`, `pointsize`, `glow`, `facecolors` and geometry. It is drawn as its author drew it, and the parent's `opacity` and `constrain` do not reach it (§1.11, §1.12). It also keeps its own `anim`, so it moves in its own frame wherever it is placed, and a parent's motion carries it (§1.14). It loses `up`, `spin` and `origin` (§1.21). The reason is that the parent's placement decides where it stands and which way it faces, and a parent standing on the Earth (§1.7) carries its parts with it. Its `extent` is ignored. Instead, the parent's extent is repaired to contain the placed objects' bounds, in the same way that it is repaired to contain the parent's own vertices (§1.8). A reader can only do this once it has each placed object, either fetched or read from an objects table (below). A parent's advertised extent may therefore be smaller than what is finally drawn.
+**What a placed object keeps and what it loses.** A placed object keeps its own `palette`, `mode`, `opacity`, `constrain`, `pointsize`, `glow`, `facecolors` and geometry. It is drawn as its author drew it, and the parent's `opacity` and `constrain` do not reach it (§1.11, §1.12). It also keeps its own `anim`, so it moves in its own frame wherever it is placed, and a parent's motion carries it (§1.14), and its own `lanes`, turned and scaled with it (§1.22). It loses `up`, `spin` and `origin` (§1.21). The reason is that the parent's placement decides where it stands and which way it faces, and a parent standing on the Earth (§1.7) carries its parts with it. Its `extent` is ignored. Instead, the parent's extent is repaired to contain the placed objects' bounds, in the same way that it is repaired to contain the parent's own vertices (§1.8). A reader can only do this once it has each placed object, either fetched or read from an objects table (below). A parent's advertised extent may therefore be smaller than what is finally drawn.
 
 **How far a placed object reaches.** The offset bounds where a placed object's origin stands, not how far its geometry reaches. On any axis of the parent, a placed object reaches at most
 
@@ -1448,6 +1452,145 @@ Unlike the default of `constrain`, this one never reaches an object that already
 
 (Non-normative: `decks/sno-reference.py` implements the table above as `drawn_origin`, the point an origin is drawn at as `origin_point`, a model point's place in Cyberspace as `placed_point`, a part's as `part_point`, and the cut as `region_cut`. Its self-test carries a read case for each kind of value in the table, the cube above at `unit` `0` and `1` in both rules, a version 1 payload, a part placed by a corner parent and by a center parent, and the cut on both sides of a region's wall. There is no rejection case, because nothing in this section rejects.)
 
+### 1.22 Lanes
+
+`lanes` gives an object one or more lines to ride along: a road down the middle of a track piece, or a line threaded through a ring course for ships. Each lane says where its line runs, which way is up along it, and how far the lane reaches to its left and right, which is where its edges are. A client whose vehicle reads lanes uses them to make riding feel held, a light pull toward the line or a guard rail near an edge, on its own viewer's screen only. Nothing in a lane is published by riding it, and a lane never decides whether a rider stays on the object or falls off it: the object's faces do.
+
+```json
+"lanes": [
+  {
+    "points": [[0, 0, 0], [0, 0, -240], [0, 0, -480]],
+    "up": [[0, 1, 0], [0, 1, 0], [0, 1, 0]],
+    "halfWidths": [[1440, 1440], [1440, 1440], [1440, null]]
+  }
+]
+```
+
+That is a road four gibsons long at `unit` `0`, twelve gibsons either side of its line. On the stretch to its last point its right side has no edge: the surface carries on round there.
+
+#### The field
+
+`lanes` is a JSON array of lanes. More than one lane is allowed, for a road that splits, a surface ridden on both sides, or several tubes side by side. Each lane is a JSON object:
+
+| Key | What | Units | Needed |
+|---|---|---|---|
+| `points` | the line, in order: two or more points, each three JSON integers `[x, y, z]`, each `-491520` to `491520` | ticks of the object's own lattice (§1.2), in the payload's own frame (§2) | yes |
+| `up` | one up for each point: which side of the surface the lane is on, three JSON numbers making a unit vector | the payload's own frame (§2) | yes, one per point |
+| `halfWidths` | one `[left, right]` for each point: how far the lane reaches either side of its line, to its edge, measured across the surface. Each side is a JSON integer `0` to `491520`, never negative, or null: no edge on that side | ticks of the object's own lattice | yes, one per point |
+| `strength` | the lane's own strength, used in place of the vehicle's (below) | a JSON number, `0` or more | no |
+
+The points are written in ticks, as a placement's offset is (§1.10), and not as whole units and ticks apart, as a vertex is (§1.2): a lane point is never welded or shared with a vertex, so the split buys nothing. In a version 1 payload every point's Z and every up's Z is negated on read, as its positions' are (§2). A lane scales and turns with its object: one unit of `unit` doubles every point and every half-width, and an object placed by another (§1.10) carries its lanes with it, turned and scaled by its placement.
+
+A lane's points need not lie on the object's faces. A road's lane runs down the middle of its deck, a line through a ring course runs through the air, and the object's faces are what a rider meets either way.
+
+A reader ignores a key of a lane that this section does not name, so that a later revision can add one.
+
+#### Left and right
+
+Left and right are as a rider sees them riding along the lane, from each point toward the next, with that point's `up` up. At a point `i`, the **forward** is the direction from point `i` to point `i + 1`, and at the last point, the direction into it from the point before. Then, computed in the payload's own frame (§2), which is right-handed:
+
+- **right** is `forward × up`, made unit;
+- **left** is `up × forward`, which is minus right.
+
+On a road along the object's `-Z` (its front, §1.18) with up `+Y`, right is `+X`, which is the rider's right. The frame matters: in Cyberspace's axes, which are left-handed (§2, §1.7), the same cross product points the other way. A reader that works in Cyberspace's axes computes right as `up × forward` there, or computes it in the payload's frame first.
+
+A rider who goes along a lane the other way, from its last point toward its first, has the lane's left on their own right. A reader that carries an object through a mirror (§2) swaps every lane's left and right in the same step, as it reverses every face. A lane itself is never rewritten for either.
+
+**Between two points.** At a fraction `k` (`0` to `1`) of the way from point `i` to point `i + 1`:
+
+- the line is at the point `k` of the way between the two points;
+- the forward is the direction from point `i` to point `i + 1`;
+- the up is the two ups mixed by `k`, `(1 - k) × up[i] + k × up[i + 1]`, made unit;
+- each half-width runs straight from its value at point `i` to its value at point `i + 1`, so a road narrows or widens smoothly. If either of the two is null, that side has no edge anywhere between the two points.
+
+A half-width is measured across the surface, along the surface's own shape: round a curl, up a wall. On a flat deck it is the straight distance from the line to the edge. Where a road curls into a tube the numbers grow as the curl rises, because the edge is further away round the curve than straight across.
+
+#### No edge: null
+
+A half-width of null means there is no edge on that side: the surface carries on, so there is no lip and no rail there. Round the inside or the outside of a closed tube both sides are null, and a rider can go all the way round. On a road that rolls over one side onto the face beneath, that side is null and the other has its number.
+
+| `[left, right]` | Where |
+|---|---|
+| `[1440, 1440]` | a flat road twelve gibsons either side: an edge, and a rail near it, on each side |
+| `[1440, null]` | a road with an edge on its left that rolls over its right onto the face beneath |
+| `[null, null]` | a closed tube, inside or out: no edge, ride all the way round |
+
+Because the half-widths are per point and per side, one lane can start as a road, close into a tube and open again. A number is the edge; null says there is none. A very large number is not a way to say "no edge": it puts the edge, and any rail beside it, at that distance, which is somewhere round the far side of a tube or in empty space.
+
+(Non-normative: a lane whose half-width is null at one end of a stretch and a number at the other has no edge along the whole stretch. That is the safe way round: a missing rail lets a rider ride off an edge the faces also end at, which the faces then decide, while a rail where the surface carries on would turn a rider away from a road that is still there. An author who wants an edge to start at a point puts points close together there.)
+
+#### Lanes that join
+
+Lanes join where the objects that carry them meet. A lane whose end is meant to continue into the next object's lane has its end point on the place where the two objects meet, the join of a kit's pieces: when the two are placed end to end, one lane's last point and the next lane's first point are the same point, with the same up and the same half-widths there. Nothing names the join. A rider who reaches the end of one lane is, by the rule below, on whichever lane is nearest next, which is the one that continues it.
+
+A lane that joins another going the opposite way, its last point on the other's last point, is ridden the other way after the join, so its left and right swap for the rider (above). A reader computes this from the points and needs no field for it.
+
+#### Which lane a rider is on
+
+A rider is on the lane whose line is nearest, across the surface, among the lanes on the rider's side:
+
+1. For each lane, find the point of its line nearest the rider, between two of its points or at an end.
+2. A lane counts only if its up there is on the rider's side: its dot product with the rider's own up is greater than `0`. A sheet ridden on both faces carries one lane for each face, and the rider's up picks the face it is on. A reader that does not know the rider's up counts every lane.
+3. The rider is on the counted lane whose nearest point is nearest. On a tie, the lane that comes first in `lanes` wins.
+
+The distance is measured across the surface where a client follows the surface, as a half-width is. The straight distance in the payload's frame, which the reference uses, is the same on a flat deck and close to it wherever a lane's points are near one another. Two clients that measure differently may disagree about a rider exactly between two lanes, which changes only how the ride feels on each one's own screen: nothing published depends on it.
+
+How near a lane a rider must be before it acts on them is the vehicle's to say (below). A rider far from every lane is ridden as if the object had none.
+
+#### Vehicles, strength, and what a lane does not do
+
+**Each vehicle decides whether it reads lanes.** A lane is a fact about an object; what it does to a rider is the client's. A client decides, for each kind of vehicle it has, whether that vehicle reads lanes at all, and a client MAY let its player turn lanes off. A vehicle that does not read lanes rides an object with lanes exactly as one without.
+
+**A vehicle's rail is its own.** How a vehicle uses a lane, which is how strong a pull is at which speed, how wide a band beside an edge acts as a guard rail, how hard it pushes back, how much speed each correction costs and how far it may turn a rider in a second, is the client's data for that vehicle, and is not set here. Different vehicles feel different on the same road, and that is the point.
+
+**`strength` overrides the vehicle's.** A vehicle has a strength of its own. A lane that carries `strength` is ridden with that strength in its place, by every vehicle that reads lanes. A very high strength makes a rollercoaster piece, which holds a rider to its line; a strength of `0` makes a lane that pulls nobody and holds no rail, which still counts for which lane a rider is on. Absent, the vehicle's own strength applies.
+
+**A lane never decides whether a rider falls.** The object's faces carry a rider and the object's faces end. A lane holds a rider on nothing, catches nobody, and makes no surface where there is none: a rail is a push back from an edge while a rider is on the surface, never a wall. A half-width of null on a road that really ends lets a rider ride off there with no rail to turn them, exactly as off an open edge; a number where the faces carry on puts a rail where none was needed. Neither changes where the faces are.
+
+**It is how a ride feels on one screen only.** A rider's movement is published as the movement it is (`CYBERSPACE_V2.md`), and no lane appears in it. A reader MUST NOT reject, hide or mark anyone's movement for leaving a lane, for crossing an edge, or for riding where no lane is, and MUST NOT apply a lane to anyone's movement but its own viewer's, for the reason set out for `constrain` (§1.12) and `bounce` (§1.13).
+
+#### Reading the field
+
+`lanes` is read rather than validated (§1.9 rule 26). It is never a reason to reject the payload.
+
+- A `lanes` that is not a JSON array, null included, means the object has no lanes.
+- A reader reads the first 16 entries and ignores the rest.
+- An entry that is malformed is dropped, and every other lane is read. An entry is malformed when any of the following holds:
+  - it is not a JSON object;
+  - `points` is not a JSON array of 2 to 4,096 entries, each a JSON array of exactly three JSON integers from `-491520` to `491520`;
+  - two points in a row are the same point;
+  - `up` is not a JSON array with exactly one entry per point, each a JSON array of exactly three JSON numbers whose length is within `0.001` of `1`;
+  - along any stretch from one point to the next, the up at either end stands less than 30 degrees off that stretch's line (the length of `forward × up`, both made unit, is less than `0.5`), or the two ends disagree about which side is right (the right at one end, computed with that stretch's forward, has a dot product of `0` or less with the right at the other);
+  - `halfWidths` is not a JSON array with exactly one entry per point, each a JSON array of exactly two elements, each either a JSON integer from `0` to `491520` or null;
+  - `strength` is present and is not a JSON number of `0` or more. A null `strength` is malformed: a publisher omits it.
+- A reader makes every up unit before using it.
+
+A reader whose JSON parser cannot tell `12.0` from `12` MAY read such a value as `12`. The limits are bounds on a reader's work, as the nesting depth of §1.10 is: a lane longer than 4,096 points is dropped, not shortened, so that two readers never ride different parts of the same lane.
+
+**Where lanes count.** A lane counts where the object is ridden: an object hidden at a place, a standalone object, and an object placed by another, which carries its lanes with it (§1.10). An avatar ignores `lanes`, in its own payload and in every object it places (§3.3): a person is not a road. A lane does not grow `extent` (§1.8), and it is not drawn.
+
+#### Writing the field
+
+A publisher:
+
+- MUST omit `lanes` when the object has no lanes, and MUST NOT write more than 16;
+- MUST write each lane's keys in the order `points`, `up`, `halfWidths`, `strength`, and MUST omit `strength` when the lane has none;
+- MUST write each component of an up rounded to four decimal places, as the shortest JSON number for that value (`1`, not `1.0`; `0.7071`, not `0.70710678`); an up so written is always within `0.001` of unit length;
+- MUST write half-widths and points as JSON integers, and null only for a side with no edge;
+- MUST NOT write a lane that a reader would drop.
+
+(Non-normative: a point is needed only where the line bends, the up turns, or a half-width changes its rate. A straight road of one width needs two points, one at each end. A curve needs enough points that the line between them stays on the deck; ONOSENDAI's track kit puts one every two gibsons down the middle of each piece.)
+
+#### What it costs
+
+About fifty bytes a point. A straight road is two points, about a hundred and fifty bytes with its brackets and keys. A curved piece 512 gibsons long with a point every two gibsons is 257 points, about thirteen kilobytes, which counts toward its event's size like everything else in the payload (§1.8). A piece that large is better as an object with an event of its own than inline in a bag (§3.2, §3.4).
+
+#### Versioning
+
+`lanes` is optional and its absence has a meaning, no lanes, so its addition does not bump `v` (§5). A reader written before this section ignores the field, and its riders ride the object's faces with nothing to hold them, which is correct, only less kind.
+
+(Non-normative: `decks/lane-reference.mjs` implements this section: `readLanes` and `readLane` read the field, naming the reason each dropped lane is dropped; `laneFrame` gives the forward, up, right and left at any point along a lane; `laneEdges` gives its edges there as `[-left, right]`, null for no edge; `nearestOnLane` and `nearestLane` find which lane a rider is on; `canonicalLane` writes a lane as a publisher does. `decks/lane-vectors.json` holds the cases, generated from the reference by `decks/lane-vectors.mjs`, which with `--check` checks the file against it: every kind of malformed lane, null edges, left and right on a road, a wall and upside down, a split, and a sheet ridden on both faces. The shape of a lane is the one ONOSENDAI's preview track code holds (`src/lib/track/laneData.ts`), where a kit piece makes its lane from its own sections: a point every two gibsons down the middle of its deck, each half-width the flat plus any curl on that side. That code does not yet read a null half-width. ONOSENDAI's first vehicle to read lanes feels no pull below 32 gibsons a second, fades it in up to 64, and grows it with the square of the speed to full at 128; its guard rail acts in a band half a gibson wide inside each edge, only while a rider slides toward the edge without steering into it, and each correction costs a little speed, so a clean line is the fast one. Those numbers are that vehicle's, not this format's.)
+
 ## 2. Model space (normative)
 
 An object is built in a right-handed frame with Y up, which is the glTF and three.js convention:
@@ -1678,7 +1821,7 @@ A client MUST perform welding, deduplication and any equality test on the intege
 
 `v` is `1` or `2`, and a reader MUST support both and reject anything else. A version bump means the meaning of an existing field has changed, which is exactly what happened between the two: `v: 2` reads its Z as written and `v: 1` has it negated (§2). Nothing else differs, and nothing else should ever differ by so little: two versions are a cost, and this one buys a format that every other tool can read without a special case.
 
-A reader MUST ignore fields it does not recognize rather than rejecting them. This is what allows an optional field to be added without a version bump, and it is how `extent`, `ticks`, `up`, `spin`, `palette`, `facecolors`, `refs`, `parts`, `opacity`, `constrain`, `objects`, `anim`, `pointsize`, `glow`, `eye`, `face`, `groups`, `portal`, `origin`, `bounce` and `springboard` were each added to a format already in use: an older reader sees an object with whole-unit positions on a grid of 8, unoriented, in the built-in colors, every face interpolating its corners, placing nothing, fully opaque, stopping no walker, carrying no other objects, throwing nobody, at rest, with its points at the reader's own size, with no glow, and, when worn, with its eye at its origin and turned the way that reader always turned avatars, with no groups for an editor to offer, with no window, and, when hidden, drawn from the center of its gibson, and draws something correct rather than nothing.
+A reader MUST ignore fields it does not recognize rather than rejecting them. This is what allows an optional field to be added without a version bump, and it is how `extent`, `ticks`, `up`, `spin`, `palette`, `facecolors`, `refs`, `parts`, `opacity`, `constrain`, `objects`, `anim`, `pointsize`, `glow`, `eye`, `face`, `groups`, `portal`, `origin`, `bounce`, `springboard` and `lanes` were each added to a format already in use: an older reader sees an object with whole-unit positions on a grid of 8, unoriented, in the built-in colors, every face interpolating its corners, placing nothing, fully opaque, stopping no walker, carrying no other objects, throwing nobody, at rest, with its points at the reader's own size, with no glow, and, when worn, with its eye at its origin and turned the way that reader always turned avatars, with no groups for an editor to offer, with no window, with no lanes to ride, and, when hidden, drawn from the center of its gibson, and draws something correct rather than nothing.
 
 An extension that changes how an existing field is interpreted MUST bump `v`. An extension that adds a field whose absence has a well-defined meaning MUST NOT.
 
@@ -1825,7 +1968,7 @@ The file's own `conventions` block restates these definitions, so that the file 
 
 Three questions that were open in version 1 of the file, and marked not strict there, were decided on 2026-10-15 and are strict from version 2: a payload with no `name`, or a blank one, is invalid (§1.1, §1.9 rule 1a); a `kind 33331` with no `d` tag, or an empty one, is refused (§3.1); and an optional field written as null is invalid, except `extent`, where null means `8`, and the fields that are repaired or read rather than validated (§1.1). An implementation that was written against version 1 and took the latitude those vectors described should check itself again. Version 3 moved the vectors that test the position bound from 64 units (`7680` ticks) to 4,096 (`491520` ticks), after the bound changed on 2026-11-23 (§1.8).
 
-**What the vectors do not cover.** Following placements (§1.10): the depth bound, the treatment of a cycle, and the placeholder drawn for a part that cannot be fetched, fails §1.9, or scales outside `0..84`. Those need fetched events and rules that the reference does not yet encode, so each client's own tests check them today. The vectors also say nothing about the fields that are repaired or read rather than validated (§1.9 rules 14 to 25) beyond that none of them rejects; the reference's own self-test carries their read cases. Nor do they say anything about signatures, about relays, or about how an object looks beyond its positions, faces and colors.
+**What the vectors do not cover.** Following placements (§1.10): the depth bound, the treatment of a cycle, and the placeholder drawn for a part that cannot be fetched, fails §1.9, or scales outside `0..84`. Those need fetched events and rules that the reference does not yet encode, so each client's own tests check them today. The vectors also say nothing about the fields that are repaired or read rather than validated (§1.9 rules 14 to 26) beyond that none of them rejects; the reference's own self-test carries their read cases, and `decks/lane-vectors.json` carries the read cases of `lanes` (§1.22). Nor do they say anything about signatures, about relays, or about how an object looks beyond its positions, faces and colors.
 
 **Versioning.** The file carries an integer `version`, which increases whenever a vector is added, changed or removed, so that an implementation keeping a copy can tell which copy it has.
 
