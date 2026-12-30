@@ -31,7 +31,7 @@ This DECK writes down what ONOSENDAI (`src/lib/comments.ts`) and cyberspace-mcp'
 
 When the bag is a room bag (DECK-0004 §3.7), "the bag's region key" in this DECK means that bag's room key, which needs both the place and the door's secret (DECK-0004 §3.7.2).
 
-A sealed comment carries no `d` tag, as FF-1 requires of derived-key events. The fourth element of `encrypted` stands where FF-1 puts a key service URL: `cyberspace:region` says the key is derived from a place, and a reader MUST NOT make a network request for it.
+A sealed comment carries no `d` tag, as FF-1 requires of derived-key events. The fourth element of `encrypted` stands where FF-1 puts a key service URL. FF-1 allows a key-derivation marker there instead of a URL, and `cyberspace:region` is such a marker: it says the key is derived from a place, and a reader MUST NOT make a network request for it.
 
 The words are at most 2,000 characters, trimmed, and not empty.
 

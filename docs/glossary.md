@@ -110,6 +110,12 @@ A bag, a door and a chat room each name one height. A bag's height is at least 1
 
 It has no key and is not a region. Shorter than 64 characters, it leaves the plane open. [§2.5](../CYBERSPACE_V2.md#25-hex-prefixes-normative)
 
+#### Cyberspace link
+
+`spec` A string such as `cyberspace:0fe6b3deeb67e952f852e8c1df15` that names a prefix region anywhere a URL can go.
+
+Its hex is read exactly as `www.onosendai.tech/C/<hex>` is, and `web+cyberspace:<hex>`, the form a web page can register for, means the same. It is not a chain link. Words such as `cyberspace:region` and `cyberspace:door` are not cyberspace links: each has a letter that is not hex. [§2.6](../CYBERSPACE_V2.md#26-cyberspace-links-normative)
+
 #### Sector
 
 `spec` A cube 2^30 gibsons on each side, about 12.5 cm in dataspace, used to ask relays what is where.
@@ -273,7 +279,13 @@ A secret room (`ruled design`) is the right half of this picture with a key you 
 
 `ruled design` Anything you hold that a lock can ask for.
 
-There are three kinds: region key, room key and key item. Ruled 2026-11-10, to be written into DECK-0004 §3.8 and §3.9.
+There are three kinds: region key, room key and key item. Ruled 2026-11-10, to be written into DECK-0004 §3.8 and §3.9. DECK-0004 §3.8.7 adds a fourth, the [melody key](#melody-key).
+
+#### Melody key
+
+`spec` The key you get by playing the right notes where a chest or a door stands.
+
+**Wire:** the `melody` tag says how many notes and holds a salt, never a note. The key is made from the notes, the region key of the place and the salt, so the same tune opens nothing anywhere else. [DECK-0004 §3.8.7](../decks/DECK-0004-items-and-chests.md#387-locks-that-ask-for-a-melody)
 
 #### Region key
 
@@ -573,9 +585,9 @@ The spec's §7.6 also says "placement" for putting an event in a bag. [DECK-0003
 
 #### Avatar
 
-`spec` The shape you are drawn as, paid for with proof of work by its size and detail.
+`spec` The shape you are drawn as.
 
-**Wire:** `kind 11333`, one per identity. A client draws no avatar that has not paid. [§8.10](../CYBERSPACE_V2.md#810-avatar-event), [DECK-0003 §3.3](../decks/DECK-0003-sno.md#33-as-an-avatar)
+**Wire:** `kind 11333`, one per identity, its content at most 128 KiB. A client draws the default for a larger one. [§8.10](../CYBERSPACE_V2.md#810-avatar-event), [DECK-0003 §3.3](../decks/DECK-0003-sno.md#33-as-an-avatar)
 
 #### Look
 
@@ -808,13 +820,19 @@ Readers also listen to the 26 rooms around their own. [DECK-0005 §4](../decks/D
 
 `spec` The point a hidden sound is heard from: the center of the gibson its `C` tag names.
 
-[DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-sphere)
+[DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
 
 #### Sphere
 
 `spec` The space around a source where the sound plays at full volume.
 
-Outside it the sound fades to silence at the walls of its region. **Wire:** the `fade` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-sphere)
+Outside it the sound fades to silence at the outer sphere. **Wire:** the `fade` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
+
+#### Outer sphere
+
+`spec` The sphere around a source where its sound reaches silence.
+
+Like the sphere, it may reach past the walls of its region, up to a cap that depends only on the region's size: a tenth more than the distance from the region's centre to a corner, which is the sphere's cap. A reader clamps any larger one. **Wire:** the `fade-end` tag is the radius. [DECK-0007 §4.1](../decks/DECK-0007-hidden-audio.md#41-the-source-the-region-and-the-two-spheres)
 
 #### One-shot
 

@@ -1,5 +1,5 @@
 // Golden vectors for DECK-0004 (items, chests, item listings, and the locks of
-// regions and rooms, §3.8), DECK-0005
+// regions, rooms and melodies, §3.8), DECK-0005
 // (local chat), DECK-0006 (sealed comments), DECK-0007 (hidden audio) and the
 // sealed entries of CYBERSPACE_V2.md §7.6 (kind 33335). Deterministic: every key is
 // SHA-256 of a label, every nonce is fixed, and every BIP-340 signature uses
@@ -9,7 +9,7 @@
 // they carry no `sig`.
 // Run from a directory where nostr-tools (2.x) and @noble/curves are installed:
 //   node kinds-vectors.mjs > kinds-vectors.json
-import { createHash, webcrypto } from 'node:crypto'
+import { createHash, pbkdf2Sync, webcrypto } from 'node:crypto'
 import { getPublicKey, getEventHash } from 'nostr-tools/pure'
 import { v2 as nip44 } from 'nostr-tools/nip44'
 import { schnorr } from '@noble/curves/secp256k1.js'
@@ -56,6 +56,32 @@ if (hex(convSeal) !== hex(convOpen)) throw new Error('conversation keys differ')
 if (nip44.decrypt(payload, convOpen) !== chestPlaintext) throw new Error('chest does not open')
 const chest = sign({ pubkey: hider, created_at: T, kind: 3341, content: payload, tags: [['C', C], ['title', 'Vault'], ['lock', item, sender], ['requires', 'Vapor Key'], ['-']] }, hiderSk)
 
+// DECK-0004 §3.2, Size: a chest at the cap, 131,072 bytes of contents, the
+// largest a chest may hold. Past 65,535 bytes NIP-44 v2 writes the extended
+// length prefix: two zero bytes, then the length as a 4-byte big-endian
+// integer. The plaintext and the payload are too large to print, so the
+// plaintext is given by its recipe (one message rumor whose content is the
+// letter x repeated) and both by their lengths and SHA-256.
+const CHEST_MAX = 131072
+const largeSenderSk = key('large chest sender'); const largeSender = getPublicKey(largeSenderSk)
+const largeMessageOf = (n) => rumorOf({ pubkey: hider, created_at: T, kind: 1, content: 'x'.repeat(n), tags: [['C', C], ['-']] })
+const largeFill = CHEST_MAX - Buffer.byteLength(JSON.stringify([largeMessageOf(0)]), 'utf8')
+const largeMessage = largeMessageOf(largeFill)
+const largePlaintext = JSON.stringify([largeMessage])
+if (Buffer.byteLength(largePlaintext, 'utf8') !== CHEST_MAX) throw new Error('the large chest is not at the cap')
+const largeConv = nip44.utils.getConversationKey(largeSenderSk, item)
+const largePayload = nip44.encrypt(largePlaintext, largeConv, nonce32('large chest'))
+if (nip44.decrypt(largePayload, nip44.utils.getConversationKey(itemSk, largeSender)) !== largePlaintext) throw new Error('the large chest does not open')
+const nip44Chars = (n, prefix) => 4 * Math.ceil((1 + 32 + prefix + nip44.utils.calcPaddedLen(n) + 32) / 3)
+// The extended prefix is six bytes; the standard one would make the payload four characters shorter.
+if (largePayload.length !== nip44Chars(CHEST_MAX, 6)) throw new Error('the large chest was not sealed with the extended prefix')
+const largePadded = Buffer.from(largePayload, 'base64').length - 1 - 32 - 32
+// The prefix NIP-44 writes before the padded plaintext: two zero bytes, then the length as a 4-byte big-endian integer.
+const largePrefixHex = hex(nip44.utils.pad(largePlaintext).subarray(0, 6))
+if (largePrefixHex !== '0000' + CHEST_MAX.toString(16).padStart(8, '0')) throw new Error('the large chest\'s prefix is not the extended one')
+const largeChest = sign({ pubkey: hider, created_at: T, kind: 3341, content: largePayload, tags: [['C', C], ['title', 'Hoard'], ['lock', item, largeSender], ['requires', 'Vapor Key'], ['-']] }, hiderSk)
+const largeChestJson = JSON.stringify(largeChest)
+
 // DECK-0004 §4: an item listing.
 const proofMessage = sha(`cyberspace:item-listing:${hider}:${item}`)
 const proof = hex(schnorr.sign(proofMessage, itemSk, AUX))
@@ -97,26 +123,74 @@ const audioX = hex(sha(audioCipher))
 const audioItem = rumorOf({ pubkey: hider, created_at: T, kind: 1063, content: 'Listen by the altar.', tags: [
   ['C', C], ['title', 'Temple bell'], ['url', `https://blossom.example/${audioX}`], ['m', 'audio/wav'], ['x', audioX], ['ox', hex(sha(audioFile))],
   ['size', String(audioCipher.length)], ['encryption-algorithm', 'aes-gcm'], ['decryption-key', hex(audioKey)], ['decryption-nonce', hex(audioNonce)],
-  ['autoplay'], ['retrigger', 'once'], ['fade', '6'], ['walk'], ['-'],
+  ['autoplay'], ['retrigger', 'once'], ['fade', '6'], ['fade-end', '14'], ['walk'], ['-'],
 ] })
-// DECK-0007 §4.2: how loud, at a few listeners, in a height-5 region (32 gibsons a side).
-function exitDistance(from, dir, side) {
-  let t = Infinity
-  for (let i = 0; i < 3; i++) { if (dir[i] > 0) t = Math.min(t, (side - from[i]) / dir[i]); else if (dir[i] < 0) t = Math.min(t, -from[i] / dir[i]) }
-  return t
-}
-function gain(src, lis, side, r) {
-  if (!lis.every((v) => v >= 0 && v <= side)) return 0
-  const dir = lis.map((v, i) => v - src[i]); const d = Math.hypot(...dir)
+// DECK-0007 §4.2: how loud, at a few listeners, about a source in a height-5
+// region (32 gibsons a side). Only the distance counts: full inside the inner
+// sphere r, silent from the outer sphere R out, the region's walls included.
+function gain(src, lis, r, R) {
+  const d = Math.hypot(...lis.map((v, i) => v - src[i]))
   if (d <= r) return 1
-  const e = exitDistance(src, dir.map((v) => v / d), side)
-  const t = Math.min(1, Math.max(0, (d - r) / (e - r)))
-  return 1 - t * t * (3 - 2 * t)
+  if (!(R > r) || d >= R) return 0
+  const t = (d - r) / (R - r)
+  return (1 - t * t * (3 - 2 * t)) ** (5 / 3)
 }
 const audioSource = [10.5, 16.5, 16.5]
 const audioRadius = Math.min(6, ...audioSource.map((v) => Math.min(v, 32 - v)))
-const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [21.25, 16.5, 16.5], [26.75, 16.5, 16.5], [32, 16.5, 16.5], [0, 16.5, 16.5], [10.5, 26.5, 26.5], [33, 16.5, 16.5]]
-  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, 32, audioRadius).toFixed(12)) }))
+// The item's fade-end, 14; and an item without one, placed on an exact gibson (one step is 1): 6 + 1.
+const audioOuter = 14
+const audioOuterDefault = audioRadius + 1
+const audioGains = [[10.5, 16.5, 16.5], [16.5, 16.5, 16.5], [20.5, 16.5, 16.5], [22.5, 16.5, 16.5], [24.5, 16.5, 16.5], [0, 16.5, 16.5], [-1.5, 16.5, 16.5], [10.5, 26.5, 26.5], [33, 16.5, 16.5]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuter).toFixed(12)) }))
+const audioGainsDefault = [[16.5, 16.5, 16.5], [17, 16.5, 16.5], [17.5, 16.5, 16.5], [20.5, 16.5, 16.5]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioRadius, audioOuterDefault).toFixed(12)) }))
+// DECK-0007 §4.1: the caps, the same wherever the source is in its region.
+// FADE START's cap F is half the region's space diagonal rounded down,
+// isqrt(3 * 4^H) >> 1 = floor(sqrt(3) * 2^(H-1)), in integers so that every
+// reader gets the same number; FADE END's cap E = max(F + 1, floor(11 F / 10)).
+function isqrt(n) {
+  if (n < 2n) return n
+  let x = n, y = (x + 1n) >> 1n
+  while (y < x) { x = y; y = (x + n / x) >> 1n }
+  return x
+}
+const fadeCap = (H) => isqrt(3n * (1n << BigInt(2 * H))) >> 1n
+const fadeEndCap = (H) => { const f = fadeCap(H); const t = (11n * f) / 10n; return t > f + 1n ? t : f + 1n }
+const audioCaps = [0, 1, 2, 3, 4, 5, 6, 9, 34, 85].map((H) => ({ height: H, fade_cap: String(fadeCap(H)), fade_end_cap: String(fadeEndCap(H)) }))
+// The same source with a `fade` and a `fade-end` of 100, both past their caps
+// at height 5 (27 and 29): read as 27 and 29. Each listener also carries the
+// loudness a reader that did not clamp would wrongly give.
+const audioFadeCapH5 = Number(fadeCap(5))
+const audioFadeEndCapH5 = Number(fadeEndCap(5))
+const audioGainsCapped = [[37.5, 16.5, 16.5], [38, 16.5, 16.5], [39, 16.5, 16.5], [39.5, 16.5, 16.5], [-16.5, 16.5, 16.5], [-20, 16.5, 16.5], [10.5, 16.5, 46]]
+  .map((listener) => ({ listener, gain: Number(gain(audioSource, listener, audioFadeCapH5, audioFadeEndCapH5).toFixed(12)), unclamped_gain: Number(gain(audioSource, listener, 100, 101).toFixed(12)) }))
+// DECK-0007 §4.1: the step, read back from a coordinate. k is the largest
+// integer from 1 to H with the coordinate, on every axis, a multiple of 2^k
+// plus 2^(k-1); 0 when there is none. Coordinates are decimal strings (they
+// pass 2^53), each a few gibsons past 2^70, which is aligned at every height here.
+function placedStep(c, H) {
+  for (let k = H; k >= 1; k--) {
+    const side = 1n << BigInt(k)
+    if (c.every((v) => v % side === side / 2n)) return k
+  }
+  return 0
+}
+const B = 1n << 70n
+const stepCase = (name, offsets, H, placed) => {
+  const c = offsets.map((o) => B + BigInt(o))
+  const k = placedStep(c, H)
+  return { name, coordinate: c.map(String), height: H, k, step: 2 ** k, ...(placed !== undefined ? { placed_k: placed } : {}) }
+}
+const audioSteps = [
+  stepCase('an exact gibson: step 1', [10, 16, 16], 5),
+  stepCase('snapped to cells of 8: step 8', [44, 20, 4], 6),
+  stepCase('mixed axes, the centre of a cell of 8 on x and of 4 on y: step 1', [4, 2, 4], 6),
+  stepCase('placed on an exact gibson that is also the centre of a cell of 4 on every axis: reads 4, larger than placed', [6, 2, 10], 6, 0),
+  stepCase('the centre of a cell of 64, at height 3: never past the height, step 1', [32, 32, 32], 3),
+  stepCase('the same coordinate at height 6: step 64', [32, 32, 32], 6),
+]
+// The source of the gain vectors as an item would name it: 10, 16, 16 into a height-5 region, an exact gibson.
+const audioSourceCoordinate = [10, 16, 16].map((o) => String(B + BigInt(o)))
 
 // CYBERSPACE_V2.md §7.6 (Sealed entries): bag entries carried by reference
 // as kind 33335 events. Each payload is exactly the entry the bag would
@@ -265,6 +339,48 @@ if (lockedDoorOpened[0][1] !== hex(lockedDoorSecret)) throw new Error('the regio
 const lockedDoor = sign({ pubkey: hider, created_at: T, kind: 3341, content: lockedDoorPayload, tags: [['C', C], ['title', 'Cistern door'], ['lock', regionLock.lock, lockedDoorSender], ['requires', 'Where the old light turned'], ['door', '4'], ['-']] }, hiderSk)
 const lockedDoorRoomKey = new Uint8Array(sha(Buffer.concat([Buffer.from('cyberspace:door', 'utf8'), Buffer.from(doorRegion.locationKey), Buffer.from(lockedDoorSecret)])))
 
+// DECK-0004 §3.8.7: a melody lock. The melody key takes the place of a region
+// key in lockOf; the place is the region key of the bag's region and height.
+const MELODY_ROUNDS = 500000
+function melodyLock(notes, locationKey, tagSalt) {
+  if (notes.length < 3 || notes.length > 16 || notes.some((n) => !Number.isInteger(n) || n < 71 || n > 89)) throw new Error('not a melody (DECK-0004 §3.8.7)')
+  const password = Buffer.from(notes)
+  const salt = Buffer.concat([Buffer.from('cyberspace:melody:1', 'utf8'), Buffer.from(locationKey), Buffer.from(tagSalt)])
+  if (salt.length !== 67) throw new Error('the PBKDF2 salt is 67 bytes')
+  const { preimage: _preimage, ...lock } = lockOf(pbkdf2Sync(password, salt, MELODY_ROUNDS, 32, 'sha256'))
+  return { notes, password_bytes: password.toString('hex'), location_key: hex(locationKey), tag_salt: hex(tagSalt), melody_key: pbkdf2Sync(password, salt, MELODY_ROUNDS, 32, 'sha256').toString('hex'), ...lock }
+}
+const bytes = (n, v) => new Uint8Array(n).fill(v)
+const TUNE = [71, 74, 78, 81, 89, 80, 83, 77]
+const melodyLocks = {
+  tune: melodyLock(TUNE, bytes(32, 0x11), bytes(16, 0x22)),
+  another_salt: melodyLock(TUNE, bytes(32, 0x11), bytes(16, 0x23)),
+  another_place: melodyLock(TUNE, bytes(32, 0x12), bytes(16, 0x22)),
+  shortest: melodyLock([72, 79, 84], bytes(32, 0x11), bytes(16, 0x22)),
+  longest: melodyLock([72, 74, 76, 77, 79, 81, 83, 84, 86, 88, 89, 85, 82, 80, 75, 71], bytes(32, 0x11), bytes(16, 0x22)),
+}
+if (new Set(Object.values(melodyLocks).map((m) => m.lock)).size !== 5) throw new Error('five melody locks must differ')
+/** A chest or a door at C, in a bag of height 4, sealed to a melody, and opened again with the secret its notes make. */
+function melodySealed(label, notes, plain, title, more) {
+  const made = melodyLock(notes, doorRegion.locationKey, nonce32(`${label} salt`).slice(0, 16))
+  const { secret, ...shown } = made
+  const senderKey = key(`${label} sender`)
+  const conv = nip44.utils.getConversationKey(senderKey, made.lock)
+  const sealed = nip44.encrypt(plain, conv, nonce32(label))
+  if (nip44.decrypt(sealed, nip44.utils.getConversationKey(secret, getPublicKey(senderKey))) !== plain) throw new Error(`the ${label} does not open`)
+  const event = sign({ pubkey: hider, created_at: T, kind: 3341, content: sealed, tags: [['C', C], ['title', title], ['lock', made.lock, getPublicKey(senderKey)], ['requires', 'a melody'], ...more, ['melody', '1', String(notes.length), made.tag_salt], ['-']] }, hiderSk)
+  return { ...shown, plaintext: plain, nip44_nonce: hex(nonce32(label)), conversation_key: hex(conv), event }
+}
+const melodyMessage = rumorOf({ pubkey: hider, created_at: T, kind: 1, content: 'Well played.', tags: [['C', C], ['-']] })
+const melodyDoorSecret = key('melody door secret')
+const melodyChest = melodySealed('melody chest', [72, 79, 77, 81, 84], JSON.stringify([melodyMessage]), 'Humming Box', [])
+const melodyDoor = melodySealed('melody door', [84, 81, 79, 76, 77, 72], JSON.stringify([['room', hex(melodyDoorSecret)]]), 'Humming Door', [['door', '4']])
+const melodyRoomKey = new Uint8Array(sha(Buffer.concat([Buffer.from('cyberspace:door', 'utf8'), Buffer.from(doorRegion.locationKey), Buffer.from(melodyDoorSecret)])))
+// In that door's room, the place is still the region's key: the room key changes when the room is rotated.
+const melodyInRoom = melodyLock(TUNE, doorRegion.locationKey, bytes(16, 0x22))
+const melodyInRoomWrong = melodyLock(TUNE, melodyRoomKey, bytes(16, 0x22))
+const shownMelody = ({ secret: _secret, ...m }) => m
+
 const utf8 = (s) => Buffer.byteLength(s, 'utf8')
 const refKey = JSON.stringify(bagEntries[1])
 
@@ -273,12 +389,25 @@ console.log(JSON.stringify({
   keys: { hider_secret: hex(hiderSk), hider, item_secret: hex(itemSk), item, chest_sender_secret: hex(senderSk), chest_sender: sender, speaker_secret: hex(speakerSk), speaker, region_key: hex(regionKey), lookup_id: lookupId },
   key_item: keyItem,
   chest: { plaintext: chestPlaintext, nip44_nonce: hex(nonce32('chest')), conversation_key: hex(convSeal), event: chest },
+  large_chest: {
+    note: 'DECK-0004 §3.2, Size. A chest at the cap, sealed to the same item with the NIP-44 v2 extended length prefix. The plaintext is a list of one message rumor whose content is the letter x repeated message_content_x_count times; event is the chest with its content left out, and payload_sha256 is the SHA-256 of that content as ASCII. sealed_entry_payload_chars is the base64 length of the chest carried alone in a sealed entry (CYBERSPACE_V2.md §7.6), nonce, ciphertext and tag. over_cap is one byte past the cap, which a writer refuses.',
+    message_content_x_count: largeFill, message_id: largeMessage.id,
+    plaintext_bytes: CHEST_MAX, plaintext_sha256: hex(sha(largePlaintext)),
+    nip44_nonce: hex(nonce32('large chest')), conversation_key: hex(largeConv),
+    length_prefix_hex: largePrefixHex, padded_bytes: nip44.utils.calcPaddedLen(CHEST_MAX), padded_with_prefix_bytes: largePadded,
+    payload_chars: largePayload.length, payload_sha256: hex(sha(largePayload)),
+    event: (({ content, ...rest }) => rest)(largeChest), event_bytes: Buffer.byteLength(largeChestJson, 'utf8'),
+    sealed_entry_payload_chars: 4 * Math.ceil((12 + Buffer.byteLength(largeChestJson, 'utf8') + 16) / 3),
+    over_cap: { plaintext_bytes: CHEST_MAX + 1, padded_bytes: nip44.utils.calcPaddedLen(CHEST_MAX + 1), payload_chars: nip44Chars(CHEST_MAX + 1, 6) },
+  },
   item_listing: { proof_message: hex(proofMessage), event: listing },
   chat: { rumor, envelope_plaintext: chatPlain, aes_nonce: hex(nonce12('chat')), envelope },
   comment: { plaintext: commentText, aes_nonce: hex(nonce12('comment')), event: comment },
   audio: {
     file_hex: audioFile.toString('hex'), file_key: hex(audioKey), file_nonce: hex(audioNonce), ciphertext_hex: audioCipher.toString('hex'), item: audioItem,
-    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, samples: audioGains },
+    gain: { region_height: 5, side: 32, source: audioSource, fade: 6, radius: audioRadius, fade_end: audioOuter, outer: audioOuter, samples: audioGains, no_fade_end: { coordinate: audioSourceCoordinate, step: 2 ** placedStep(audioSourceCoordinate.map(BigInt), 5), outer: audioOuterDefault, samples: audioGainsDefault }, capped: { fade: 100, fade_end: 100, radius: audioFadeCapH5, outer: audioFadeEndCapH5, samples: audioGainsCapped } },
+    caps: audioCaps,
+    steps: audioSteps,
   },
   sealed_entries: {
     note: 'CYBERSPACE_V2.md §7.6, Sealed entries. Each payload is exactly the entry the bag would otherwise hold inline. The fixed d values stand in for the random d a real writer draws for every placement.',
@@ -313,5 +442,12 @@ console.log(JSON.stringify({
       event: lockedDoor, door_secret: hex(lockedDoorSecret), room_key: hex(lockedDoorRoomKey), room_lookup_id: hex(sha(lockedDoorRoomKey)),
     },
     room: { location_key: lockRegion.location_key, door_secret: hex(lockDoorSecret), room_key: hex(lockRoomKey), room_lookup_id: hex(sha(lockRoomKey)), ...strip(roomLock) },
+  },
+  melody: {
+    note: 'DECK-0004 §3.8.7. melody_key = PBKDF2-HMAC-SHA256(password = the notes, one byte each; salt = UTF-8("cyberspace:melody:1") || location_key || tag_salt; 500,000 rounds; 32 bytes). lock_secret and lock are made from it as from a region key. The five locks use made-up location keys. The chest and the door stand at C in a bag of height 4, so their location key is that of locks.door.door_region.',
+    locks: Object.fromEntries(Object.entries(melodyLocks).map(([name, m]) => [name, shownMelody(m)])),
+    chest: melodyChest,
+    door: { ...melodyDoor, door_secret: hex(melodyDoorSecret), room_key: hex(melodyRoomKey), room_lookup_id: hex(sha(melodyRoomKey)) },
+    room_bag: { note: 'A chest in the room bag of melody.door. lock is right: it is made with the location key of the room\'s region. wrong_lock is what the room key would give.', ...shownMelody(melodyInRoom), wrong_lock: melodyInRoomWrong.lock },
   },
 }, null, 2))
