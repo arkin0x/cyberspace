@@ -406,7 +406,7 @@ An earlier version of Cyberspace used the full interleaved 256-bit coordinate in
 
 The v2 solution: each axis (X, Y, Z) gets its own independent 85-bit Cantor tree. Movement proofs are computed separately per axis, then combined. This gives:
 
-- **Axis symmetry:** Equal distances cost equal work regardless of direction.
+- **Axis symmetry:** The same move, from the same axis value, costs the same work on every axis.
 - **Practical performance:** 1,024 Gibsons in ~1ms instead of ~33 seconds.
 - **Bounded computation:** 85-bit trees are manageable.
 - **Parallelizable:** Three independent computations can run in parallel.
@@ -934,7 +934,7 @@ Every figure in this section was measured on one core of a Ryzen 7 6800H, with t
 | heights 8 to 16 | 1.57 s | 1.82 s (1.16x) | 0.015 s | 103x faster | 120x faster | 22x faster |
 | all at h20 | 160.2 s | 193.3 s (1.21x) | 0.154 s | 1,040x faster | 1,255x faster | 295x faster |
 
-The last column is the most conservative. Every accepted proof at h18 and above must contain the Cantor trees (§5.9, §5.11), so the trees alone are a floor on any producer, and the verifier beats even that floor. Flipping one residue in one opening made the verifier reject the chain at that hop.
+The last column is the most conservative. No way is known to make an accepted proof at h18 and above for less, on average, than the cost of the Cantor trees (§5.9, §5.11), so the trees alone are the lowest known cost for any producer, and the verifier beats even that cost. Flipping one residue in one opening made the verifier reject the chain at that hop.
 
 Other measured figures:
 - One residue of an h20 root: 2.2 ms as a plain tree modulo `p`, and 0.23 ms by the method of differences at level 6, which is 12.8 times faster. Making the whole h20 hop under version 1 takes 3.86 s, of which 1.08 s is the axis tree and 2.78 s the full-width combine and hash.
@@ -1000,8 +1000,8 @@ As the Cantor tree gets taller (meaning, as you cross larger regions of space), 
 | h20 | ~11 MB | 640 bytes |
 | h30 | ~11 GB | 960 bytes |
 | h34 | ~182 GB | 1,088 bytes |
-| h40 | ~11 TB | 1,280 bytes |
-| h50 | ~11 PB | 1,600 bytes |
+| h40 | ~12 TB | 1,280 bytes |
+| h50 | ~12 PB | 1,600 bytes |
 | h60 | ~12 EB (about 0.1% of installed world storage) | 1,920 bytes |
 | h70 | ~12 ZB (roughly all installed storage today) | 2,240 bytes |
 
@@ -1311,15 +1311,15 @@ Sidestep cost is dominated by SHA-256 leaf hashing and is fixed-size per leaf. H
 
 | LCA Height | Hop (Cantor) | Sidestep (1 CPU core, 10⁸ H/s) | Sidestep (1 GPU, 2×10¹⁰ H/s) | Notes |
 |---:|---:|---:|---:|---|
-| h14 | ~10 ms | 0.3 ms | 1.5 μs | either |
+| h14 | ~10 ms | 0.3 ms | 1.6 μs | either |
 | h20 | ~6 s | 21 ms | 0.1 ms | sidestep |
 | h30 | ~days (11 GB root) | 21 s | 0.1 s | sidestep |
-| h34 | ~a day (182 GB root) | 6 min | 1.6 s | sidestep; hop only when the region root itself is wanted |
-| h40 | not feasible (12 TB) | 6 h | 100 s | sidestep |
-| h50 | not feasible (12 PB) | 261 d | 28 h | sidestep |
-| h55 | not feasible | 23 y | 38 d | sidestep, ~$700 of rented GPU |
-| h60 | not feasible (12 EB) | 731 y | 3.3 y | ASIC-class hash work |
-| h85 | not feasible | 2.5×10¹⁰ y | 1.1×10⁸ y | Bitcoin-scale ASIC fleet: about a day |
+| h34 | ~a day (182 GB root) | 6 min | 1.7 s | sidestep; hop only when the region root itself is wanted |
+| h40 | not feasible (12 TB) | 6 h | 110 s | sidestep |
+| h50 | not feasible (12 PB) | 261 d | 31 h | sidestep |
+| h55 | not feasible | 23 y | 42 d | sidestep, ~$700 of rented GPU |
+| h60 | not feasible (12 EB) | 731 y | 3.7 y | ASIC-class hash work |
+| h85 | not feasible | 2.5×10¹⁰ y | 1.2×10⁸ y | Bitcoin-scale ASIC fleet: about a day |
 
 The practical consumer sidestep ceiling is about h55 per axis for a thousand dollars of rented GPU time. Sidestep work is plain SHA-256 over short preimages and is therefore subject to ASIC acceleration; the storage bound of §13.2 applies to Cantor roots, not to travel. Beyond consumer reach, hyperspace (DECK-0001) is the route.
 
@@ -2513,7 +2513,7 @@ Golden vectors assume `altitude_m = 0` with clamp-to-surface behavior enabled:
 
 ### 9.9 Consumer benchmarks (non-normative)
 
-Cantor root cost scales with the side length of the aligned cube, per axis, not with its volume: a region twice as wide costs twice as much storage and somewhat more than twice the time. The root of a height-h subtree over 85-bit leaves is **exactly `85 × 2^h` bits**, which is checkable at any small height and holds without rounding: each level of pairing doubles the operand width and halves the count.
+Cantor root cost scales with the side length of the aligned cube, per axis, not with its volume: a region twice as wide costs twice as much storage and somewhat more than twice the time. The root of a height-h subtree whose leaves are 85 bits long is **at least `85 × 2^h` bits** and less than `87 × 2^h`, and it is exactly `85 × 2^h` when the leaves are close enough above `2^84`: each level of pairing doubles the operand width, sometimes with one bit more, and halves the count.
 
 **On peak memory, corrected (non-normative).** An earlier draft said construction needs "roughly two levels live at once", which would make the peak about twice a root. Measured, the peak is about **6.1 times** a root. Two levels live is the floor a perfect implementation would reach, not what a real one does: producing a level allocates the new values before the old ones can be released, the multiply itself needs working space of the same order as its operands, and a garbage-collected runtime holds both longer still. Size a machine against 6.1 roots, not 2.
 
@@ -2689,9 +2689,9 @@ Every Cantor root you compute becomes a stable region identifier that persists a
 
 Bitcoin's proof-of-work is compute-bound. Faster chips produce more hashes per second, and specialized hardware (ASICs) can be built to optimize SHA-256 throughput. The bottleneck is hash rate.
 
-Cantor work is storage-bound. The Cantor pairing function produces intermediate values that grow exponentially in bit size. At height 34, the intermediates require approximately 182 GB of storage. At height 40, approximately 11 TB. At height 50, approximately 11 PB. These intermediates must physically exist on disk during computation because parent nodes require both children during bottom-up tree construction.
+Cantor work is storage-bound. The Cantor pairing function produces intermediate values that grow exponentially in bit size. At height 34, the intermediates require approximately 182 GB of storage. At height 40, approximately 12 TB. At height 50, approximately 12 PB. These intermediates must physically exist on disk during computation because parent nodes require both children during bottom-up tree construction.
 
-This means the limiting resource on **how high you can go** is capacity: you cannot compute a root you cannot hold, and no ASIC optimizes around needing terabytes of intermediates. That part is right and it is the reason §13.3's fixed difficulty behaves the way it does.
+This means the limiting resource on **how high you can go** is capacity: you cannot write out a root you cannot hold, and no ASIC optimizes around needing terabytes of intermediates. A hop's proof can be made without holding a root, one residue at a time (§5.9), but so much more slowly that capacity is the practical limit for hops as well. That part is right and it is the reason §13.3's fixed difficulty behaves the way it does.
 
 **The limiting resource on how long it takes, at a height you can hold, is arithmetic rather than bandwidth, and an earlier draft of this section said otherwise.** Multiplying two `n`-bit numbers costs far more than one operation per byte, so the work per byte read from disk is high and the computation is measured at about 28 times compute-bound rather than I/O-bound. Both statements matter and they are about different limits: capacity decides the ceiling, arithmetic decides the wait beneath it. §6.12 and §7.8 work the same arithmetic in the context of disclosure and holding, and `docs/what-can-be-sold.md` collects all of it.
 
