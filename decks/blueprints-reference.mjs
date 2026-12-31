@@ -134,6 +134,18 @@ const wellBoxOf = (core) => {
   return cells
 }
 export const WELL_RECIPES = [1, 2, 4, 8, 16, 32].map((x, i) => ({ name: `well-${x}`, box: [5, 5, 5], core: 72 + i, cells: wellBoxOf(72 + i), prize: { type: 'block', block: 78 + i, count: 1 } }))
+// The Gravity Well (§8.21): the six Wells' recipes as ONE blueprint, its middle cell a slot for any Well Core. The slot
+// is how the family is shown and taught, never how it is matched: a build is matched against the six exact recipes, and
+// the Well it yields is the one of the core in the slot. The slot is no block, so the family has no key of its own.
+export const WELL_SLOT = [2, 2, 2]
+export const WELL_SLOT_TAKES = WELL_RECIPES.map((r) => r.core)
+// The 116 blocks round the slot, the same for all six.
+export const WELL_FAMILY_SHELL = wellBoxOf(0)
+// The build with `block` in the slot (0 leaves it empty).
+export const wellFamilyFill = (block) => block ? [...WELL_FAMILY_SHELL, [...WELL_SLOT, block]] : [...WELL_FAMILY_SHELL]
+// The Well recipe a set of cells is exactly, or null: compared block for block with the six, nothing taking "any".
+const cellsKey = (cells) => cells.map((c) => c.join(',')).sort().join(';')
+export const wellRecipeOf = (cells) => WELL_RECIPES.find((r) => cellsKey(r.cells) === cellsKey(cells)) ?? null
 // The game recipes (§8.4): the only blueprints whose prize may be a tool or a made block.
 export const GAME_RECIPES = [
   { name: 'compiler', cells: COMPILER_RECIPE, prize: { type: 'tool', tool: 'compiler' } },

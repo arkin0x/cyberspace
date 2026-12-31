@@ -155,6 +155,11 @@ const APP = {
 }
 check(B.WELL_RECIPES.every((r) => WX[r.name].key === APP[r.name][0] && WX[r.name].lookup === APP[r.name][1]), 'Well keys and lookups, as ONOSENDAI derives them')
 check(B.readPrize(B.WELL_RECIPES[3].prize, true)?.block === 81 && B.readPrize(B.WELL_RECIPES[3].prize, false) === null, 'a Well only from its game recipe')
+// The Gravity Well (§8.21): the six as one blueprint with a Well Core slot. Each Well Core in the slot is that recipe,
+// key and yield; anything else there is none of the six.
+check(B.WELL_FAMILY_SHELL.length === 116 && B.WELL_RECIPES.every((r) => encOf(B.wellFamilyFill(r.core)) === encOf(r.cells) && B.wellRecipeOf(B.wellFamilyFill(r.core)) === r), 'each Well Core in the slot is that Well\'s recipe')
+check([0, B.SINGULARITY_CORE, 42, 64, 81].every((b) => B.wellRecipeOf(B.wellFamilyFill(b)) === null), 'anything else in the slot, or none, is none of the six')
+check(hex(B.sha256(B.encodeArrangement(B.arrangementFrom(B.wellFamilyFill(B.SINGULARITY_CORE))))) === vec('well-8-singularity-core').encoding_sha256, 'a Singularity core in the slot is the arrangement of §11 that compiles nothing')
 const SAME = ['quarry-charge-mirrored-z', 'aurora-turned', 'swarm-pod-mirrored-x', 'quarry-charge-plus-mirrored-z']
 check(new Set(arrangements.filter((a) => !SAME.includes(a.name)).map((a) => a.lookup)).size === arrangements.length - SAME.length, 'every other lookup differs')
 check(B.readPrize(B.GAME_RECIPES[1].prize, true)?.count === 7 && B.readPrize(B.GAME_RECIPES[1].prize, false) === null, 'a tool prize only from a game recipe')
@@ -460,6 +465,17 @@ const out = {
     records: pool.map((r) => ({ id: r.id, pubkey: r.pubkey, created_at: r.created_at, title: r.tags.find((t) => t[0] === 'title')[1] })),
     order: ranked.map((r) => r.id),
     note: 'The reader\'s own record, then the follow, then strangers newest first; the stranger\'s older version and the muted creator are gone. Every remaining record is kept (§6.1).',
+  },
+  families: {
+    gravity_well: {
+      note: 'The Gravity Well (§8.21): the six Wells\' recipes as one blueprint, its middle cell a slot for any Well Core. `shell` is the 116 blocks round the slot, the same for all six. Each Well Core in the slot makes the arrangement of that Well\'s recipe in `arrangements`, with its key, lookup and yield; anything else in the slot, or none, is none of the six and compiles nothing. The slot has no key of its own.',
+      box: [5, 5, 5],
+      slot: B.WELL_SLOT,
+      slot_takes: B.WELL_SLOT_TAKES,
+      shell: B.WELL_FAMILY_SHELL,
+      fills: B.WELL_RECIPES.map((r) => ({ slot: r.core, recipe: r.name, encoding_sha256: hex(B.sha256(B.encodeArrangement(B.arrangementFrom(B.wellFamilyFill(r.core))))), key: vec(r.name).key, lookup: vec(r.name).lookup, yields: r.prize })),
+      no_fill: [0, B.SINGULARITY_CORE, 42].map((b) => ({ slot: b, recipe: null, encoding_sha256: hex(B.sha256(B.encodeArrangement(B.arrangementFrom(B.wellFamilyFill(b))))) })),
+    },
   },
 }
 process.stdout.write(JSON.stringify(out, null, 2) + '\n')
