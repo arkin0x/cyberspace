@@ -2443,6 +2443,50 @@
       "valid": true,
       "standing": true,
       "from_well": false
+    },
+    {
+      "name": "from another length",
+      "note": "A from tag with an extra element, [\"from\", \"well\", \"x\"]: the entry stands, placed from cores.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "from",
+            "well",
+            "x"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true,
+      "from_well": false
     }
   ]
 }

@@ -163,6 +163,7 @@ const entryCases = [
   ['from a Well, picked up', 'The same, its strength changed and then picked up: the from tag carried forward on both.', edit((e) => { e.created_at = T + 900; setTag('strength', '2')(e); e.tags.splice(5, 0, ['from', 'well'], ['status', 'out']) }), { ...BAG, created_at: T + 900 }],
   ['from twice', 'Two from tags: the entry stands, placed from cores.', edit((e) => e.tags.splice(5, 0, ['from', 'well'], ['from', 'well'])), BAG],
   ['from another value', 'A from tag with another value: the entry stands, placed from cores.', edit((e) => e.tags.splice(5, 0, ['from', 'cores'])), BAG],
+  ['from another length', 'A from tag with an extra element, ["from", "well", "x"]: the entry stands, placed from cores.', edit((e) => e.tags.splice(5, 0, ['from', 'well', 'x'])), BAG],
 ]
 const entries = entryCases.map(([name, note, entry, bag]) => {
   const r = W.checkEntry(entry, ROOM, bag)
@@ -173,7 +174,7 @@ check(ent['standing'].valid && ent['standing'].standing, 'standing entry')
 check(ent['picked up'].valid && !ent['picked up'].standing, 'picked up')
 check(ent['C in the twin'].valid && !ent['C in the next room'].valid, 'C checks')
 check(entries.filter((e) => !e.valid).length === 14, 'fourteen rejected entries')
-check(ent['from a Well'].from_well && ent['from a Well, picked up'].from_well && !ent['from a Well, picked up'].standing && !ent['from twice'].from_well && ent['from twice'].valid && !ent['from another value'].from_well && !ent['standing'].from_well, 'from a Well')
+check(ent['from a Well'].from_well && ent['from a Well, picked up'].from_well && !ent['from a Well, picked up'].standing && !ent['from twice'].from_well && ent['from twice'].valid && !ent['from another value'].from_well && ent['from another length'].valid && !ent['from another length'].from_well && !ent['standing'].from_well, 'from a Well')
 
 console.log(JSON.stringify({
   about: 'Test vectors for DECK-0010 §8.12, the gravity well. Not normative: where they disagree with the DECK, the DECK is right. Pulls are in g, the client\'s walking gravity; distances in gibsons; every number rounded to 9 decimal places.',
