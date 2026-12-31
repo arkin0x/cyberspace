@@ -81,7 +81,7 @@ const tierFacts = (t) => {
 }
 const constants = {
   record_kind: N.RECORD_KIND, entry_kind: N.ENTRY_KIND, public_tiers: N.PUBLIC_TIERS, tier_names: N.TIER_NAMES,
-  sign_room_height: N.SIGN_ROOM_HEIGHT, max_failed_proofs: N.MAX_FAILED, clock_slack_seconds: N.CLOCK_SLACK, face_reach_gibsons: N.FACE_REACH,
+  sign_room_height: N.SIGN_ROOM_HEIGHT, max_paid_failures: N.MAX_FAILED, stranger_limit: N.STRANGER_LIMIT, max_signs: N.MAX_SIGNS, alt_max_bytes: N.ALT_MAX_BYTES, clock_slack_seconds: N.CLOCK_SLACK, face_reach_gibsons: N.FACE_REACH,
   name_lookup_domain: Buffer.from(N.NAME_LOOKUP_DOMAIN).toString('ascii'), name_seed_domain: Buffer.from(N.NAME_SEED_DOMAIN).toString('ascii'),
   name_residue_domains: dom(N.NAME_DOMAINS), hop_residue_domains: dom(N.HOP_DOMAINS),
   samples: N.SAMPLES, residue_block: N.RESIDUE_BLOCK, prime_bits: N.PRIME_BITS, width_divisor: N.WIDTH_DIVISOR, grind_height: N.GRIND_HEIGHT,
@@ -111,7 +111,13 @@ const lookups = (() => {
   check(near.far.length === 2 && near.far.every((f) => f.tier === '20'), 'two far sides, both Lattice')
   const twin = N.tierRegion(AT, 20)
   check(N.nameLookup(20, twin.base) === here.here[0].d, 'the twin shares the base')
+  // At the top end of every axis, 10 gibsons from the last gibson: no far side, since nothing wraps.
+  const TOP = (1n << 85n) - 11n
+  const END = { x: TOP, y: TOP, z: TOP }
+  const end = N.nameLookupsAt(END)
+  check(end.far.length === 0, 'no far side beyond the end of an axis')
   return {
+    axis_end: { at: { ...decimal(END), plane: 0 }, far: end.far, note: 'Within 64 gibsons of the top end of every axis: there is no region beyond, so no far side.' },
     note: 'd = SHA256(CYBERSPACE_NAME_LOOKUP_V1 || u8(tier) || base), base being the region\'s low corner as a coordinate with plane bit 0, which a region and its twin share. A viewer at "at" asks for the three; within 64 gibsons of a face of a public-tier region it also asks for the region across that face.',
     at: { ...decimal(AT), plane: 0 },
     here: here.here.map((r) => ({ ...r, ...decimal(region(r.tier)) })),
@@ -234,7 +240,7 @@ const derived = [24, 30].map((h) => {
   return out
 })
 
-// ---------- 8. records: the checks of §8.19.12.5, before any proof ----------
+// ---------- 8. records: the checks of §8.19.12.6, before any proof ----------
 const record = (fn = () => {}, { created = T, content = DESC } = {}) => {
   const e = {
     kind: N.RECORD_KIND, pubkey: OWNER, created_at: created, content,
@@ -251,8 +257,8 @@ const NOW = T + 3600
 const unaligned = N.xyzToCoord(L20.x + 4096n, L20.y, L20.z, 0)
 const recordCases = [
   ['standing', 'The Lattice record with the real proof.', record()],
-  ['description edited', 'A new description, written later, placed carried forward: the description is not in the seed, so the same proof still verifies.', record(() => {}, { created: T + 600, content: 'New lights.' })],
-  ['title edited, old proof', 'A new title with the old proof: the record\'s shape is valid, and its proof fails (§8.19.12.6 then passes over it).', record(setTag('title', 'Straylight Point'), { created: T + 600 })],
+  ['description edited', 'A new description, written later, placed carried forward: the description is not in the seed, so the same proof still verifies, and its verdict key is the standing record\'s.', record(() => {}, { created: T + 600, content: 'New lights.' })],
+  ['title edited, old proof', 'A new title with the old proof: the record\'s shape is valid, and its proof fails (§8.19.12.7 then passes over it).', record(setTag('title', 'Straylight Point'), { created: T + 600 })],
   ['picked up', 'status out, the proof tags dropped: valid, and stands for nothing.', record((e) => { dropTag('proof')(e); dropTag('mn')(e); dropTag('mp')(e); e.tags.push(['status', 'out']) }, { created: T + 900 })],
   ['no alt', 'The alt tag is optional.', record(dropTag('alt'))],
   ['unknown tag', 'A reader ignores a tag it does not know.', record((e) => e.tags.push(['x-later', 'anything']))],
@@ -270,6 +276,8 @@ const recordCases = [
   ['empty title', 'The title is required.', record(setTag('title', ''))],
   ['title twice', 'Two title tags.', record((e) => e.tags.push(['title', TITLE]))],
   ['description of 281 characters', 'One code point too many.', record(() => {}, { content: 'y'.repeat(281) })],
+  ['alt of 281 bytes', 'The alt is at most 280 bytes of UTF-8.', record(setTag('alt', 'z'.repeat(281)))],
+  ['alt with a line feed', 'The alt is one line, with no control character.', record(setTag('alt', 'A Cyberspace\nregion name'))],
   ['placed after created_at', 'placed one second after the record\'s created_at.', record(setTag('placed', String(T + 1)))],
   ['placed with a leading zero', 'placed is a decimal with no leading zeros.', record(setTag('placed', '0' + String(T)))],
   ['too far ahead', 'created_at 301 seconds after the reader\'s clock.', record(setTag('placed', String(NOW + 301)), { created: NOW + 301 })],
@@ -278,43 +286,53 @@ const recordCases = [
 ]
 const records = recordCases.map(([name, note, e]) => {
   const r = N.checkRecord(e, NOW)
-  return { name, note, event: e, valid: r.ok, ...(r.ok ? { standing: r.standing } : { reason: r.reason }) }
+  return { name, note, event: e, verdict_key: N.verdictKey(e), valid: r.ok, ...(r.ok ? { standing: r.standing } : { reason: r.reason }) }
 })
 const rec = Object.fromEntries(records.map((r) => [r.name, r]))
 check(records.filter((r) => r.valid).length === 6, 'six valid records')
-check(records.filter((r) => !r.valid).length === 19, 'nineteen invalid records')
+check(records.filter((r) => !r.valid).length === 21, 'twenty-one invalid records')
+check(rec['standing'].verdict_key === rec['description edited'].verdict_key && rec['standing'].verdict_key === rec['no alt'].verdict_key &&
+  rec['standing'].verdict_key !== rec['title edited, old proof'].verdict_key, 'verdict keys')
 log('verifying the edited records ...')
-const verdicts = new Map()                                            // a reader caches verdicts by event id
-const proofOk = (e) => { if (!verdicts.has(e.id)) verdicts.set(e.id, N.verifyRecord(e).ok); return verdicts.get(e.id) }
+const cache = N.verdictCache()                                        // a reader caches verdicts by verdict key
+const proofOk = (e) => cache.of(e).ok
 check(proofOk(rec['standing'].event) && proofOk(rec['description edited'].event) && !proofOk(rec['title edited, old proof'].event), 'edits and proofs')
+check(cache.size() === 2, 'the description edit reused the standing record\'s verdict')
 rec['standing'].proof = 'accept'; rec['description edited'].proof = 'accept'; rec['title edited, old proof'].proof = 'reject'
+rec['title edited, old proof'].first_failure = cache.of(rec['title edited, old proof'].event).failure
 
 // ---------- 9. which name a viewer sees ----------
-// Stand-in records: each carries a proof verdict instead of a real proof, since each real one costs a
-// few minutes. Their proof tags are stand-ins.
+// Stand-in records: each carries its proof's verdict (ok, or the step that fails) and whether its
+// signature verifies, instead of a real proof and signature, since each real proof costs minutes. Their
+// proof tags are stand-ins.
 const A = 'a'.repeat(64), B = 'b'.repeat(64), Cc = 'c'.repeat(64), D = 'd'.repeat(64), V = 'f'.repeat(64)
-const D20 = N.nameLookup(20, L20.base)
-const stand = (owner, placed, title, { created = placed, ok = true, out = false } = {}) => {
+const D20 = N.nameLookup(20, L20.base), D30 = N.nameLookup(30, L30.base)
+const stand = (owner, placed, title, { created = placed, verdict = 'ok', out = false, sig = true, tier = 20, extra = [] } = {}) => {
+  const R = tier === 30 ? L30 : L20
   const e = {
     kind: N.RECORD_KIND, pubkey: owner, created_at: created, content: '',
-    tags: [['d', D20], ['version', '1'], ['tier', '20'], ['base', L20.base], ['title', title], ['placed', String(placed)],
-      ...(out ? [['status', 'out']] : [['proof', 'stand-in'], ['mn', 'stand-in'], ['mp', 'stand-in']])],
+    tags: [['d', tier === 30 ? D30 : D20], ['version', '1'], ['tier', String(tier)], ['base', R.base], ['title', title], ['placed', String(placed)],
+      ...(out ? [['status', 'out']] : [['proof', 'stand-in'], ['mn', 'stand-in'], ['mp', 'stand-in']]), ...extra],
   }
-  e.id = N.eventId(e); e.proof_ok = ok
+  e.id = N.eventId(e); e.verdict = verdict; e.sig_ok = sig
   return e
 }
+const verdictOf = (e) => (e.verdict === 'ok' ? { ok: true, failure: null } : { ok: false, failure: { step: e.verdict } })
+const sigOk = (e) => e.sig_ok
 const std = () => [stand(A, T, 'Alpha Reach'), stand(B, T + 100, 'Bravo Span'), stand(Cc, T + 200, 'Charlie Field')]
 const orderCases = [
   ['a stranger sees the earliest', 'Three strangers\' records, every proof good: the earliest placed is seen.', std(), { viewer: V }],
-  ['the earliest fails its proof', 'A\'s proof fails, so the reader tries the next in order and sees B.', [stand(A, T, 'Alpha Reach', { ok: false }), ...std().slice(1)], { viewer: V }],
-  ['every proof fails', 'Nothing verifies: no name.', std().map((e) => stand(e.pubkey, Number(e.tags[5][1]), 'x', { ok: false })), { viewer: V }],
+  ['the earliest fails its proof', 'A\'s proof fails at a residue, so the reader tries the next in order and sees B.', [stand(A, T, 'Alpha Reach', { verdict: 'residue' }), ...std().slice(1)], { viewer: V }],
+  ['every proof fails', 'Nothing verifies: no name.', std().map((e) => stand(e.pubkey, Number(e.tags[5][1]), 'x', { verdict: 'price' })), { viewer: V }],
   ['your own first', 'The viewer\'s own record, the latest placed, is seen by its owner.', [...std(), stand(V, T + 300, 'Mine')], { viewer: V }],
   ['a follow before an earlier stranger', 'The viewer follows C: C\'s later record comes before the strangers\'.', std(), { viewer: V, follows: [Cc] }],
-  ['a follow whose proof fails', 'The viewer follows C, whose proof fails: the strangers follow in order and A is seen.', [...std().slice(0, 2), stand(Cc, T + 200, 'Charlie Field', { ok: false })], { viewer: V, follows: [Cc] }],
+  ['a follow whose proof fails', 'The viewer follows C, whose proof fails: the strangers follow in order and A is seen.', [...std().slice(0, 2), stand(Cc, T + 200, 'Charlie Field', { verdict: 'path' })], { viewer: V, follows: [Cc] }],
   ['a muted owner', 'The viewer muted A: B is seen.', std(), { viewer: V, mutedOwners: [A] }],
   ['a muted record', 'The viewer muted A\'s record of this region with the marker tag: B is seen.', std(), { viewer: V, mutedRecords: [A] }],
   ['set aside', 'The viewer set A aside for this visit: B is seen.', std(), { viewer: V, setAside: [A] }],
   ['the newest record of an owner wins', 'A\'s newer record is picked up, which replaces its standing one: B is seen.', [...std(), stand(A, T, 'Alpha Reach', { created: T + 500, out: true })], { viewer: V }],
+  ['a newer record with a bad signature', 'A newer record claiming to be A\'s, picked up, whose signature fails: it is dropped at step 1, so A\'s older record stands and A is seen.', [...std(), stand(A, T, 'Alpha Reach', { created: T + 500, out: true, sig: false })], { viewer: V }],
+  ['a newer malformed record', 'A\'s newer record is signed but malformed (tier 16): it is A\'s newest, so A has no name here and B is seen. A reader never falls back to an older record.', [...std(), (() => { const e = stand(A, T, 'Alpha Reach', { created: T + 500 }); e.tags = e.tags.map((t) => (t[0] === 'tier' ? ['tier', '16'] : t)); e.id = N.eventId(e); return e })()], { viewer: V }],
   ['an edit keeps its place', 'A edited its description later, placed carried forward: A is still first.', [stand(A, T, 'Alpha Reach', { created: T + 900 }), ...std().slice(1)], { viewer: V }],
   ['placing again starts over', 'A placed again (a new placed): A goes behind B and C.', [stand(A, T + 1000, 'Alpha Reach Again'), ...std().slice(1)], { viewer: V }],
   ['a backdated placed', 'D wrote a placed before everyone else\'s in a newer record. Nothing can tell; it is first. The remedy is a mute.', [...std(), stand(D, T - 1000, 'Delta Was Here', { created: T + 3000 })], { viewer: V }],
@@ -323,7 +341,7 @@ const orderCases = [
 const view = (v) => ({ viewer: v.viewer, follows: new Set(v.follows ?? []), mutedOwners: new Set(v.mutedOwners ?? []), mutedRecords: new Set(v.mutedRecords ?? []), setAside: new Set(v.setAside ?? []) })
 const titleOf = (e) => e?.tags.find((t) => t[0] === 'title')[1] ?? null
 const order = orderCases.map(([name, note, recs, v]) => {
-  const r = N.whichName(recs, view(v), NOW, (e) => e.proof_ok)
+  const r = N.whichName(recs, view(v), NOW, verdictOf, { sigOk })
   return { name, note, viewer: v, records: recs, seen: r.seen ? { owner: r.seen.pubkey, title: titleOf(r.seen) } : null, order: r.order, tried: r.tried }
 })
 const ord = Object.fromEntries(order.map((o) => [o.name, o]))
@@ -335,33 +353,45 @@ check(ord['a follow before an earlier stranger'].seen.owner === Cc, 'follow')
 check(ord['a follow whose proof fails'].seen.owner === A, 'failed follow')
 check(ord['a muted owner'].seen.owner === B && ord['a muted record'].seen.owner === B && ord['set aside'].seen.owner === B, 'left out')
 check(ord['the newest record of an owner wins'].seen.owner === B, 'newest per author')
+check(ord['a newer record with a bad signature'].seen.owner === A, 'a forged newer record does not hide the owner\'s')
+check(ord['a newer malformed record'].seen.owner === B, 'no fallback to an older record')
 check(ord['an edit keeps its place'].seen.owner === A, 'edit')
 check(ord['placing again starts over'].seen.owner === B, 'placing again')
 check(ord['a backdated placed'].seen.owner === D, 'backdating')
 check(ord['a tie on placed'].seen.owner === A, 'tie')
-// The cap: 70 strangers whose proofs all fail, each placed before the next. The reader stops after 64
-// failures. A followed owner's good record, placed last, is tried first and seen.
+
+// The cap, on a Sector, whose cap is 64 paid failures. Owner i is pk(i).
 const pk = (i) => i.toString(16).padStart(64, '0')
-const crowd = Array.from({ length: 70 }, (_, i) => stand(pk(i + 1), T + i, `Junk ${i + 1}`, { ok: false }))
-const late = stand(pk(71), T + 100, 'Late But Real')
-const capNone = N.whichName([...crowd, late], view({ viewer: V }), NOW, (e) => e.proof_ok)
-const capFollow = N.whichName([...crowd, late], view({ viewer: V, follows: [pk(71)] }), NOW, (e) => e.proof_ok)
-check(capNone.seen === null && capNone.failed === 64 && capNone.tried.length === 64, 'stop after 64 failures')
-check(capFollow.seen.pubkey === pk(71) && capFollow.tried.length === 1, 'a follow is tried first')
+const junk30 = (n, from, verdict) => Array.from({ length: n }, (_, i) => stand(pk(from + i), T + from + i, `Junk ${from + i}`, { verdict, tier: 30 }))
+const good30 = stand(pk(999), T + 3000, 'Late But Real', { tier: 30 })
+const paid = [...junk30(70, 1, 'residue'), good30]
+const cheap = [...junk30(150, 1, 'form'), ...junk30(150, 151, 'price'), ...junk30(63, 301, 'path'), good30]
+const capPaid = N.whichName(paid, view({ viewer: V }), NOW, verdictOf)
+const capCheap = N.whichName(cheap, view({ viewer: V }), NOW, verdictOf)
+const capFollow = N.whichName(paid, view({ viewer: V, follows: [pk(999)] }), NOW, verdictOf)
+check(capPaid.seen === null && capPaid.failed === 64 && capPaid.tried.length === 64, 'stop after 64 paid failures')
+check(capCheap.seen?.pubkey === pk(999) && capCheap.failed === 63 && capCheap.tried.length === 364, 'form and price failures never count')
+check(capFollow.seen.pubkey === pk(999) && capFollow.tried.length === 1, 'a follow is tried first')
+check(capPaid.failedOwners.length === 64, 'failing owners offered for muting')
 const cap = {
-  note: 'Seventy strangers\' records, record i placed at T + i - 1 and its proof failing, and one good record placed at T + 100 by owner 71. The reader tries records in order and stops after 64 have failed.',
+  note: 'Sector records (tier 30, cap 64 paid failures), each placed before the next, as stand-ins with verdicts. A failure counts only when the record paid the price and then failed a residue or a path; form and price failures cost the reader microseconds and never count. Owner i is the 64-hex number i; the good record is owner 999\'s, placed last.',
   cases: [
-    { name: 'a stranger viewer', follows: [], tried: capNone.tried.length, failed: capNone.failed, seen: null, note: 'The 64 earliest fail; the reader stops before reaching records 65 to 71, so it shows no name. The remedy is mutes, or follows.' },
-    { name: 'following owner 71', follows: [pk(71)], tried: capFollow.tried.length, failed: capFollow.failed, seen: titleOf(capFollow.seen), note: 'A follow ranks before every stranger, so its record is tried first and seen.' },
+    { name: '70 paid failures ahead', follows: [], records: paid.length, tried: capPaid.tried.length, failed: capPaid.failed, seen: null, failed_owners: capPaid.failedOwners.length, note: 'The reader stops after 64 paid failures and shows no name. It MAY offer the 64 failing owners for muting.' },
+    { name: '300 cheap failures and 63 paid ones ahead', follows: [], records: cheap.length, tried: capCheap.tried.length, failed: capCheap.failed, seen: titleOf(capCheap.seen), note: '150 form failures and 150 price failures do not count; with 63 paid failures the reader still reaches the good record.' },
+    { name: 'following the good record\'s owner', follows: [pk(999)], records: paid.length, tried: capFollow.tried.length, failed: capFollow.failed, seen: titleOf(capFollow.seen), note: 'A follow ranks before every stranger, so its record is tried first and seen.' },
   ],
+}
+const fetches = {
+  note: 'The queries a reader at "at" makes when it follows two owners: its own and its follows\' records first, with an authors filter, then strangers\' records, one query for each region, at most 256 each.',
+  viewer: V, follows: [A, B], ...N.nameQueries(N.nameLookupsAt(AT), V, [A, B]),
 }
 
 // ---------- 10. signs: the placed Marker of a public tier ----------
 const GRID = { x: (AT.x >> 12n) << 12n, y: (AT.y >> 12n) << 12n, z: (AT.z >> 12n) << 12n }
 const C_AT = N.xyzToCoord(AT.x, AT.y, AT.z, 0)
 const BAG = { pubkey: OWNER, created_at: T }
-const sign = (fn = () => {}) => {
-  const e = { kind: N.ENTRY_KIND, pubkey: OWNER, created_at: T, content: DESC, tags: [['version', '1'], ['tier', '20'], ['C', C_AT], ['title', TITLE], ['placed', String(T)], ['-']] }
+const sign = (fn = () => {}, owner = OWNER) => {
+  const e = { kind: N.ENTRY_KIND, pubkey: owner, created_at: T, content: DESC, tags: [['version', '1'], ['tier', '20'], ['C', C_AT], ['title', TITLE], ['placed', String(T)], ['-']] }
   fn(e); e.id = N.eventId(e); return e
 }
 const signCases = [
@@ -386,37 +416,59 @@ check(M.keepForOwner([gridMarker, sign()], AT, BAG, 12).id === gridMarker.id, 'a
 const earlier = sign(setTag('placed', String(T - 50)))
 check(N.keepSign([sign(), earlier], AT, BAG, 20).id === earlier.id, 'two Lattice signs in one bag: the earliest is kept')
 const R = rec['standing'].event
+const muteView = (o) => ({ mutedOwners: new Set(o.mutedOwners ?? []), mutedRecords: new Map(Object.entries(o.mutedRecords ?? {}).map(([d, owners]) => [d, new Set(owners)])) })
 const draw = [
-  ['drawn', 'The owner\'s Lattice record is standing, verifies and carries the same placed: the sign is drawn with the record\'s title.', sign(), [R]],
-  ['drawn with the record\'s title', 'The sign\'s own title differs from the record\'s (an edit half done): the record\'s title is shown.', sign(setTag('title', 'Old Name')), [R]],
-  ['placed differs', 'A sign left from an earlier placement: its placed is not the record\'s, so it is not drawn.', sign(setTag('placed', String(T - 50))), [R]],
-  ['record picked up', 'The owner\'s newest record is picked up.', sign(), [R, rec['picked up'].event]],
-  ['no record', 'No record of the owner for that region.', sign(), []],
-  ['record fails its proof', 'The record\'s title was edited without a new proof.', sign(), [rec['title edited, old proof'].event]],
-].map(([name, note, s, recs]) => ({ name, note, sign: s, records: recs.map((r) => r.id), ...N.drawSign(s, recs, NOW, proofOk) }))
-check(draw[0].draw && draw[1].draw && draw[1].title === TITLE && !draw[2].draw && !draw[3].draw && !draw[4].draw && !draw[5].draw, 'drawing signs')
+  ['drawn', 'The owner\'s Lattice record is standing, verifies and carries the same placed: the sign is drawn with the record\'s title.', sign(), [R], {}],
+  ['drawn with the record\'s title', 'The sign\'s own title differs from the record\'s (an edit half done): the record\'s title is shown.', sign(setTag('title', 'Old Name')), [R], {}],
+  ['placed differs', 'A sign left from an earlier placement: its placed is not the record\'s, so it is not drawn.', sign(setTag('placed', String(T - 50))), [R], {}],
+  ['record picked up', 'The owner\'s newest record is picked up.', sign(), [R, rec['picked up'].event], {}],
+  ['no record', 'No record of the owner for that region.', sign(), [], {}],
+  ['record fails its proof', 'The record\'s title was edited without a new proof.', sign(), [rec['title edited, old proof'].event], {}],
+  ['owner muted', 'The viewer muted the owner: the sign is not drawn, whatever its record.', sign(), [R], { mutedOwners: [OWNER] }],
+  ['record muted', 'The viewer muted the owner\'s record of this Lattice with the marker tag: its sign is not drawn either.', sign(), [R], { mutedRecords: { [D20]: [OWNER] } }],
+].map(([name, note, s, recs, mv]) => ({ name, note, sign: s, records: recs.map((r) => r.id), mutes: mv, ...N.drawSign(s, recs, NOW, cache.of, muteView(mv)) }))
+check(draw[0].draw && draw[1].draw && draw[1].title === TITLE && !draw[2].draw && !draw[3].draw && !draw[4].draw && !draw[5].draw && !draw[6].draw && !draw[7].draw, 'drawing signs')
+check(cache.size() === 2, 'signs reuse the verdict cache')
+// The bound: seventy strangers' Lattice signs in one Grid, plus one by a followed owner in the newest bag.
+// The follow's is checked first; 64 are checked in all. Their records are stand-ins whose proofs pass.
+const many = Array.from({ length: 70 }, (_, i) => ({ sign: sign(() => {}, pk(i + 1)), bag: { created_at: T + i, id: pk(i + 1) } }))
+const followed = { sign: sign(() => {}, pk(500)), bag: { created_at: T + 999, id: pk(500) } }
+const signRecords = [...many, followed].map(({ sign: s }) => stand(s.pubkey, T, `Name ${parseInt(s.pubkey, 16)}`))
+const bound = N.drawSigns([...many, followed], signRecords, NOW, verdictOf, { viewer: V, follows: new Set([pk(500)]) })
+check(bound.checked === 64 && bound.drawn.length === 64 && bound.drawn[0].owner === pk(500), 'at most 64 signs, follows first')
+const sign_bound = {
+  note: 'Seventy strangers\' Lattice signs in one Grid, bag i written at T + i - 1, and a followed owner\'s (owner 500) in the newest bag; every record\'s proof passes (stand-ins). A reader checks at most 64 signs of one tier in a Grid: the follow\'s first, then the strangers\' oldest bag first.',
+  checked: bound.checked, drawn: bound.drawn.length, first_drawn: bound.drawn[0].owner, last_drawn: bound.drawn[bound.drawn.length - 1].owner,
+}
 
 // ---------- 11. the mute, and the size bound ----------
 const mute = { note: 'The private mute item for one owner\'s record of the Lattice, beside the sealed tiers\' marker tags.', tag: N.muteTag(OWNER, D20), private_items_plaintext: JSON.stringify([N.muteTag(OWNER, D20)]) }
 const worst = (() => {
-  const t = 30, R30 = region(30), g = N.nameGeometry(t, R30.base)
+  const R30 = region(30), g = N.nameGeometry(30, R30.base)
   const e = {
     id: 'f'.repeat(64), pubkey: 'f'.repeat(64), created_at: 9999999999, kind: N.RECORD_KIND,
     tags: [['d', 'f'.repeat(64)], ['version', '1'], ['tier', '30'], ['base', 'f'.repeat(64)], ['title', '😀'.repeat(32)], ['placed', '9999999999'],
       ['proof', 'f'.repeat(64)], ['mn', 'f'.repeat(16)], ['mp', 'f'.repeat(N.mpLength(g.depth))], ['alt', '"'.repeat(280)]],
     content: '😀'.repeat(280), sig: 'f'.repeat(128),
   }
-  const bytes = Buffer.byteLength(JSON.stringify(e))
-  const free = 32 + 280                                                // characters of free text that can be 4-byte
+  const real = { ...e, created_at: NOW, tags: e.tags.map((t) => (t[0] === 'd' ? ['d', N.nameLookup(30, R30.base)] : t[0] === 'base' ? ['base', R30.base] : t[0] === 'placed' ? ['placed', String(NOW)] : t)) }
+  check(N.checkRecord(real, NOW).ok, 'the worst record keeps every rule')
+  const json = Buffer.byteLength(JSON.stringify(e))
+  const message = json + Buffer.byteLength('["EVENT",]')
+  // A relay that escapes more than NIP-01: each 4-byte character as a pair of \u escapes (12 bytes, 8 more),
+  // and each alt byte as a 6-byte \u escape (the alt's 280 quotation marks are 560 bytes in NIP-01's JSON).
+  const escaped = json + 8 * (32 + 280) + (6 * 280 - 2 * 280)
   return {
-    note: 'The longest standing Sector record: every value at its longest, the title and description of 4-byte characters, an alt of 280 quotation marks (each escaped to 2 bytes), and a signature. A relay that writes a 4-byte character as a pair of \\u escapes counts 8 bytes more for each of the 312 characters of title and description.',
-    nip01_bytes: bytes, escaped_relay_bytes: bytes + 8 * free, mp_length: N.mpLength(g.depth), relay_cap_bytes: 36864,
+    note: 'The longest valid standing Sector record as a full event in JSON (id, pubkey, created_at, kind, tags, content and sig): every value at its longest, the title and description of 4-byte characters, and an alt of 280 quotation marks, each escaped to 2 bytes. A relay that writes a 4-byte character as a pair of \\u escapes and every alt character as a 6-byte escape counts more. An EVENT message, ["EVENT",<event>], adds 10 bytes.',
+    event_json_bytes: json, event_message_bytes: message, escaped_relay_bytes: escaped, escaped_event_message_bytes: escaped + (message - json), mp_length: N.mpLength(g.depth), relay_cap_bytes: 36864,
   }
 })()
-check(worst.escaped_relay_bytes < 36864 && 36864 - worst.escaped_relay_bytes < 4096, 'the cap is the next multiple of 4,096 above the worst record')
+check(worst.escaped_event_message_bytes < 36864 && 36864 - worst.escaped_event_message_bytes < 4096, 'the cap is the next multiple of 4,096 above the worst record')
+// An alt of 280 quotation marks keeps the alt rules.
+check(N.altProblem('"'.repeat(280)) === null, 'the worst alt is a valid alt')
 
 console.log(JSON.stringify({
   about: 'Test vectors for DECK-0010 §8.19.12, public name records (kind 33346) for the Lattice (h20), Nexus (h24) and Sector (h30) tiers. Not normative: where they disagree with the DECK, the DECK is right. Signatures are left out; ids are NIP-01 ids of the unsigned events. Primes, residues, bases, budgets and prices are decimal strings.',
-  constants, hop_crosscheck, lookups, seeds, proof_h20, checks_h20, verifier, derived, records, order, cap, signs, draw, mute, size_bound: worst,
+  constants, hop_crosscheck, lookups, seeds, proof_h20, checks_h20, verifier, derived, records, order, cap, fetches, signs, draw, sign_bound, mute, size_bound: worst,
 }, null, 2))
 log('done')

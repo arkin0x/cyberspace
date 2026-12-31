@@ -28,7 +28,12 @@ export const ENTRY_KIND = M.ENTRY_KIND           // 3346: the Marker entry, and 
 export const PUBLIC_TIERS = ['20', '24', '30']
 export const TIER_NAMES = { 20: 'Lattice', 24: 'Nexus', 30: 'Sector' }   // arkinox, 2026-12-30
 export const SIGN_ROOM_HEIGHT = 12               // a sign stands in its owner's bag of the Grid
-export const MAX_FAILED = 64                     // failed proofs a reader tries in one region before it stops
+// Paid failures (records that pass the form and the price, then fail a residue or a path) a reader
+// tries in one region before it stops: each costs it about one sample, and its author the whole price.
+export const MAX_FAILED = { 20: 4096, 24: 256, 30: 64 }
+export const STRANGER_LIMIT = 256                // strangers' records a reader fetches for one region
+export const MAX_SIGNS = 64                      // signs a reader checks in one Grid, for each tier
+export const ALT_MAX_BYTES = 280
 export const CLOCK_SLACK = 300                   // a record at most 300 s ahead of the reader's clock
 export const FACE_REACH = 64                     // gibsons from a face within which the far side is asked for
 
@@ -389,7 +394,8 @@ export function nameGeometry(tier, baseHex) {
   return { roots, heights, m, depth: merkleDepth(m), A: price(heights) }
 }
 // The lookups where a viewer stands: one per public tier, and the far side of every face of those
-// regions within FACE_REACH gibsons (§8.19.12.7). at: { x, y, z } bigint.
+// regions within FACE_REACH gibsons (§8.19.12.2). At either end of an axis there is no region beyond, so
+// no far side: nothing wraps. at: { x, y, z } bigint.
 export function nameLookupsAt(at) {
   const here = PUBLIC_TIERS.map((t) => { const r = tierRegion(at, t); return { tier: t, name: TIER_NAMES[t], base: r.base, d: nameLookup(t, r.base) } })
   const far = []
@@ -399,7 +405,8 @@ export function nameLookupsAt(at) {
       const off = at[ax] - r[ax]
       const step = off < BigInt(FACE_REACH) ? -side : off >= side - BigInt(FACE_REACH) ? side : 0n
       if (step === 0n) continue
-      const n = { x: r.x, y: r.y, z: r.z }; n[ax] = (n[ax] + step) & AXIS_MASK
+      const n = { x: r.x, y: r.y, z: r.z }; n[ax] = n[ax] + step
+      if (n[ax] < 0n || n[ax] > AXIS_MASK) continue
       const base = xyzToCoord(n.x, n.y, n.z, 0)
       far.push({ tier: t, axis: ax, toward: step > 0n ? '+' : '-', base, d: nameLookup(t, base) })
     }
@@ -415,7 +422,7 @@ export const verifyName = (pubkey, tier, baseHex, title, tags) => {
   return verify(NAME_DOMAINS, nameSeed(pubkey, tier, baseHex, title), g.roots, g.heights, tags)
 }
 
-// ---------- the record (§8.19.12.3, §8.19.12.5) ----------
+// ---------- the record (§8.19.12.3, §8.19.12.6) ----------
 
 const SECONDS = /^(0|[1-9][0-9]*)$/
 const HEX64 = /^[0-9a-f]{64}$/
@@ -424,8 +431,17 @@ const val = (e, name) => e.tags.find((t) => t[0] === name)?.[1]
 // NIP-01's id of an event: SHA-256 of [0, pubkey, created_at, kind, tags, content].
 export const eventId = (e) => hex(sha256(enc.encode(JSON.stringify([0, e.pubkey, e.created_at, e.kind, e.tags, e.content]))))
 
-// The checks of §8.19.12.5, steps 2 and 3 (step 1, the signature, is the caller's): the record's shape,
-// before any proof. now: the reader's clock in seconds. Returns { ok, standing } or { ok: false, reason }.
+// The alt tag's text: at most 280 bytes of UTF-8 on one line, with no control character and neither
+// U+2028 nor U+2029 (§8.19.12.3).
+export function altProblem(a) {
+  if (enc.encode(a).length > ALT_MAX_BYTES) return 'alt too long'
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u.test(a)) return 'alt holds a control character'
+  return null
+}
+
+// Step 3 of §8.19.12.6, the record's shape, and step 4, the clock. Step 1, the signature, is the
+// caller's, and step 2, keeping each owner's newest, is whichName's. now: the reader's clock in seconds.
+// Returns { ok, standing } or { ok: false, reason }.
 export function checkRecord(e, now) {
   if (e.kind !== RECORD_KIND) return { ok: false, reason: 'kind' }
   const once = (name) => {
@@ -438,6 +454,12 @@ export function checkRecord(e, now) {
   const status = e.tags.filter((t) => t[0] === 'status')
   if (status.length > 1) return { ok: false, reason: 'status twice' }
   if (status.length === 1 && (status[0].length !== 2 || status[0][1] !== 'out')) return { ok: false, reason: 'status malformed' }
+  const alts = e.tags.filter((t) => t[0] === 'alt')
+  if (alts.length > 1) return { ok: false, reason: 'alt twice' }
+  if (alts.length === 1) {
+    if (alts[0].length !== 2 || typeof alts[0][1] !== 'string') return { ok: false, reason: 'alt malformed' }
+    const ap = altProblem(alts[0][1]); if (ap) return { ok: false, reason: ap }
+  }
   const standing = status.length === 0
   if (standing) for (const name of ['proof', 'mn', 'mp']) { const p = once(name); if (p) return { ok: false, reason: p } }
   if (val(e, 'version') !== '1') return { ok: false, reason: 'unknown version' }
@@ -460,35 +482,69 @@ export function checkRecord(e, now) {
   return { ok: true, standing }
 }
 export const recordProof = (e) => ({ proof: val(e, 'proof'), mn: val(e, 'mn'), mp: val(e, 'mp') })
-export const verifyRecord = (e) => verifyName(e.pubkey, val(e, 'tier'), val(e, 'base'), val(e, 'title'), recordProof(e))
 
-// Which name a viewer sees for one region (§8.19.12.6). records: the records found under its d, every
-// author's newest (a relay keeps only the newest per author anyway). view: { viewer, follows, mutedOwners,
-// mutedRecords (owners muted for this d with the marker tag), setAside }. proofOk(record): the verdict of
-// Level 1, which a reader caches by event id. Returns { seen, order, tried, failed }.
-export function whichName(records, view, now, proofOk = verifyRecord) {
-  const follows = view.follows ?? new Set()
-  const rank = (pk) => (pk === view.viewer ? 0 : follows.has(pk) ? 1 : 2)
+// A proof's verdict depends on these values alone, so a reader keeps verdicts under this key: an edit of
+// the description, placed or alt, or a new created_at, reuses the verdict (§8.19.12.6).
+export const verdictKey = (e) =>
+  hex(sha256(enc.encode(JSON.stringify([e.pubkey, val(e, 'tier'), val(e, 'base'), val(e, 'title'), val(e, 'proof') ?? null, val(e, 'mn') ?? null, val(e, 'mp') ?? null]))))
+// Level 1 of one record: { ok, failure }.
+export const verifyRecord = (e) => verifyName(e.pubkey, val(e, 'tier'), val(e, 'base'), val(e, 'title'), recordProof(e))
+// A cache of verdicts by verdictKey, as a reader keeps it. verify: (record) => { ok, failure }.
+export function verdictCache(verify = verifyRecord) {
+  const cache = new Map()
+  const of = (e) => { const k = verdictKey(e); if (!cache.has(k)) cache.set(k, verify(e)); return cache.get(k) }
+  return { of, size: () => cache.size }
+}
+// A failure counts toward MAX_FAILED only once the record paid the price: a form or price failure costs
+// the reader microseconds, so it never counts.
+export const paidFailure = (v) => !v.ok && (v.failure?.step === 'residue' || v.failure?.step === 'path')
+
+// The queries a reader makes for the names where its user stands (§8.19.12.2): its own and its follows'
+// records first, with an authors filter, then strangers', at most STRANGER_LIMIT for each region.
+export function nameQueries(lookups, viewer, follows = []) {
+  const ds = lookups.query['#d']
+  return {
+    known: { kinds: [RECORD_KIND], '#d': ds, authors: [viewer, ...follows] },
+    strangers: ds.map((d) => ({ kinds: [RECORD_KIND], '#d': [d], limit: STRANGER_LIMIT })),
+  }
+}
+
+// Each owner's newest record among those whose signature verifies (§8.19.12.6, steps 1 and 2): by
+// created_at, then the lower id, as NIP-01 keeps addressable events. sigOk(record) is the caller's.
+export function newestPerOwner(records, sigOk = () => true) {
   const newest = new Map()
   for (const r of records) {
+    if (!sigOk(r)) continue
     const prev = newest.get(r.pubkey)
     if (!prev || r.created_at > prev.created_at || (r.created_at === prev.created_at && r.id < prev.id)) newest.set(r.pubkey, r)
   }
-  const order = [...newest.values()]
-    .filter((r) => !view.mutedOwners?.has(r.pubkey) && !view.mutedRecords?.has(r.pubkey) && !view.setAside?.has(r.pubkey))
+  return newest
+}
+
+// Which name a viewer sees for one region (§8.19.12.7). records: the records the reader holds under its
+// d. view: { viewer, follows, mutedOwners, mutedRecords (owners muted for this d with the marker tag),
+// setAside }. verdictOf(record) gives Level 1's { ok, failure }, from a cache. Returns { seen, order,
+// tried, failed, failedOwners }, failedOwners being the owners whose paid proofs failed, which a client
+// MAY offer its user to mute.
+export function whichName(records, view, now, verdictOf = verifyRecord, { sigOk = () => true } = {}) {
+  const follows = view.follows ?? new Set()
+  const rank = (pk) => (pk === view.viewer ? 0 : follows.has(pk) ? 1 : 2)
+  const order = [...newestPerOwner(records, sigOk).values()]
     .filter((r) => { const c = checkRecord(r, now); return c.ok && c.standing })
+    .filter((r) => !view.mutedOwners?.has(r.pubkey) && !view.mutedRecords?.has(r.pubkey) && !view.setAside?.has(r.pubkey))
     .sort((a, b) => rank(a.pubkey) - rank(b.pubkey) || Number(val(a, 'placed')) - Number(val(b, 'placed')) ||
       (a.pubkey < b.pubkey ? -1 : a.pubkey > b.pubkey ? 1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   let failed = 0
-  const tried = []
+  const tried = [], failedOwners = []
+  const out = (seen) => ({ seen, order: order.map((x) => x.pubkey), tried, failed, failedOwners })
   for (const r of order) {
-    if (failed >= MAX_FAILED) break
-    const ok = proofOk(r)
-    tried.push({ owner: r.pubkey, ok })
-    if (ok) return { seen: r, order: order.map((x) => x.pubkey), tried, failed }
-    failed++
+    if (failed >= MAX_FAILED[val(r, 'tier')]) break
+    const v = verdictOf(r)
+    tried.push({ owner: r.pubkey, ok: v.ok, step: v.failure?.step ?? null })
+    if (v.ok) return out(r)
+    if (paidFailure(v)) { failed++; failedOwners.push(r.pubkey) }
   }
-  return { seen: null, order: order.map((x) => x.pubkey), tried, failed }
+  return out(null)
 }
 
 // ---------- the sign (§8.19.12.4) ----------
@@ -505,25 +561,6 @@ export function checkSign(entry, at, bag, bagHeight) {
   const r = M.checkEntry(asGrid, at, bag, SIGN_ROOM_HEIGHT)
   return r.ok ? { ...r, tier: tiers[0][1] } : r
 }
-// Whether a reader draws a valid standing sign: its owner's newest record for the region of its tier that
-// holds its C is valid, standing and verified, and carries the same placed. Shows the record's title.
-export function drawSign(sign, records, now, proofOk = verifyRecord) {
-  const tier = val(sign, 'tier'), c = coordToXyz(val(sign, 'C'))
-  const d = nameLookup(tier, tierRegion(c, tier).base)
-  const mine = records.filter((r) => r.pubkey === sign.pubkey && val(r, 'd') === d)
-    .sort((a, b) => b.created_at - a.created_at || (a.id < b.id ? -1 : 1))[0]
-  if (!mine) return { draw: false, reason: 'no record' }
-  const chk = checkRecord(mine, now)
-  if (!chk.ok) return { draw: false, reason: `record invalid: ${chk.reason}` }
-  if (!chk.standing) return { draw: false, reason: 'record picked up' }
-  if (val(mine, 'placed') !== val(sign, 'placed')) return { draw: false, reason: 'placed differs from the record' }
-  if (!proofOk(mine)) return { draw: false, reason: 'record fails its proof' }
-  return { draw: true, title: val(mine, 'title'), description: mine.content }
-}
-
-// The private mute item that hides one owner's record of one region (§8.19.12.6).
-export const muteTag = (owner, d) => [M.MUTE_TAG, owner, d]
-
 // One sign per owner and tier in a bag: of the valid standing signs of one tier, the earliest placed,
 // then the lower entry id, as §8.19.7 keeps one Marker per owner.
 export function keepSign(entries, at, bag, tier) {
@@ -531,3 +568,44 @@ export function keepSign(entries, at, bag, tier) {
   ok.sort((a, b) => Number(val(a, 'placed')) - Number(val(b, 'placed')) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   return ok[0] ?? null
 }
+// Whether a reader draws one valid standing sign: its owner is not muted; its owner's newest record for
+// the region of its tier that holds its C is valid, standing, not muted and passes its proof; and the
+// record carries the same placed. Shows the record's title. view.mutedRecords: Map from d to a Set of
+// owners muted there with the marker tag.
+export function drawSign(sign, records, now, verdictOf = verifyRecord, view = {}, { sigOk = () => true } = {}) {
+  const tier = val(sign, 'tier'), c = coordToXyz(val(sign, 'C'))
+  const d = nameLookup(tier, tierRegion(c, tier).base)
+  if (view.mutedOwners?.has(sign.pubkey)) return { draw: false, reason: 'owner muted' }
+  if (view.mutedRecords?.get(d)?.has(sign.pubkey)) return { draw: false, reason: 'record muted' }
+  const mine = newestPerOwner(records.filter((r) => r.pubkey === sign.pubkey && val(r, 'd') === d), sigOk).get(sign.pubkey)
+  if (!mine) return { draw: false, reason: 'no record' }
+  const chk = checkRecord(mine, now)
+  if (!chk.ok) return { draw: false, reason: `record invalid: ${chk.reason}` }
+  if (!chk.standing) return { draw: false, reason: 'record picked up' }
+  if (val(mine, 'placed') !== val(sign, 'placed')) return { draw: false, reason: 'placed differs from the record' }
+  if (!verdictOf(mine).ok) return { draw: false, reason: 'record fails its proof' }
+  return { draw: true, title: val(mine, 'title'), description: mine.content }
+}
+// The signs of one tier a reader draws in one Grid (§8.19.12.4). signs: [{ sign, bag }], one kept sign per
+// owner. The viewer's own is always checked and never counted; then followed owners' bags, then everyone
+// else's, each oldest first by the bag's created_at, then the lower bag id, mutes left out before
+// counting; at most MAX_SIGNS are checked.
+export function drawSigns(signs, records, now, verdictOf = verifyRecord, view = {}) {
+  const follows = view.follows ?? new Set()
+  const d = (s) => nameLookup(val(s, 'tier'), tierRegion(coordToXyz(val(s, 'C')), val(s, 'tier')).base)
+  const muted = ({ sign }) => view.mutedOwners?.has(sign.pubkey) || view.mutedRecords?.get(d(sign))?.has(sign.pubkey)
+  const rank = (pk) => (pk === view.viewer ? 0 : follows.has(pk) ? 1 : 2)
+  const ordered = signs.filter((x) => !muted(x)).sort((a, b) => rank(a.sign.pubkey) - rank(b.sign.pubkey) ||
+    a.bag.created_at - b.bag.created_at || (a.bag.id < b.bag.id ? -1 : a.bag.id > b.bag.id ? 1 : 0))
+  const drawn = []
+  let checked = 0
+  for (const { sign } of ordered) {
+    if (sign.pubkey !== view.viewer) { if (checked >= MAX_SIGNS) break; checked++ }
+    const r = drawSign(sign, records, now, verdictOf, view)
+    if (r.draw) drawn.push({ owner: sign.pubkey, title: r.title })
+  }
+  return { drawn, checked }
+}
+
+// The private mute item that hides one owner's record of one region (§8.19.12.7).
+export const muteTag = (owner, d) => [M.MUTE_TAG, owner, d]
