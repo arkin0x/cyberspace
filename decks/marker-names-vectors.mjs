@@ -81,7 +81,7 @@ const tierFacts = (t) => {
 }
 const constants = {
   record_kind: N.RECORD_KIND, entry_kind: N.ENTRY_KIND, public_tiers: N.PUBLIC_TIERS, tier_names: N.TIER_NAMES,
-  sign_room_height: N.SIGN_ROOM_HEIGHT, max_paid_failures: N.MAX_FAILED, stranger_limit: N.STRANGER_LIMIT, max_signs: N.MAX_SIGNS, alt_max_bytes: N.ALT_MAX_BYTES, clock_slack_seconds: N.CLOCK_SLACK, face_reach_gibsons: N.FACE_REACH,
+  sign_room_height: N.SIGN_ROOM_HEIGHT, max_paid_failures: N.MAX_FAILED, stranger_limit: N.STRANGER_LIMIT, page_limit: N.PAGE_LIMIT, fetch_budget: N.FETCH_BUDGET, max_signs: N.MAX_SIGNS, alt_max_bytes: N.ALT_MAX_BYTES, clock_slack_seconds: N.CLOCK_SLACK, face_reach_gibsons: N.FACE_REACH,
   name_lookup_domain: Buffer.from(N.NAME_LOOKUP_DOMAIN).toString('ascii'), name_seed_domain: Buffer.from(N.NAME_SEED_DOMAIN).toString('ascii'),
   name_residue_domains: dom(N.NAME_DOMAINS), hop_residue_domains: dom(N.HOP_DOMAINS),
   samples: N.SAMPLES, residue_block: N.RESIDUE_BLOCK, prime_bits: N.PRIME_BITS, width_divisor: N.WIDTH_DIVISOR, grind_height: N.GRIND_HEIGHT,
@@ -360,31 +360,77 @@ check(ord['placing again starts over'].seen.owner === B, 'placing again')
 check(ord['a backdated placed'].seen.owner === D, 'backdating')
 check(ord['a tie on placed'].seen.owner === A, 'tie')
 
-// The cap, on a Sector, whose cap is 64 paid failures. Owner i is pk(i).
+// Fetching strangers' records, and the cap. Owner i is pk(i). A relay is a list of records answered
+// newest first by created_at, then the lower id, at most limit, none newer than until.
 const pk = (i) => i.toString(16).padStart(64, '0')
-const junk30 = (n, from, verdict) => Array.from({ length: n }, (_, i) => stand(pk(from + i), T + from + i, `Junk ${from + i}`, { verdict, tier: 30 }))
-const good30 = stand(pk(999), T + 3000, 'Late But Real', { tier: 30 })
-const paid = [...junk30(70, 1, 'residue'), good30]
-const cheap = [...junk30(150, 1, 'form'), ...junk30(150, 151, 'price'), ...junk30(63, 301, 'path'), good30]
-const capPaid = N.whichName(paid, view({ viewer: V }), NOW, verdictOf)
-const capCheap = N.whichName(cheap, view({ viewer: V }), NOW, verdictOf)
-const capFollow = N.whichName(paid, view({ viewer: V, follows: [pk(999)] }), NOW, verdictOf)
-check(capPaid.seen === null && capPaid.failed === 64 && capPaid.tried.length === 64, 'stop after 64 paid failures')
-check(capCheap.seen?.pubkey === pk(999) && capCheap.failed === 63 && capCheap.tried.length === 364, 'form and price failures never count')
-check(capFollow.seen.pubkey === pk(999) && capFollow.tried.length === 1, 'a follow is tried first')
-check(capPaid.failedOwners.length === 64, 'failing owners offered for muting')
-const cap = {
-  note: 'Sector records (tier 30, cap 64 paid failures), each placed before the next, as stand-ins with verdicts. A failure counts only when the record paid the price and then failed a residue or a path; form and price failures cost the reader microseconds and never count. Owner i is the 64-hex number i; the good record is owner 999\'s, placed last.',
-  cases: [
-    { name: '70 paid failures ahead', follows: [], records: paid.length, tried: capPaid.tried.length, failed: capPaid.failed, seen: null, failed_owners: capPaid.failedOwners.length, note: 'The reader stops after 64 paid failures and shows no name. It MAY offer the 64 failing owners for muting.' },
-    { name: '300 cheap failures and 63 paid ones ahead', follows: [], records: cheap.length, tried: capCheap.tried.length, failed: capCheap.failed, seen: titleOf(capCheap.seen), note: '150 form failures and 150 price failures do not count; with 63 paid failures the reader still reaches the good record.' },
-    { name: 'following the good record\'s owner', follows: [pk(999)], records: paid.length, tried: capFollow.tried.length, failed: capFollow.failed, seen: titleOf(capFollow.seen), note: 'A follow ranks before every stranger, so its record is tried first and seen.' },
-  ],
+const relay = (recs) => {
+  const sorted = [...recs].sort((a, b) => b.created_at - a.created_at || (a.id < b.id ? -1 : 1))
+  return ({ until, limit }) => sorted.filter((e) => until === undefined || e.created_at <= until).slice(0, limit)
 }
+const priceOf = (e) => (e.verdict === 'form' || e.verdict === 'price' ? { ok: false, failure: { step: e.verdict } } : { ok: true, failure: null })
+const many = (n, from, { verdict = 'ok', tier = 20, created = (i) => T + 100 + i, placed = (i) => T + 100 + i, out = false } = {}) =>
+  Array.from({ length: n }, (_, k) => { const i = from + k; return stand(pk(i), placed(i), `Owner ${i}`, { verdict, tier, created: created(i), out }) })
+const honest = stand(pk(99999), T, 'Honest Stranger', { created: T })
+const fetchCase = (name, note, recs, v) => {
+  const vw = view(v)
+  const known = recs.filter((e) => e.pubkey === vw.viewer || vw.follows.has(e.pubkey))
+  const w = N.strangerWindow(relay(recs), NOW, { ...vw, follows: [...vw.follows] }, { sigOk, priceOf })
+  const r = N.whichName([...known, ...w.held], vw, NOW, verdictOf, { sigOk })
+  return {
+    name, note, follows: v.follows ?? [], relay_records: recs.length, pages: w.pages, downloaded: w.downloaded, ended: w.ended,
+    dropped: w.dropped, held: w.held.length, honest_held: w.held.includes(honest), tried: r.tried.length, paid_failures: r.failed,
+    seen: r.seen ? { owner: r.seen.pubkey, title: titleOf(r.seen) } : null,
+  }
+}
+const fetchCases = [
+  fetchCase('junk ahead, paged past', 'An honest stranger\'s Lattice record, and newer: 300 records that fail the price, 20 dated far ahead and 40 picked-up records of throwaway keys. The reader pages back past all of them, which cost it nothing to drop, holds the honest record and sees it.',
+    [honest, ...many(300, 1, { verdict: 'price' }), ...many(20, 301, { created: () => NOW + 86400 }), ...many(40, 321, { out: true })], { viewer: V }),
+  fetchCase('junk past the budget', '1,100 newer records that fail the form: the reader stops at its budget of 1,024 downloaded records without reaching the honest one, and shows no name. A relay that checks the form and price (§8.19.12.9) never holds them.',
+    [honest, ...many(1100, 1, { verdict: 'form' })], { viewer: V }),
+  fetchCase('a flood that pays the price', '300 newer records that pay the price and fail a residue: the reader holds the newest 256, all of them failing, and not the honest one. It tries all 256 and shows no name: in a Lattice the window, not the cap of 4,096, bounds the tries.',
+    [honest, ...many(300, 1, { verdict: 'residue', placed: (i) => T - 1000 + i })], { viewer: V }),
+  fetchCase('the same flood, following the honest owner', 'The viewer follows the honest record\'s owner: the first query fetches it in full, it ranks first, and it is seen at once.',
+    [honest, ...many(300, 1, { verdict: 'residue', placed: (i) => T - 1000 + i })], { viewer: V, follows: [pk(99999)] }),
+]
+const fc = Object.fromEntries(fetchCases.map((c) => [c.name, c]))
+check(fc['junk ahead, paged past'].seen?.owner === pk(99999) && fc['junk ahead, paged past'].pages === 2, 'paging past free junk')
+check(fc['junk past the budget'].ended === 'budget' && fc['junk past the budget'].downloaded === 1024 && fc['junk past the budget'].seen === null, 'the budget')
+check(fc['a flood that pays the price'].held === 256 && !fc['a flood that pays the price'].honest_held && fc['a flood that pays the price'].tried === 256 && fc['a flood that pays the price'].seen === null, 'a paid flood fills the window')
+check(fc['the same flood, following the honest owner'].seen?.owner === pk(99999) && fc['the same flood, following the honest owner'].tried === 1, 'follows are fetched in full')
 const fetches = {
-  note: 'The queries a reader at "at" makes when it follows two owners: its own and its follows\' records first, with an authors filter, then strangers\' records, one query for each region, at most 256 each.',
-  viewer: V, follows: [A, B], ...N.nameQueries(N.nameLookupsAt(AT), V, [A, B]),
+  note: 'The first query of a reader at "at" that follows two owners; then strangers\' records for one Lattice, paged back with until past every record dropped before the price check, at most 256 held and 1,024 downloaded. Stand-in records carry their verdicts.',
+  viewer: V, follows: [A, B], known_query: N.knownQuery(N.nameLookupsAt(AT), V, [A, B]),
+  stranger_page: { kinds: [N.RECORD_KIND], '#d': [D20], limit: N.PAGE_LIMIT }, stranger_limit: N.STRANGER_LIMIT, fetch_budget: N.FETCH_BUDGET,
+  cases: fetchCases,
 }
+
+// The cap, on a Sector (64 paid failures), with records a reader holds. Junk is placed before the good
+// record (backdated) and written after it.
+const back = { tier: 30, verdict: 'residue', placed: (i) => T - 1000 + i }
+const good30 = stand(pk(999), T, 'Late But Real', { tier: 30, created: T })
+const capCases = [
+  ['70 paid failures ahead', 'The reader holds all 71 records, stops after 64 paid failures and shows no name. It MAY offer the 64 failing owners for muting.', [...many(70, 1, back), good30], { viewer: V }],
+  ['300 cheap failures and 63 paid ones ahead', '300 records that fail the form or the price are dropped while fetching and never held; with 63 paid failures the reader still reaches the good record.', [...many(150, 1, { ...back, verdict: 'form' }), ...many(150, 151, { ...back, verdict: 'price' }), ...many(63, 301, back), good30], { viewer: V }],
+  ['following the good record\'s owner', 'A follow ranks before every stranger, so its record is tried first and seen.', [...many(70, 1, back), good30], { viewer: V, follows: [pk(999)] }],
+]
+const cap = {
+  note: 'Sector records (cap 64 paid failures) as stand-ins with verdicts, fetched as §8.19.12.2 says and then ordered. A failure counts only when the record paid the price and then failed a residue or a path. The tries a reader makes are bounded by the smaller of the cap and the records it holds; for a Lattice, see fetches.',
+  cases: capCases.map(([name, note, recs, v]) => { const c = fetchCase(name, note, recs, v); delete c.honest_held; return c }),
+}
+check(cap.cases[0].seen === null && cap.cases[0].paid_failures === 64 && cap.cases[0].tried === 64 && cap.cases[0].held === 71, 'stop after 64 paid failures')
+check(cap.cases[1].seen?.owner === pk(999) && cap.cases[1].held === 64 && cap.cases[1].tried === 64 && cap.cases[1].paid_failures === 63, 'cheap failures are never held')
+check(cap.cases[2].seen?.owner === pk(999) && cap.cases[2].tried === 1, 'a follow is tried first')
+
+// What a relay accepts (§8.19.12.9), on the real Lattice records.
+const relayCases = [
+  ['standing', 'The real record: valid, and its proof pays the price.', rec['standing'].event, false],
+  ['title edited, old proof', 'The seed changed, so the old seal and nonce miss the price.', rec['title edited, old proof'].event, false],
+  ['mp one block short', 'The proof\'s form fails.', record((e) => setTag('mp', P.tags.mp.slice(0, -128))(e)), false],
+  ['too far ahead', 'created_at 301 seconds ahead of the relay\'s clock.', rec['too far ahead'].event, false],
+  ['picked up, nothing held', 'A picked-up record of an owner and region the relay holds no record of.', rec['picked up'].event, false],
+  ['picked up, replacing', 'The same picked-up record, when the relay holds the owner\'s standing record of the region.', rec['picked up'].event, true],
+].map(([name, note, e, holds]) => ({ name, note, event: e.id, holds_a_record: holds, ...N.relayAccepts(e, NOW, () => holds) }))
+check(relayCases.map((r) => r.ok).join() === 'true,false,false,false,false,true', 'what a relay accepts')
 
 // ---------- 10. signs: the placed Marker of a public tier ----------
 const GRID = { x: (AT.x >> 12n) << 12n, y: (AT.y >> 12n) << 12n, z: (AT.z >> 12n) << 12n }
@@ -431,10 +477,10 @@ check(draw[0].draw && draw[1].draw && draw[1].title === TITLE && !draw[2].draw &
 check(cache.size() === 2, 'signs reuse the verdict cache')
 // The bound: seventy strangers' Lattice signs in one Grid, plus one by a followed owner in the newest bag.
 // The follow's is checked first; 64 are checked in all. Their records are stand-ins whose proofs pass.
-const many = Array.from({ length: 70 }, (_, i) => ({ sign: sign(() => {}, pk(i + 1)), bag: { created_at: T + i, id: pk(i + 1) } }))
+const manySigns = Array.from({ length: 70 }, (_, i) => ({ sign: sign(() => {}, pk(i + 1)), bag: { created_at: T + i, id: pk(i + 1) } }))
 const followed = { sign: sign(() => {}, pk(500)), bag: { created_at: T + 999, id: pk(500) } }
-const signRecords = [...many, followed].map(({ sign: s }) => stand(s.pubkey, T, `Name ${parseInt(s.pubkey, 16)}`))
-const bound = N.drawSigns([...many, followed], signRecords, NOW, verdictOf, { viewer: V, follows: new Set([pk(500)]) })
+const signRecords = [...manySigns, followed].map(({ sign: s }) => stand(s.pubkey, T, `Name ${parseInt(s.pubkey, 16)}`))
+const bound = N.drawSigns([...manySigns, followed], signRecords, NOW, verdictOf, { viewer: V, follows: new Set([pk(500)]) })
 check(bound.checked === 64 && bound.drawn.length === 64 && bound.drawn[0].owner === pk(500), 'at most 64 signs, follows first')
 const sign_bound = {
   note: 'Seventy strangers\' Lattice signs in one Grid, bag i written at T + i - 1, and a followed owner\'s (owner 500) in the newest bag; every record\'s proof passes (stand-ins). A reader checks at most 64 signs of one tier in a Grid: the follow\'s first, then the strangers\' oldest bag first.',
@@ -469,6 +515,6 @@ check(N.altProblem('"'.repeat(280)) === null, 'the worst alt is a valid alt')
 
 console.log(JSON.stringify({
   about: 'Test vectors for DECK-0010 §8.19.12, public name records (kind 33346) for the Lattice (h20), Nexus (h24) and Sector (h30) tiers. Not normative: where they disagree with the DECK, the DECK is right. Signatures are left out; ids are NIP-01 ids of the unsigned events. Primes, residues, bases, budgets and prices are decimal strings.',
-  constants, hop_crosscheck, lookups, seeds, proof_h20, checks_h20, verifier, derived, records, order, cap, fetches, signs, draw, sign_bound, mute, size_bound: worst,
+  constants, hop_crosscheck, lookups, seeds, proof_h20, checks_h20, verifier, derived, records, order, fetches, cap, relay: relayCases, signs, draw, sign_bound, mute, size_bound: worst,
 }, null, 2))
 log('done')

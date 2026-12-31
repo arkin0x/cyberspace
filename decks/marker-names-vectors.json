@@ -20,6 +20,8 @@
       "30": 64
     },
     "stranger_limit": 256,
+    "page_limit": 256,
+    "fetch_budget": 1024,
     "max_signs": 64,
     "alt_max_bytes": 280,
     "clock_slack_seconds": 300,
@@ -5716,49 +5718,14 @@
       ]
     }
   ],
-  "cap": {
-    "note": "Sector records (tier 30, cap 64 paid failures), each placed before the next, as stand-ins with verdicts. A failure counts only when the record paid the price and then failed a residue or a path; form and price failures cost the reader microseconds and never count. Owner i is the 64-hex number i; the good record is owner 999's, placed last.",
-    "cases": [
-      {
-        "name": "70 paid failures ahead",
-        "follows": [],
-        "records": 71,
-        "tried": 64,
-        "failed": 64,
-        "seen": null,
-        "failed_owners": 64,
-        "note": "The reader stops after 64 paid failures and shows no name. It MAY offer the 64 failing owners for muting."
-      },
-      {
-        "name": "300 cheap failures and 63 paid ones ahead",
-        "follows": [],
-        "records": 364,
-        "tried": 364,
-        "failed": 63,
-        "seen": "Late But Real",
-        "note": "150 form failures and 150 price failures do not count; with 63 paid failures the reader still reaches the good record."
-      },
-      {
-        "name": "following the good record's owner",
-        "follows": [
-          "00000000000000000000000000000000000000000000000000000000000003e7"
-        ],
-        "records": 71,
-        "tried": 1,
-        "failed": 0,
-        "seen": "Late But Real",
-        "note": "A follow ranks before every stranger, so its record is tried first and seen."
-      }
-    ]
-  },
   "fetches": {
-    "note": "The queries a reader at \"at\" makes when it follows two owners: its own and its follows' records first, with an authors filter, then strangers' records, one query for each region, at most 256 each.",
+    "note": "The first query of a reader at \"at\" that follows two owners; then strangers' records for one Lattice, paged back with until past every record dropped before the price check, at most 256 held and 1,024 downloaded. Stand-in records carry their verdicts.",
     "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
     "follows": [
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     ],
-    "known": {
+    "known_query": {
       "kinds": [
         33346
       ],
@@ -5773,36 +5740,200 @@
         "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       ]
     },
-    "strangers": [
+    "stranger_page": {
+      "kinds": [
+        33346
+      ],
+      "#d": [
+        "5a0f674bc04339d096433fe7395bbee90a54d70156f5a5c06922d2de001098d1"
+      ],
+      "limit": 256
+    },
+    "stranger_limit": 256,
+    "fetch_budget": 1024,
+    "cases": [
       {
-        "kinds": [
-          33346
-        ],
-        "#d": [
-          "5a0f674bc04339d096433fe7395bbee90a54d70156f5a5c06922d2de001098d1"
-        ],
-        "limit": 256
+        "name": "junk ahead, paged past",
+        "note": "An honest stranger's Lattice record, and newer: 300 records that fail the price, 20 dated far ahead and 40 picked-up records of throwaway keys. The reader pages back past all of them, which cost it nothing to drop, holds the honest record and sees it.",
+        "follows": [],
+        "relay_records": 361,
+        "pages": 2,
+        "downloaded": 362,
+        "ended": "history",
+        "dropped": {
+          "created_at too far ahead": 20,
+          "picked up": 40,
+          "proof price": 300
+        },
+        "held": 1,
+        "honest_held": true,
+        "tried": 1,
+        "paid_failures": 0,
+        "seen": {
+          "owner": "000000000000000000000000000000000000000000000000000000000001869f",
+          "title": "Honest Stranger"
+        }
       },
       {
-        "kinds": [
-          33346
-        ],
-        "#d": [
-          "70eac06d506cd1a7c96e05bec8ce4017390a94cb7ebad4d5acce0b332041aa7d"
-        ],
-        "limit": 256
+        "name": "junk past the budget",
+        "note": "1,100 newer records that fail the form: the reader stops at its budget of 1,024 downloaded records without reaching the honest one, and shows no name. A relay that checks the form and price (§8.19.12.9) never holds them.",
+        "follows": [],
+        "relay_records": 1101,
+        "pages": 4,
+        "downloaded": 1024,
+        "ended": "budget",
+        "dropped": {
+          "proof form": 1021
+        },
+        "held": 0,
+        "honest_held": false,
+        "tried": 0,
+        "paid_failures": 0,
+        "seen": null
       },
       {
-        "kinds": [
-          33346
+        "name": "a flood that pays the price",
+        "note": "300 newer records that pay the price and fail a residue: the reader holds the newest 256, all of them failing, and not the honest one. It tries all 256 and shows no name: in a Lattice the window, not the cap of 4,096, bounds the tries.",
+        "follows": [],
+        "relay_records": 301,
+        "pages": 1,
+        "downloaded": 256,
+        "ended": "held",
+        "dropped": {},
+        "held": 256,
+        "honest_held": false,
+        "tried": 256,
+        "paid_failures": 256,
+        "seen": null
+      },
+      {
+        "name": "the same flood, following the honest owner",
+        "note": "The viewer follows the honest record's owner: the first query fetches it in full, it ranks first, and it is seen at once.",
+        "follows": [
+          "000000000000000000000000000000000000000000000000000000000001869f"
         ],
-        "#d": [
-          "d4145e657b2483501ae7ac82a7fdf6d1676c9a230affa0b1cbf4eb5272cd78f1"
-        ],
-        "limit": 256
+        "relay_records": 301,
+        "pages": 1,
+        "downloaded": 256,
+        "ended": "held",
+        "dropped": {},
+        "held": 256,
+        "honest_held": false,
+        "tried": 1,
+        "paid_failures": 0,
+        "seen": {
+          "owner": "000000000000000000000000000000000000000000000000000000000001869f",
+          "title": "Honest Stranger"
+        }
       }
     ]
   },
+  "cap": {
+    "note": "Sector records (cap 64 paid failures) as stand-ins with verdicts, fetched as §8.19.12.2 says and then ordered. A failure counts only when the record paid the price and then failed a residue or a path. The tries a reader makes are bounded by the smaller of the cap and the records it holds; for a Lattice, see fetches.",
+    "cases": [
+      {
+        "name": "70 paid failures ahead",
+        "note": "The reader holds all 71 records, stops after 64 paid failures and shows no name. It MAY offer the 64 failing owners for muting.",
+        "follows": [],
+        "relay_records": 71,
+        "pages": 1,
+        "downloaded": 71,
+        "ended": "history",
+        "dropped": {},
+        "held": 71,
+        "tried": 64,
+        "paid_failures": 64,
+        "seen": null
+      },
+      {
+        "name": "300 cheap failures and 63 paid ones ahead",
+        "note": "300 records that fail the form or the price are dropped while fetching and never held; with 63 paid failures the reader still reaches the good record.",
+        "follows": [],
+        "relay_records": 364,
+        "pages": 2,
+        "downloaded": 365,
+        "ended": "history",
+        "dropped": {
+          "proof price": 150,
+          "proof form": 150
+        },
+        "held": 64,
+        "tried": 64,
+        "paid_failures": 63,
+        "seen": {
+          "owner": "00000000000000000000000000000000000000000000000000000000000003e7",
+          "title": "Late But Real"
+        }
+      },
+      {
+        "name": "following the good record's owner",
+        "note": "A follow ranks before every stranger, so its record is tried first and seen.",
+        "follows": [
+          "00000000000000000000000000000000000000000000000000000000000003e7"
+        ],
+        "relay_records": 71,
+        "pages": 1,
+        "downloaded": 71,
+        "ended": "history",
+        "dropped": {},
+        "held": 70,
+        "tried": 1,
+        "paid_failures": 0,
+        "seen": {
+          "owner": "00000000000000000000000000000000000000000000000000000000000003e7",
+          "title": "Late But Real"
+        }
+      }
+    ]
+  },
+  "relay": [
+    {
+      "name": "standing",
+      "note": "The real record: valid, and its proof pays the price.",
+      "event": "78842b0f5bda9feb64b2548f04e3d4f4c2d1bb681efaa83eda263e420d195ff0",
+      "holds_a_record": false,
+      "ok": true
+    },
+    {
+      "name": "title edited, old proof",
+      "note": "The seed changed, so the old seal and nonce miss the price.",
+      "event": "eadcb2c45b84cde40c132fba8a7178224fae20369029addf33f7d4674fcd6727",
+      "holds_a_record": false,
+      "ok": false,
+      "reason": "proof price"
+    },
+    {
+      "name": "mp one block short",
+      "note": "The proof's form fails.",
+      "event": "3821f3c4e59fc7ca75b9754b1ced4e254cc8d22c435d02eeb1a44b90c22f3ee0",
+      "holds_a_record": false,
+      "ok": false,
+      "reason": "proof form"
+    },
+    {
+      "name": "too far ahead",
+      "note": "created_at 301 seconds ahead of the relay's clock.",
+      "event": "3f1f717200f20e479ccd0702c29080f28996bd0d8adb40d7d093d6e80c3a3c98",
+      "holds_a_record": false,
+      "ok": false,
+      "reason": "created_at too far ahead"
+    },
+    {
+      "name": "picked up, nothing held",
+      "note": "A picked-up record of an owner and region the relay holds no record of.",
+      "event": "5974a92de170478a9e8e7070b7dba7fc5774f8559d7a509e57ee69cd436a9492",
+      "holds_a_record": false,
+      "ok": false,
+      "reason": "picks up nothing this relay holds"
+    },
+    {
+      "name": "picked up, replacing",
+      "note": "The same picked-up record, when the relay holds the owner's standing record of the region.",
+      "event": "5974a92de170478a9e8e7070b7dba7fc5774f8559d7a509e57ee69cd436a9492",
+      "holds_a_record": true,
+      "ok": true
+    }
+  ],
   "signs": [
     {
       "name": "a Lattice sign",

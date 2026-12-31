@@ -31,7 +31,9 @@ export const SIGN_ROOM_HEIGHT = 12               // a sign stands in its owner's
 // Paid failures (records that pass the form and the price, then fail a residue or a path) a reader
 // tries in one region before it stops: each costs it about one sample, and its author the whole price.
 export const MAX_FAILED = { 20: 4096, 24: 256, 30: 64 }
-export const STRANGER_LIMIT = 256                // strangers' records a reader fetches for one region
+export const STRANGER_LIMIT = 256                // strangers' records that pass the price a reader holds for one region
+export const PAGE_LIMIT = 256                    // the limit of one page of strangers' records
+export const FETCH_BUDGET = 1024                 // strangers' records a reader downloads for one region, at most
 export const MAX_SIGNS = 64                      // signs a reader checks in one Grid, for each tier
 export const ALT_MAX_BYTES = 280
 export const CLOCK_SLACK = 300                   // a record at most 300 s ahead of the reader's clock
@@ -336,6 +338,15 @@ export function verify(domains, ctx, roots, heights, tags) {
   return { ok: true, failure: null }
 }
 
+// Level 1's form and price alone (steps 1 to 3): one attempt, microseconds. A relay checks this much, and
+// a reader checks it before a record may take a place among the strangers' records it holds.
+export function checkPrice(domains, ctx, heights, tags) {
+  const m = residueCount(Math.max(...heights)), depth = merkleDepth(m)
+  const decoded = decodeTags(tags, depth)
+  if (!decoded) return { ok: false, failure: { step: 'form' } }
+  return meetsPrice(attempt(domains, ctx, decoded.seal, decoded.nonce), price(heights)) ? { ok: true, failure: null } : { ok: false, failure: { step: 'price' } }
+}
+
 // Level 2: Level 1, then every residue recomputed and the seal rebuilt.
 export function audit(domains, ctx, roots, heights, tags) {
   const v = verify(domains, ctx, roots, heights, tags)
@@ -417,6 +428,8 @@ export const proveName = (pubkey, tier, baseHex, title, opts) => {
   const g = nameGeometry(tier, baseHex)
   return prove(NAME_DOMAINS, nameSeed(pubkey, tier, baseHex, title), g.roots, g.heights, opts)
 }
+export const priceName = (pubkey, tier, baseHex, title, tags) =>
+  checkPrice(NAME_DOMAINS, nameSeed(pubkey, tier, baseHex, title), nameGeometry(tier, baseHex).heights, tags)
 export const verifyName = (pubkey, tier, baseHex, title, tags) => {
   const g = nameGeometry(tier, baseHex)
   return verify(NAME_DOMAINS, nameSeed(pubkey, tier, baseHex, title), g.roots, g.heights, tags)
@@ -488,6 +501,7 @@ export const recordProof = (e) => ({ proof: val(e, 'proof'), mn: val(e, 'mn'), m
 export const verdictKey = (e) =>
   hex(sha256(enc.encode(JSON.stringify([e.pubkey, val(e, 'tier'), val(e, 'base'), val(e, 'title'), val(e, 'proof') ?? null, val(e, 'mn') ?? null, val(e, 'mp') ?? null]))))
 // Level 1 of one record: { ok, failure }.
+export const priceRecord = (e) => priceName(e.pubkey, val(e, 'tier'), val(e, 'base'), val(e, 'title'), recordProof(e))
 export const verifyRecord = (e) => verifyName(e.pubkey, val(e, 'tier'), val(e, 'base'), val(e, 'title'), recordProof(e))
 // A cache of verdicts by verdictKey, as a reader keeps it. verify: (record) => { ok, failure }.
 export function verdictCache(verify = verifyRecord) {
@@ -499,14 +513,71 @@ export function verdictCache(verify = verifyRecord) {
 // the reader microseconds, so it never counts.
 export const paidFailure = (v) => !v.ok && (v.failure?.step === 'residue' || v.failure?.step === 'path')
 
-// The queries a reader makes for the names where its user stands (§8.19.12.2): its own and its follows'
-// records first, with an authors filter, then strangers', at most STRANGER_LIMIT for each region.
-export function nameQueries(lookups, viewer, follows = []) {
-  const ds = lookups.query['#d']
-  return {
-    known: { kinds: [RECORD_KIND], '#d': ds, authors: [viewer, ...follows] },
-    strangers: ds.map((d) => ({ kinds: [RECORD_KIND], '#d': [d], limit: STRANGER_LIMIT })),
+// The first query a reader makes for the names where its user stands (§8.19.12.2): its own and its
+// follows' records, with an authors filter and no limit.
+export function knownQuery(lookups, viewer, follows = []) {
+  return { kinds: [RECORD_KIND], '#d': lookups.query['#d'], authors: [viewer, ...follows] }
+}
+
+// Whether a record of a stranger takes a place among the strangers' records a reader holds: it is
+// signed, valid and standing, not future-dated, not muted, and its proof's form and price pass. Each of
+// these costs microseconds. Returns null, or the reason the reader drops it.
+export function strangerDrop(e, now, view = {}, { sigOk = () => true, priceOf = priceRecord } = {}) {
+  if (!sigOk(e)) return 'signature'
+  const c = checkRecord(e, now)
+  if (!c.ok) return c.reason
+  if (!c.standing) return 'picked up'
+  if (view.mutedOwners?.has(e.pubkey) || view.mutedRecords?.has(e.pubkey)) return 'muted'
+  const p = priceOf(e)
+  return p.ok ? null : `proof ${p.failure.step}`
+}
+
+// The strangers' records a reader holds for one region (§8.19.12.2). query({ until, limit }) asks the
+// relay for the region's records, newest first, as NIP-01 answers a limit. The reader pages back with
+// until past every record it drops before the price check, keeps the newest record of each stranger that
+// passes, and stops when it holds STRANGER_LIMIT strangers, when the relay has no more, or when it has
+// downloaded FETCH_BUDGET records. Returns { held, downloaded, pages, dropped, ended }.
+export function strangerWindow(query, now, view = {}, opts = {}) {
+  const known = new Set([view.viewer, ...(view.follows ?? [])])
+  const seen = new Set(), held = new Map(), latest = new Map(), dropped = {}
+  let until, downloaded = 0, pages = 0, ended = 'history'
+  for (;;) {
+    if (held.size >= STRANGER_LIMIT) { ended = 'held'; break }
+    if (downloaded >= FETCH_BUDGET) { ended = 'budget'; break }
+    const limit = Math.min(PAGE_LIMIT, FETCH_BUDGET - downloaded)
+    const page = query(until === undefined ? { limit } : { until, limit })
+    pages++; downloaded += page.length
+    let fresh = 0, oldest = Infinity
+    for (const e of page) {
+      oldest = Math.min(oldest, e.created_at)
+      if (seen.has(e.id)) continue
+      seen.add(e.id); fresh++
+      if (known.has(e.pubkey)) continue                         // fetched in full by the first query
+      if (!(opts.sigOk ?? (() => true))(e)) { dropped.signature = (dropped.signature ?? 0) + 1; continue }
+      const prev = latest.get(e.pubkey)                         // check 2: only an owner's newest counts
+      if (prev && !(e.created_at > prev.created_at || (e.created_at === prev.created_at && e.id < prev.id))) continue
+      latest.set(e.pubkey, e)
+      const why = strangerDrop(e, now, view, { ...opts, sigOk: () => true })
+      if (why) { dropped[why] = (dropped[why] ?? 0) + 1; held.delete(e.pubkey); continue }
+      held.set(e.pubkey, e)
+      if (held.size >= STRANGER_LIMIT) break
+    }
+    if (held.size >= STRANGER_LIMIT) { ended = 'held'; break }
+    if (page.length < limit) break
+    until = fresh === 0 ? oldest - 1 : oldest                   // a page with nothing new steps past its second
   }
+  return { held: [...held.values()], downloaded, pages, dropped, ended }
+}
+
+// A relay that accepts kind 33346 (§8.19.12.9): a valid record not more than CLOCK_SLACK ahead whose
+// proof's form and price pass; a picked-up record only when it replaces a record of the same owner and d
+// the relay holds. holds(pubkey, d) is the relay's.
+export function relayAccepts(e, now, holds = () => false, { priceOf = priceRecord } = {}) {
+  const c = checkRecord(e, now)
+  if (!c.ok) return { ok: false, reason: c.reason }
+  if (!c.standing) return holds(e.pubkey, val(e, 'd')) ? { ok: true } : { ok: false, reason: 'picks up nothing this relay holds' }
+  const p = priceOf(e)
+  return p.ok ? { ok: true } : { ok: false, reason: `proof ${p.failure.step}` }
 }
 
 // Each owner's newest record among those whose signature verifies (§8.19.12.6, steps 1 and 2): by
