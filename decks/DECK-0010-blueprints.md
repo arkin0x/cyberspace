@@ -34,7 +34,7 @@ Its §8.19 writes down arkinox's rulings of 2026-12-28 on the **Region Marker**,
 
 Its §8.20 writes down arkinox's rulings of 2026-12-30 and 2026-12-31 on the **Well Cores**: six game recipes, each a full box of Singularity cores standing upright on a square footprint, that yield the six Well Cores of DECK-0009 §2.3, one block each. A Well Core x holds x cores, 1, 2, 4, 8, 16 or 32, the six steps of a gravity well, and each size is its own block. Turned about Y it is the same recipe; on its side it is another arrangement and compiles nothing. A Well Core is a block, not a well.
 
-Its §8.21 writes down arkinox's ruling of 2026-12-31 on the **Wells**, the second step of the gravity well's blueprint: six game recipes, each a Well Core x in a 5 by 5 by 5 build of Coil, Cobaltine and Chromeblade, the same from every side, that yield one Well x, made blocks 78 to 83 of DECK-0009 §2.3. A Well x is what a gravity well of x cores is placed from (§8.12.3), and picking the well up gives the Well x back. The well itself is unchanged: the same entry in its owner's bag of the room, read the same way by every reader.
+Its §8.21 writes down arkinox's ruling of 2026-12-31 on the **Wells**, the second step of the gravity well's blueprint: six game recipes, each a Well Core x in a 5 by 5 by 5 build of Coil, Cobaltine and Chromeblade, the same from every side, that yield one Well x, made blocks 78 to 83 of DECK-0009 §2.3. A Well x is what a gravity well of x cores is placed from (§8.12.3), and picking the well up gives the Well x back, because its entry carries `["from", "well"]` (§8.12.4). Otherwise the well is unchanged: the same entry in its owner's bag of the room, read the same way by every reader.
 
 **Defined here:**
 
