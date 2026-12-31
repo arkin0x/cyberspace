@@ -1522,6 +1522,22 @@ Nothing a Marker entry carries, and nothing a client publishes for a Marker, may
 - **Walls are signs.** The height 13 and higher boundary walls never stop a walker, and the owner ruled that a Marker's do not either (2026-12-28).
 - **No recipe in this revision.** The recipe needs the ids of made blocks that are still in review. The entry, the order and the mute do not depend on how the Marker was made, so they are written down first.
 
+#### 8.19.12 Public name records: Lattice, Nexus and Sector (DRAFT, normative once finished)
+
+**Status: draft.** This subsection is unfinished. It records the design ruled by arkinox on 2026-12-31 so that the rest can be written against it.
+
+Tiers 20 (**Lattice**), 24 (**Nexus**) and 30 (**Sector**) are named by a **public name record**, `kind 33346`, not by a sealed entry. A region key at these heights costs a reader far more than a passer-by can spend (`CYBERSPACE_V2.md` §7.3), so a sealed name there would be a name nobody reads. This is the one ruled exception to "placed objects live in bags" (arkinox, 2026-12-31, option A). The placed Marker object of a public tier still stands as a sealed `kind 3346` entry in its owner's bag of the Grid that holds it (its **sign**); the record, not the sign, is the name.
+
+- **The kind, 33346.** Addressable, so a relay keeps one record per owner and region. It pairs with the entry kind 3346 as 33343 pairs with 3343 and 33340 with 3340. 33344 is withdrawn (§8.8.12). The census of §14, item 5, found no event of kinds 33341 to 33348; this repository, ONOSENDAI, cyberspace-mcp and cyberspace-relay do not use 33346.
+- **The lookup.** `d` = `SHA256("CYBERSPACE_NAME_LOOKUP_V1" || u8(tier) || base)`, lowercase hex, where `base` is the region's aligned base as a 32-byte coordinate (§2.2) with plane bit 0, which a region and its twin share. It costs no Cantor work.
+- **The record.** `content` is the description (the text rules of §8.19.4). Tags: `d`, `version` `"1"`, `tier`, `base` (64 hex), `title` (in the clear, the rules of §8.19.4), `placed`, `proof`, `mn`, `mp`, `-`, at most one `status` `"out"`. No `C`.
+- **The name proof.** The residue openings of `CYBERSPACE_V2.md` §5.9 to §5.11, over `region_n` of the tier region (all three axes at the tier's height, no temporal axis), with `seed = SHA256("CYBERSPACE_NAME_SEED_V1" || claimant pubkey || u8(tier) || base || title)` in place of `previous_event_id`, the domains `CYBERSPACE_NAME_RESIDUE_PRIME_V1`, `_LEAF_V1`, `_GRIND_V1` and `_SAMPLE_V1` in place of the hop's, so that a name proof never counts as a hop proof, `h_max` = the tier, and the price `A = max(1, 3 × B(tier))` (134,478 attempts at h20, 3,397,155 at h24, 440,768,442 at h30). It proves the namer holds the region's Cantor roots. The seed binds the claimant, the region and the title, and every new seed is a new set of primes; the re-roll price prices every fresh draw. There is no Bitcoin block hash in the seed (arkinox, 2026-12-31).
+- **Conflicts.** The Stack of DECK-0009 §7 without the home, as §8.19.8: the reader's own, then follows, then everyone; among equals the earliest `placed`, then the lower pubkey, then the lower event id; mutes hide an author entirely, and `["marker", <owner>, <d>]` mutes one record. There is no global true name. The public tags give the order before any proof is checked, so a reader verifies in order and stops at the first record that passes.
+- **The lookup where a viewer stands.** One query, `{"kinds": [33346], "#d": [<d at 20>, <d at 24>, <d at 30>]}`, asked again on crossing, plus the far side of any face within 64 gibsons.
+- **Privacy.** These tiers are a public map: anyone can compute `d` for any region. Positions are already public on chains.
+
+**Still to write:** the full record table and reader checks, the sign's rules, verification costs, the relay section (the canonical relay does not yet accept 33346), the ONOSENDAI notes for the chip and walls, `§8.19.11`-style reasons, open questions, and test vectors from `marker-names-reference.mjs` (a draft, not yet run).
+
 ## 9. Inventory (non-normative)
 
 What a player carries is not part of this DECK, exactly as DECK-0009 §9 says of blocks, and as ADR-0001 of the ONOSENDAI project records (arkinox, 2026-11-25). A client keeps, on the device and per identity, on the honor system:
