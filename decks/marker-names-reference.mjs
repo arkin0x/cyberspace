@@ -535,12 +535,13 @@ export function strangerDrop(e, now, view = {}, { sigOk = () => true, priceOf = 
 // The strangers' records a reader holds for one region (§8.19.12.2). query({ until, limit }) asks the
 // relay for the region's records, newest first, as NIP-01 answers a limit. The reader pages back with
 // until past every record it drops before the price check, keeps the newest record of each stranger that
-// passes, and stops when it holds STRANGER_LIMIT strangers, when the relay has no more, or when it has
-// downloaded FETCH_BUDGET records. Returns { held, downloaded, pages, dropped, ended }.
+// passes, and stops when it holds STRANGER_LIMIT strangers, when the relay has no more (a page that brings
+// no record not already seen, even one second further back), or when it has downloaded FETCH_BUDGET
+// records from this relay for this region. Returns { held, downloaded, pages, dropped, ended }.
 export function strangerWindow(query, now, view = {}, opts = {}) {
   const known = new Set([view.viewer, ...(view.follows ?? [])])
   const seen = new Set(), held = new Map(), latest = new Map(), dropped = {}
-  let until, downloaded = 0, pages = 0, ended = 'history'
+  let until, downloaded = 0, pages = 0, ended = 'history', stepped = false
   for (;;) {
     if (held.size >= STRANGER_LIMIT) { ended = 'held'; break }
     if (downloaded >= FETCH_BUDGET) { ended = 'budget'; break }
@@ -563,8 +564,11 @@ export function strangerWindow(query, now, view = {}, opts = {}) {
       if (held.size >= STRANGER_LIMIT) break
     }
     if (held.size >= STRANGER_LIMIT) { ended = 'held'; break }
-    if (page.length < limit) break
-    until = fresh === 0 ? oldest - 1 : oldest                   // a page with nothing new steps past its second
+    // The relay has no more when a page brings no record not already seen, even one second further back.
+    // A short page is not the end: a relay may answer fewer than the limit it was asked.
+    if (fresh === 0 && (page.length === 0 || stepped)) break
+    stepped = fresh === 0
+    until = stepped ? oldest - 1 : oldest                       // a page with nothing new steps past its second
   }
   return { held: [...held.values()], downloaded, pages, dropped, ended }
 }

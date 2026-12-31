@@ -5719,7 +5719,7 @@
     }
   ],
   "fetches": {
-    "note": "The first query of a reader at \"at\" that follows two owners; then strangers' records for one Lattice, paged back with until past every record dropped before the price check, at most 256 held and 1,024 downloaded. Stand-in records carry their verdicts.",
+    "note": "The first query of a reader at \"at\" that follows two owners; then strangers' records for one Lattice, paged back with until past every record dropped before the price check, at most 256 held and 1,024 downloaded from one relay; a short page is not the end. Stand-in records carry their verdicts.",
     "viewer": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
     "follows": [
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -5757,13 +5757,34 @@
         "note": "An honest stranger's Lattice record, and newer: 300 records that fail the price, 20 dated far ahead and 40 picked-up records of throwaway keys. The reader pages back past all of them, which cost it nothing to drop, holds the honest record and sees it.",
         "follows": [],
         "relay_records": 361,
-        "pages": 2,
-        "downloaded": 362,
+        "pages": 4,
+        "downloaded": 363,
         "ended": "history",
         "dropped": {
           "created_at too far ahead": 20,
           "picked up": 40,
           "proof price": 300
+        },
+        "held": 1,
+        "honest_held": true,
+        "tried": 1,
+        "paid_failures": 0,
+        "seen": {
+          "owner": "000000000000000000000000000000000000000000000000000000000001869f",
+          "title": "Honest Stranger"
+        }
+      },
+      {
+        "name": "a relay that answers 100 at most",
+        "note": "A relay that clamps every page to 100 records, with 600 records that fail the price ahead of the honest one. A short page is not the end: the reader pages on until a page brings nothing new, reaches the honest record and sees it.",
+        "follows": [],
+        "relay_records": 601,
+        "relay_page_clamp": 100,
+        "pages": 9,
+        "downloaded": 608,
+        "ended": "history",
+        "dropped": {
+          "proof price": 600
         },
         "held": 1,
         "honest_held": true,
@@ -5836,8 +5857,8 @@
         "note": "The reader holds all 71 records, stops after 64 paid failures and shows no name. It MAY offer the 64 failing owners for muting.",
         "follows": [],
         "relay_records": 71,
-        "pages": 1,
-        "downloaded": 71,
+        "pages": 3,
+        "downloaded": 72,
         "ended": "history",
         "dropped": {},
         "held": 71,
@@ -5850,8 +5871,8 @@
         "note": "300 records that fail the form or the price are dropped while fetching and never held; with 63 paid failures the reader still reaches the good record.",
         "follows": [],
         "relay_records": 364,
-        "pages": 2,
-        "downloaded": 365,
+        "pages": 4,
+        "downloaded": 366,
         "ended": "history",
         "dropped": {
           "proof price": 150,
@@ -5872,8 +5893,8 @@
           "00000000000000000000000000000000000000000000000000000000000003e7"
         ],
         "relay_records": 71,
-        "pages": 1,
-        "downloaded": 71,
+        "pages": 3,
+        "downloaded": 72,
         "ended": "history",
         "dropped": {},
         "held": 70,

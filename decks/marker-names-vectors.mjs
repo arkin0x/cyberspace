@@ -363,21 +363,21 @@ check(ord['a tie on placed'].seen.owner === A, 'tie')
 // Fetching strangers' records, and the cap. Owner i is pk(i). A relay is a list of records answered
 // newest first by created_at, then the lower id, at most limit, none newer than until.
 const pk = (i) => i.toString(16).padStart(64, '0')
-const relay = (recs) => {
+const relay = (recs, clamp = Infinity) => {
   const sorted = [...recs].sort((a, b) => b.created_at - a.created_at || (a.id < b.id ? -1 : 1))
-  return ({ until, limit }) => sorted.filter((e) => until === undefined || e.created_at <= until).slice(0, limit)
+  return ({ until, limit }) => sorted.filter((e) => until === undefined || e.created_at <= until).slice(0, Math.min(limit, clamp))
 }
 const priceOf = (e) => (e.verdict === 'form' || e.verdict === 'price' ? { ok: false, failure: { step: e.verdict } } : { ok: true, failure: null })
 const many = (n, from, { verdict = 'ok', tier = 20, created = (i) => T + 100 + i, placed = (i) => T + 100 + i, out = false } = {}) =>
   Array.from({ length: n }, (_, k) => { const i = from + k; return stand(pk(i), placed(i), `Owner ${i}`, { verdict, tier, created: created(i), out }) })
 const honest = stand(pk(99999), T, 'Honest Stranger', { created: T })
-const fetchCase = (name, note, recs, v) => {
+const fetchCase = (name, note, recs, v, clamp = Infinity) => {
   const vw = view(v)
   const known = recs.filter((e) => e.pubkey === vw.viewer || vw.follows.has(e.pubkey))
-  const w = N.strangerWindow(relay(recs), NOW, { ...vw, follows: [...vw.follows] }, { sigOk, priceOf })
+  const w = N.strangerWindow(relay(recs, clamp), NOW, { ...vw, follows: [...vw.follows] }, { sigOk, priceOf })
   const r = N.whichName([...known, ...w.held], vw, NOW, verdictOf, { sigOk })
   return {
-    name, note, follows: v.follows ?? [], relay_records: recs.length, pages: w.pages, downloaded: w.downloaded, ended: w.ended,
+    name, note, follows: v.follows ?? [], relay_records: recs.length, ...(clamp === Infinity ? {} : { relay_page_clamp: clamp }), pages: w.pages, downloaded: w.downloaded, ended: w.ended,
     dropped: w.dropped, held: w.held.length, honest_held: w.held.includes(honest), tried: r.tried.length, paid_failures: r.failed,
     seen: r.seen ? { owner: r.seen.pubkey, title: titleOf(r.seen) } : null,
   }
@@ -385,6 +385,8 @@ const fetchCase = (name, note, recs, v) => {
 const fetchCases = [
   fetchCase('junk ahead, paged past', 'An honest stranger\'s Lattice record, and newer: 300 records that fail the price, 20 dated far ahead and 40 picked-up records of throwaway keys. The reader pages back past all of them, which cost it nothing to drop, holds the honest record and sees it.',
     [honest, ...many(300, 1, { verdict: 'price' }), ...many(20, 301, { created: () => NOW + 86400 }), ...many(40, 321, { out: true })], { viewer: V }),
+  fetchCase('a relay that answers 100 at most', 'A relay that clamps every page to 100 records, with 600 records that fail the price ahead of the honest one. A short page is not the end: the reader pages on until a page brings nothing new, reaches the honest record and sees it.',
+    [honest, ...many(600, 1, { verdict: 'price' })], { viewer: V }, 100),
   fetchCase('junk past the budget', '1,100 newer records that fail the form: the reader stops at its budget of 1,024 downloaded records without reaching the honest one, and shows no name. A relay that checks the form and price (§8.19.12.9) never holds them.',
     [honest, ...many(1100, 1, { verdict: 'form' })], { viewer: V }),
   fetchCase('a flood that pays the price', '300 newer records that pay the price and fail a residue: the reader holds the newest 256, all of them failing, and not the honest one. It tries all 256 and shows no name: in a Lattice the window, not the cap of 4,096, bounds the tries.',
@@ -393,12 +395,13 @@ const fetchCases = [
     [honest, ...many(300, 1, { verdict: 'residue', placed: (i) => T - 1000 + i })], { viewer: V, follows: [pk(99999)] }),
 ]
 const fc = Object.fromEntries(fetchCases.map((c) => [c.name, c]))
-check(fc['junk ahead, paged past'].seen?.owner === pk(99999) && fc['junk ahead, paged past'].pages === 2, 'paging past free junk')
+check(fc['junk ahead, paged past'].seen?.owner === pk(99999) && fc['junk ahead, paged past'].ended === 'history', 'paging past free junk')
+check(fc['a relay that answers 100 at most'].seen?.owner === pk(99999) && fc['a relay that answers 100 at most'].pages > 6 && fc['a relay that answers 100 at most'].downloaded < N.FETCH_BUDGET, 'a clamping relay does not end the paging')
 check(fc['junk past the budget'].ended === 'budget' && fc['junk past the budget'].downloaded === 1024 && fc['junk past the budget'].seen === null, 'the budget')
 check(fc['a flood that pays the price'].held === 256 && !fc['a flood that pays the price'].honest_held && fc['a flood that pays the price'].tried === 256 && fc['a flood that pays the price'].seen === null, 'a paid flood fills the window')
 check(fc['the same flood, following the honest owner'].seen?.owner === pk(99999) && fc['the same flood, following the honest owner'].tried === 1, 'follows are fetched in full')
 const fetches = {
-  note: 'The first query of a reader at "at" that follows two owners; then strangers\' records for one Lattice, paged back with until past every record dropped before the price check, at most 256 held and 1,024 downloaded. Stand-in records carry their verdicts.',
+  note: 'The first query of a reader at "at" that follows two owners; then strangers\' records for one Lattice, paged back with until past every record dropped before the price check, at most 256 held and 1,024 downloaded from one relay; a short page is not the end. Stand-in records carry their verdicts.',
   viewer: V, follows: [A, B], known_query: N.knownQuery(N.nameLookupsAt(AT), V, [A, B]),
   stranger_page: { kinds: [N.RECORD_KIND], '#d': [D20], limit: N.PAGE_LIMIT }, stranger_limit: N.STRANGER_LIMIT, fetch_budget: N.FETCH_BUDGET,
   cases: fetchCases,
