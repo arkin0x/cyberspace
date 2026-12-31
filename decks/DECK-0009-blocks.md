@@ -89,7 +89,7 @@ A **global id** is an integer from 0 to 65535. Its ranges:
 |---|---|
 | 0 | empty: no block |
 | 1 to 63 | **natural**: blocks the ground is made of (§3) |
-| 64 to 191 | **made**: blocks that players make and place. 64 to 77 are allocated below; the rest are for later revisions of this DECK |
+| 64 to 191 | **made**: blocks that players make and place. 64 to 83 are allocated below; the rest are for later revisions of this DECK |
 | 192 to 254 | **special**: rare blocks with a meaning of their own |
 | 255 | reserved, the extension marker. A writer MUST NOT place it |
 | 256 to 65535 | the extension space, allocated by later revisions of this DECK |
@@ -131,6 +131,12 @@ A **global id** is an integer from 0 to 65535. Its ranges:
 | 75 | Well Core 8 | made: a gravity well's heart, of 8 Singularity cores, glows | `#05030a` | `#c3a2ff` |
 | 76 | Well Core 16 | made: a gravity well's heart, of 16 Singularity cores, glows | `#05030a` | `#c3a2ff` |
 | 77 | Well Core 32 | made: a gravity well's heart, of 32 Singularity cores, glows | `#05030a` | `#c3a2ff` |
+| 78 | Well 1 | made: a gravity well to place, of 1 Singularity core, glows | `#8d9aa8` | `#b48cff` |
+| 79 | Well 2 | made: a gravity well to place, of 2 Singularity cores, glows | `#8d9aa8` | `#b48cff` |
+| 80 | Well 4 | made: a gravity well to place, of 4 Singularity cores, glows | `#8d9aa8` | `#b48cff` |
+| 81 | Well 8 | made: a gravity well to place, of 8 Singularity cores, glows | `#8d9aa8` | `#c3a2ff` |
+| 82 | Well 16 | made: a gravity well to place, of 16 Singularity cores, glows | `#8d9aa8` | `#c3a2ff` |
+| 83 | Well 32 | made: a gravity well to place, of 32 Singularity cores, glows | `#8d9aa8` | `#c3a2ff` |
 | 192 | Relic shard | very rare single block, glows | `#5c0010` | `#ff3b6b` |
 | 193 | Voidpearl | rare single block, glows | `#0a0614` | `#b48cff` |
 | 194 | Auroric | rare single block, glows | `#103040` | `#6dffd8` |
@@ -140,9 +146,11 @@ A **global id** is an integer from 0 to 65535. Its ranges:
 
 Whether a block glows, is clear or is walked through is a hint for drawing and walking, written in the role, not a rule of this DECK: Tidewater and Magmaflow are liquids that a walker passes through, and the glowing blocks bloom where a client draws bloom.
 
-Ids 15 to 39 and 44 to 63 are unallocated natural ids, 78 to 191 unallocated made ids, and 198 to 254 unallocated special ids, for later revisions. The names and the look are Cyberspace's own: a later revision adds blocks with invented names, never names borrowed from another game. The two colours are a base and an accent, as TERRAIN draws them; how a client textures a block is its own.
+Ids 15 to 39 and 44 to 63 are unallocated natural ids, 84 to 191 unallocated made ids, and 198 to 254 unallocated special ids, for later revisions. The names and the look are Cyberspace's own: a later revision adds blocks with invented names, never names borrowed from another game. The two colours are a base and an accent, as TERRAIN draws them; how a client textures a block is its own.
 
-**Made blocks (normative):** no ground generates a made block (§3). In every other way it is a block: any layer may place it, it fills its cell, and it is mined, read and unknown to an older reader as any id is. Players make them by compiling game recipes (DECK-0010 §8.18, and §8.20 for the Well Cores).
+**Made blocks (normative):** no ground generates a made block (§3). In every other way it is a block: any layer may place it, it fills its cell, and it is mined, read and unknown to an older reader as any id is. Players make them by compiling game recipes (DECK-0010 §8.18, §8.20 for the Well Cores and §8.21 for the Wells).
+
+**A Well is placed as a well, not a block (normative for clients that implement DECK-0010 §8.21):** ids 78 to 83 are held like any made block, but a client that knows them places one as a gravity well of DECK-0010 §8.12, an entry in its owner's bag of the room, and never writes one into a block layer. A reader that finds one in a layer (an older client's, or a careless one's) reads it as any made block: it fills its cell and pulls nothing.
 
 **Shape and direction are drawing (non-normative):** a client may draw a made block by the cells around it: plating that joins, a duct along its run, an engine facing open air, a pile that ends in points. Nothing about it is stored, and two clients that draw one differently still agree on every block.
 

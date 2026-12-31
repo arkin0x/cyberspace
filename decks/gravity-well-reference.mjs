@@ -144,3 +144,10 @@ export function checkEntry(entry, room, bag) {
   if (entry.created_at > bag.created_at) return { ok: false, reason: 'created_at after the bag' }
   return { ok: true, standing: status.length === 0 }
 }
+
+// Whether an entry was placed from a Well (§8.12.4, §8.21): exactly one ["from", "well"]. Absent, twice, another value
+// or another length: placed from cores. No rule of checkEntry reads it; only what the owner's pick-up gives back.
+export function placedFromWell(entry) {
+  const from = entry.tags.filter((t) => t[0] === 'from')
+  return from.length === 1 && from[0].length === 2 && from[0][1] === 'well'
+}

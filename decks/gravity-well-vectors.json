@@ -1525,7 +1525,8 @@
         ]
       },
       "valid": true,
-      "standing": true
+      "standing": true,
+      "from_well": false
     },
     {
       "name": "strength changed",
@@ -1563,7 +1564,8 @@
         ]
       },
       "valid": true,
-      "standing": true
+      "standing": true,
+      "from_well": false
     },
     {
       "name": "picked up",
@@ -1605,7 +1607,8 @@
         ]
       },
       "valid": true,
-      "standing": false
+      "standing": false,
+      "from_well": false
     },
     {
       "name": "unknown tag",
@@ -1647,7 +1650,8 @@
         ]
       },
       "valid": true,
-      "standing": true
+      "standing": true,
+      "from_well": false
     },
     {
       "name": "no protected tag",
@@ -1682,7 +1686,8 @@
         ]
       },
       "valid": true,
-      "standing": true
+      "standing": true,
+      "from_well": false
     },
     {
       "name": "three cores",
@@ -2024,7 +2029,8 @@
         ]
       },
       "valid": true,
-      "standing": true
+      "standing": true,
+      "from_well": false
     },
     {
       "name": "version 2",
@@ -2257,6 +2263,230 @@
       },
       "valid": false,
       "reason": "kind"
+    },
+    {
+      "name": "from a Well",
+      "note": "Placed from a Well 4 (§8.21): [\"from\", \"well\"] after placed. A pick-up gives back a Well 4.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "from",
+            "well"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true,
+      "from_well": true
+    },
+    {
+      "name": "from a Well, picked up",
+      "note": "The same, its strength changed and then picked up: the from tag carried forward on both.",
+      "bag_created_at": 1797600900,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600900,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "2"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "from",
+            "well"
+          ],
+          [
+            "status",
+            "out"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": false,
+      "from_well": true
+    },
+    {
+      "name": "from twice",
+      "note": "Two from tags: the entry stands, placed from cores.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "from",
+            "well"
+          ],
+          [
+            "from",
+            "well"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true,
+      "from_well": false
+    },
+    {
+      "name": "from another value",
+      "note": "A from tag with another value: the entry stands, placed from cores.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "from",
+            "cores"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true,
+      "from_well": false
+    },
+    {
+      "name": "from another length",
+      "note": "A from tag with an extra element, [\"from\", \"well\", \"x\"]: the entry stands, placed from cores.",
+      "bag_created_at": 1797600000,
+      "entry": {
+        "kind": 3345,
+        "pubkey": "1111111111111111111111111111111111111111111111111111111111111111",
+        "created_at": 1797600000,
+        "content": "",
+        "tags": [
+          [
+            "version",
+            "1"
+          ],
+          [
+            "C",
+            "00000000000000000000000000000000000000000000000000000fa2fffaa800"
+          ],
+          [
+            "cores",
+            "4"
+          ],
+          [
+            "strength",
+            "1"
+          ],
+          [
+            "placed",
+            "1797600000"
+          ],
+          [
+            "from",
+            "well",
+            "x"
+          ],
+          [
+            "-"
+          ]
+        ]
+      },
+      "valid": true,
+      "standing": true,
+      "from_well": false
     }
   ]
 }
