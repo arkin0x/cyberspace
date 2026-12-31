@@ -54,7 +54,7 @@ The lesson: mathematical elegance does not always yield practical systems.
 Each axis (X, Y, Z) gets its own independent 85-bit Cantor tree. Movement proofs are computed separately for each axis, then combined using nested Cantor pairing.
 
 Why it works:
-- **Axis symmetry:** Equal distances cost equal work regardless of direction. No privileged axis.
+- **Axis symmetry:** The same move, from the same axis value, costs the same work on every axis. No privileged axis.
 - **Practical performance:** 1,024 Gibsons in ~1ms instead of ~33 seconds. Sector traversal becomes possible (many hops, but each is fast).
 - **Bounded computation:** 85-bit trees are manageable. Memory stays in kilobytes, not gigabytes.
 - **Parallelizable:** Three independent computations can run in parallel.
@@ -197,7 +197,7 @@ Cyberspace provides a form of digital embodiment:
 Cyberspace does not require GPS trust, cell towers, or secure enclaves—only the mathematical work.
 
 ### Territory: Holding, Not Owning
-Computing a region's root leaves every sub-region's root in your hands; keeping them on disk is **holding** the region (spec §7.6). Holding buys latency on keys and nothing else. You read the whole wall at every height while a passerby reads the small print at eye level; you write at any height at once; and you can lock content to `KDF(region_key || your_secret)` so that reading it requires both presence and your permission. Anyone who does the work holds identical keys, chains are public to everyone, and nothing you hold affects anyone else.
+Computing a region's root leaves every sub-region's root in your hands; keeping them on disk is **holding** the region (spec §7.8). Holding buys latency on keys and nothing else. You read the whole wall at every height while a passerby reads the small print at eye level; you write at any height at once; and you can lock content to `KDF(region_key || your_secret)` so that reading it requires both presence and your permission. Anyone who does the work holds identical keys, chains are public to everyone, and nothing you hold affects anyone else.
 
 Holding is not ownership, and the analogy to physical property breaks in an instructive place. Physical territory is rival: two bodies cannot share a point. Cyberspace territory is not: two avatars can share a coordinate, and two holders hold the same keys. Conflict over land follows from rivalry, so in cyberspace it does not follow from anything. It can only be chosen, as a game; see `docs/territory-conflict-game-layer.md`.
 
