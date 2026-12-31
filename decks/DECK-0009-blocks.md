@@ -5,7 +5,7 @@ Title: Blocks
 Status: Draft
 Mandatory: no
 Created: 2026-11-24
-Last updated: 2026-12-25
+Last updated: 2026-12-31
 Requires: `CYBERSPACE_V2.md` §2 (coordinates), §3.1 (the spawn coordinate), §4.6 and §4.7 (Cantor roots and region integers), §5.2 (terrain `K`), §5.5 (integer encoding), §7.2 (region keys and lookup ids), §7.6 (the bag cipher), §8.2 (event ids), §8.8 (the tags the chain rules read), §8.13 (a tag the chain rules never read, as precedent) and §8.14 (the chain index tag `N`, another such tag); NIP-01, NIP-02 (`kind 3` follows), NIP-31, NIP-51 (`kind 10000` mutes); RFC 8439 (ChaCha20)
 
 ## Abstract
@@ -89,7 +89,7 @@ A **global id** is an integer from 0 to 65535. Its ranges:
 |---|---|
 | 0 | empty: no block |
 | 1 to 63 | **natural**: blocks the ground is made of (§3) |
-| 64 to 191 | **made**: blocks that players make and place. 64 to 71 are allocated below; the rest are for later revisions of this DECK |
+| 64 to 191 | **made**: blocks that players make and place. 64 to 77 are allocated below; the rest are for later revisions of this DECK |
 | 192 to 254 | **special**: rare blocks with a meaning of their own |
 | 255 | reserved, the extension marker. A writer MUST NOT place it |
 | 256 to 65535 | the extension space, allocated by later revisions of this DECK |
@@ -125,6 +125,12 @@ A **global id** is an integer from 0 to 65535. Its ranges:
 | 69 | Thruster | made: engine | `#2a1a14` | `#ff6a1f` |
 | 70 | Lens | made: lamp, glows | `#3a2808` | `#ffb52e` |
 | 71 | Mossweave | made: needle velvet | `#063d26` | `#7dffcf` |
+| 72 | Well Core 1 | made: a gravity well's heart, of 1 Singularity core, glows | `#05030a` | `#b48cff` |
+| 73 | Well Core 2 | made: a gravity well's heart, of 2 Singularity cores, glows | `#05030a` | `#b48cff` |
+| 74 | Well Core 4 | made: a gravity well's heart, of 4 Singularity cores, glows | `#05030a` | `#b48cff` |
+| 75 | Well Core 8 | made: a gravity well's heart, of 8 Singularity cores, glows | `#05030a` | `#c3a2ff` |
+| 76 | Well Core 16 | made: a gravity well's heart, of 16 Singularity cores, glows | `#05030a` | `#c3a2ff` |
+| 77 | Well Core 32 | made: a gravity well's heart, of 32 Singularity cores, glows | `#05030a` | `#c3a2ff` |
 | 192 | Relic shard | very rare single block, glows | `#5c0010` | `#ff3b6b` |
 | 193 | Voidpearl | rare single block, glows | `#0a0614` | `#b48cff` |
 | 194 | Auroric | rare single block, glows | `#103040` | `#6dffd8` |
@@ -134,9 +140,9 @@ A **global id** is an integer from 0 to 65535. Its ranges:
 
 Whether a block glows, is clear or is walked through is a hint for drawing and walking, written in the role, not a rule of this DECK: Tidewater and Magmaflow are liquids that a walker passes through, and the glowing blocks bloom where a client draws bloom.
 
-Ids 15 to 39 and 44 to 63 are unallocated natural ids, 72 to 191 unallocated made ids, and 198 to 254 unallocated special ids, for later revisions. The names and the look are Cyberspace's own: a later revision adds blocks with invented names, never names borrowed from another game. The two colours are a base and an accent, as TERRAIN draws them; how a client textures a block is its own.
+Ids 15 to 39 and 44 to 63 are unallocated natural ids, 78 to 191 unallocated made ids, and 198 to 254 unallocated special ids, for later revisions. The names and the look are Cyberspace's own: a later revision adds blocks with invented names, never names borrowed from another game. The two colours are a base and an accent, as TERRAIN draws them; how a client textures a block is its own.
 
-**Made blocks (normative):** no ground generates a made block (§3). In every other way it is a block: any layer may place it, it fills its cell, and it is mined, read and unknown to an older reader as any id is. Players make them by compiling game recipes (DECK-0010 §8.18).
+**Made blocks (normative):** no ground generates a made block (§3). In every other way it is a block: any layer may place it, it fills its cell, and it is mined, read and unknown to an older reader as any id is. Players make them by compiling game recipes (DECK-0010 §8.18, and §8.20 for the Well Cores).
 
 **Shape and direction are drawing (non-normative):** a client may draw a made block by the cells around it: plating that joins, a duct along its run, an engine facing open air, a pile that ends in points. Nothing about it is stored, and two clients that draw one differently still agree on every block.
 

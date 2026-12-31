@@ -103,6 +103,18 @@ export const MATERIAL_RECIPES = [
   // Compiles only where every one of its cells is changed (§8.18): the ground makes this shape by itself.
   { name: 'mossweave', cells: layersOf([2, 4], 3), prize: { type: 'block', block: 71, count: 12 }, changedOnly: true },
 ]
+// The Well Cores' recipes (§8.20): a full box of Singularity cores (196), standing upright, its footprint square, so the
+// same under every quarter turn about Y. Each yields one Well Core (DECK-0009 §2.3, made blocks 72 to 77).
+export const SINGULARITY_CORE = 196
+const coreBoxOf = ([sx, sy, sz]) => Array.from({ length: sx * sy * sz }, (_, i) => [i % sx, Math.floor(i / (sx * sz)), Math.floor(i / sx) % sz, SINGULARITY_CORE])
+export const WELL_CORE_RECIPES = [
+  { name: 'well-core-1', box: [1, 1, 1], block: 72 },
+  { name: 'well-core-2', box: [1, 2, 1], block: 73 },
+  { name: 'well-core-4', box: [2, 1, 2], block: 74 },
+  { name: 'well-core-8', box: [2, 2, 2], block: 75 },
+  { name: 'well-core-16', box: [2, 4, 2], block: 76 },
+  { name: 'well-core-32', box: [4, 2, 4], block: 77 },
+].map(({ name, box, block }) => ({ name, box, cells: coreBoxOf(box), prize: { type: 'block', block, count: 1 } }))
 // The game recipes (§8.4): the only blueprints whose prize may be a tool or a made block.
 export const GAME_RECIPES = [
   { name: 'compiler', cells: COMPILER_RECIPE, prize: { type: 'tool', tool: 'compiler' } },
@@ -113,6 +125,7 @@ export const GAME_RECIPES = [
   { name: 'missile-battery', cells: MISSILE_BATTERY_RECIPE, prize: { type: 'tool', tool: 'missile', count: 400 } },
   { name: 'quarry-charge-plus', cells: QUARRY_PLUS_RECIPE, prize: { type: 'tool', tool: 'quarry-charge-plus', count: 7 } },
   ...MATERIAL_RECIPES,
+  ...WELL_CORE_RECIPES,
 ]
 
 // ---------- primitives ----------
