@@ -115,6 +115,25 @@ export const WELL_CORE_RECIPES = [
   { name: 'well-core-16', box: [2, 4, 2], block: 76 },
   { name: 'well-core-32', box: [4, 2, 4], block: 77 },
 ].map(({ name, box, block }) => ({ name, box, cells: coreBoxOf(box), prize: { type: 'block', block, count: 1 } }))
+// The Wells' recipes (§8.21): in a 5 by 5 by 5 box, the Well Core x in the middle cell, a Coil (68) on each of its six
+// faces, Cobaltine (41) in the other 20 cells of the inner 3 by 3 by 3, and Chromeblade (65) in the 98 cells of the outer
+// shell less its 8 corners: 117 blocks. The same under every quarter turn about any axis and upside down. Each yields one
+// Well x (DECK-0009 §2.3, made blocks 78 to 83).
+export const COBALTINE = 41, CHROMEBLADE = 65, COIL = 68
+export const wellCellOf = (x, y, z, core) => {
+  const edge = (v) => v === 0 || v === 4
+  const out = [x, y, z].filter(edge).length
+  if (out === 3) return 0
+  if (out > 0) return CHROMEBLADE
+  const off = [x, y, z].filter((v) => v !== 2).length
+  return off === 0 ? core : off === 1 ? COIL : COBALTINE
+}
+const wellBoxOf = (core) => {
+  const cells = []
+  for (let y = 0; y < 5; y++) for (let z = 0; z < 5; z++) for (let x = 0; x < 5; x++) { const id = wellCellOf(x, y, z, core); if (id) cells.push([x, y, z, id]) }
+  return cells
+}
+export const WELL_RECIPES = [1, 2, 4, 8, 16, 32].map((x, i) => ({ name: `well-${x}`, box: [5, 5, 5], core: 72 + i, cells: wellBoxOf(72 + i), prize: { type: 'block', block: 78 + i, count: 1 } }))
 // The game recipes (§8.4): the only blueprints whose prize may be a tool or a made block.
 export const GAME_RECIPES = [
   { name: 'compiler', cells: COMPILER_RECIPE, prize: { type: 'tool', tool: 'compiler' } },
@@ -126,6 +145,7 @@ export const GAME_RECIPES = [
   { name: 'quarry-charge-plus', cells: QUARRY_PLUS_RECIPE, prize: { type: 'tool', tool: 'quarry-charge-plus', count: 7 } },
   ...MATERIAL_RECIPES,
   ...WELL_CORE_RECIPES,
+  ...WELL_RECIPES,
 ]
 
 // ---------- primitives ----------
