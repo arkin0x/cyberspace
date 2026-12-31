@@ -159,16 +159,21 @@ const entryCases = [
   ['status in', 'A status tag other than out.', edit((e) => e.tags.push(['status', 'in'])), BAG],
   ['other signer', 'Signed by someone other than the bag\'s author.', edit((e) => { e.pubkey = '2'.repeat(64) }), BAG],
   ['aurora kind', 'Kind 3344 is the Aurora entry, not a well.', edit((e) => { e.kind = 3344 }), BAG],
+  ['from a Well', 'Placed from a Well 4 (§8.21): ["from", "well"] after placed. A pick-up gives back a Well 4.', edit((e) => e.tags.splice(5, 0, ['from', 'well'])), BAG],
+  ['from a Well, picked up', 'The same, its strength changed and then picked up: the from tag carried forward on both.', edit((e) => { e.created_at = T + 900; setTag('strength', '2')(e); e.tags.splice(5, 0, ['from', 'well'], ['status', 'out']) }), { ...BAG, created_at: T + 900 }],
+  ['from twice', 'Two from tags: the entry stands, placed from cores.', edit((e) => e.tags.splice(5, 0, ['from', 'well'], ['from', 'well'])), BAG],
+  ['from another value', 'A from tag with another value: the entry stands, placed from cores.', edit((e) => e.tags.splice(5, 0, ['from', 'cores'])), BAG],
 ]
 const entries = entryCases.map(([name, note, entry, bag]) => {
   const r = W.checkEntry(entry, ROOM, bag)
-  return { name, note, bag_created_at: bag.created_at, entry, valid: r.ok, ...(r.ok ? { standing: r.standing } : { reason: r.reason }) }
+  return { name, note, bag_created_at: bag.created_at, entry, valid: r.ok, ...(r.ok ? { standing: r.standing, from_well: W.placedFromWell(entry) } : { reason: r.reason }) }
 })
 const ent = Object.fromEntries(entries.map((e) => [e.name, e]))
 check(ent['standing'].valid && ent['standing'].standing, 'standing entry')
 check(ent['picked up'].valid && !ent['picked up'].standing, 'picked up')
 check(ent['C in the twin'].valid && !ent['C in the next room'].valid, 'C checks')
 check(entries.filter((e) => !e.valid).length === 14, 'fourteen rejected entries')
+check(ent['from a Well'].from_well && ent['from a Well, picked up'].from_well && !ent['from a Well, picked up'].standing && !ent['from twice'].from_well && ent['from twice'].valid && !ent['from another value'].from_well && !ent['standing'].from_well, 'from a Well')
 
 console.log(JSON.stringify({
   about: 'Test vectors for DECK-0010 §8.12, the gravity well. Not normative: where they disagree with the DECK, the DECK is right. Pulls are in g, the client\'s walking gravity; distances in gibsons; every number rounded to 9 decimal places.',
