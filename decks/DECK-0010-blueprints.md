@@ -5,8 +5,8 @@ Title: Blueprints
 Status: Draft
 Mandatory: no
 Created: 2026-11-27
-Last updated: 2026-12-30
-Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §7.2 (region keys), §7.4 (discovery scanning), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids), §8.6 (the height tag), §8.13 (the no-broadcast tag) and §11 (visualization); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table, §1.12 constraint); DECK-0004 §3 (chests and doors, taking); DECK-0005 (rooms, the chat height); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-09, NIP-31, NIP-51 (mute lists), NIP-70; WCAG 2.x (relative luminance), OKLab; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
+Last updated: 2026-12-31
+Requires: `CYBERSPACE_V2.md` §2 (coordinates and planes), §4.6 and §4.7 (Cantor roots and region integers), §5.9 to §5.11 (residue openings), §7.2 (region keys), §7.4 (discovery scanning), §7.6 (the bag, its items, rumors, protected items and sealed entries), §7.7 (contents), §8.2 (event ids), §8.6 (the height tag), §8.13 (the no-broadcast tag) and §11 (visualization); DECK-0003 (SNO object payloads, §1.1, §1.4a runs, §1.9 validation, §1.10 the objects table, §1.12 constraint); DECK-0004 §3 (chests and doors, taking); DECK-0005 (rooms, the chat height); DECK-0009 (blocks: block ids, §2.3; the block layer, §5; the Stack, §7; inventory, §9); NIP-01, NIP-09, NIP-31, NIP-51 (mute lists), NIP-70; WCAG 2.x (relative luminance), OKLab; RFC 8018 (PBKDF2), FIPS 180-4 (SHA-256), NIST SP 800-38D (AES-GCM)
 
 ## Abstract
 
@@ -30,7 +30,7 @@ Its §8.17 writes down arkinox's rulings of 2026-12-24 on **Quarry Charge+**: th
 
 Its §8.18 writes down arkinox's rulings of 2026-12-21, 2026-12-22 and 2026-12-25 on **made blocks**: a third kind of prize, `"block"`, honoured only from a game recipe, and nine game recipes that yield the eight made blocks of DECK-0009 §2.3. Mossweave's recipe, a layer of Mossveil on a layer of Umberslate, is a shape the ground makes by itself, so it compiles only where every one of its blocks was placed.
 
-Its §8.19 writes down arkinox's rulings of 2026-12-28 on the **Region Marker**, which names the room it stands in: a Chunk (height 5), a Quarter (8), a Grid (12) or a Strata (16), as its owner chooses. Like the Aurora, a placed Marker is an entry in its owner's bag of the room, with no event of its own: a title of 1 to 32 characters and a description of up to 280, sealed to the room, so that whoever reaches the room reads its name and whoever reads a relay does not. Each viewer sees their own Marker, else the first by the Stack of DECK-0009 without the home (follows, then everyone, the earliest placed first among equals); an edit keeps its place in that order, and a private mute is the remedy. Its recipe follows once the made blocks it uses are merged.
+Its §8.19 writes down arkinox's rulings of 2026-12-28 on the **Region Marker**, which names the room it stands in: a Chunk (height 5), a Quarter (8), a Grid (12) or a Strata (16), as its owner chooses. Like the Aurora, a placed Marker is an entry in its owner's bag of the room, with no event of its own: a title of 1 to 32 characters and a description of up to 280, sealed to the room, so that whoever reaches the room reads its name and whoever reads a relay does not. Each viewer sees their own Marker, else the first by the Stack of DECK-0009 without the home (follows, then everyone, the earliest placed first among equals); an edit keeps its place in that order, and a private mute is the remedy. The three largest tiers, the Lattice (height 20), the Nexus (24) and the Sector (30), are named instead by a public record, `kind 33346`, found by a lookup from the tier and the region and carrying a name proof, the residue openings of `CYBERSPACE_V2.md` §5.9 to §5.11 over the region's integer, while the placed Marker stays a sealed sign in its owner's Grid bag (§8.19.12). Its recipe follows once the made blocks it uses are merged.
 
 **Defined here:**
 
@@ -53,7 +53,8 @@ Its §8.19 writes down arkinox's rulings of 2026-12-28 on the **Region Marker**,
 | The gravity well | 1, 2, 4, 8, 16 or 32 Singularity cores (block 196) placed together in one cell of a height 12 room, pulling walkers in its plane and room toward its centre: radius `32 × cores` gibsons, a solid core of radius `cores` gibsons, a strength of 0.5, 1 or 2 times the client's gravity, a linear fade from the core's surface to 0 at the radius, summed over wells, with the world's gravity faded under them; the walker's up follows the pull (§8.12) |
 | The gravity well entry | `kind 3345`, an item signed by the owner in the owner's bag of the room, never published on its own, with `C`, `cores`, `strength` and `placed`; marked picked up and never removed; an owner may have many (§8.12.4) |
 | The Region Marker | a held item; placed, it names the room of its tier and that room's twin with its owner's title until its owner picks it up: a Chunk (height 5), a Quarter (8), a Grid (12) or a Strata (16). A viewer sees their own, else by the Stack without the home: follows first, then everyone, the earliest placed first among equals (§8.19) |
-| The Marker entry | `kind 3346`, an item signed by the owner in the owner's bag of the room, never published on its own, with `tier` (`"5"`, `"8"`, `"12"` or `"16"`, the height of the room whose bag holds it), `C`, `title` (1 to 32 characters) and `placed`, and the description (up to 280 characters) in `content`; at most one per owner for a room and its twin; an edit keeps `placed`; marked picked up and never removed (§8.19.4). Muted one owner and room at a time with the private mute tag `["marker", <owner>, <lookup_id>]` (§8.19.8) |
+| The Marker entry | `kind 3346`, an item signed by the owner in the owner's bag of the room, never published on its own, with `tier` (`"5"`, `"8"`, `"12"` or `"16"`, the height of the room whose bag holds it), `C`, `title` (1 to 32 characters) and `placed`, and the description (up to 280 characters) in `content`; at most one per owner for a room and its twin; an edit keeps `placed`; marked picked up and never removed (§8.19.4). Muted one owner and room at a time with the private mute tag `["marker", <owner>, <lookup_id>]` (§8.19.8). With a `tier` of `"20"`, `"24"` or `"30"` in its owner's Grid bag it is a sign, drawn only beside a verified name record (§8.19.12.4) |
+| The name record | `kind 33346`, the one placed thing published on its own: addressable, signed by the owner, `d` = `SHA256("CYBERSPACE_NAME_LOOKUP_V1" \|\| u8(tier) \|\| base)`, with `tier` (`"20"`, `"24"` or `"30"`), `base`, `title`, `placed`, the description in `content`, and a name proof in `proof`, `mn` and `mp`: residue openings over the region's integer, seeded by the claimant, the region and the title. Readers order a region's records by the Stack and show the first whose proof passes (§8.19.12) |
 
 ## Terms
 
@@ -1322,23 +1323,26 @@ The vectors hold all nine, with Hullplate and Mossweave upside down and a Strut 
 
 A **Region Marker** names the room it stands in. Its owner places it in a cell of a room and gives it a title, and a description if they like; whoever reaches the room sees the title, and whoever reads a relay without knowing where the room is learns nothing. It stays until its owner picks it up, and has no expiry. It lives as the Aurora lives (§8.8): a placed Marker is an entry in its owner's bag of the room, encrypted to the room, with no event of its own; placing needs no proof that the owner was in the room; the viewer's own Marker is the one they see, and otherwise the first placed (among people of one rank, since the Stack below); a mute is the remedy for abuse. These are arkinox's notes of 2026-12-27 and rulings of 2026-12-28 ("same as Auroric"), on a rule sheet whose every pick he accepted, with one change: a broadcast such as Cyberspace TV shows the Marker's title (§8.19.9).
 
-**Tiers.** A Marker names the room of the tier its owner chooses when placing it: a **Chunk** (height 5), a **Quarter** (height 8), a **Grid** (height 12, the room above) or a **Strata** (height 16). Each tier is kept exactly as the Grid is: an entry in the owner's bag of that tier's room, sealed with that room's key. Markers of different tiers never compete, so a Strata and the Grid inside it can each have a name. Within one room, which Marker a viewer sees is decided by the Stack of DECK-0009 §7, without the home: the viewer's own, then the people the viewer follows, then everyone else, the earliest placed first among equals (§8.19.8). These are arkinox's rulings of 2026-12-29 ("sounds like a good plan"), 2026-12-30 (the names) and 2026-12-31 (the Stack: "The rules we developed for chunks is pretty great and can be our universal standard for this kind of contestable stuff").
+**Tiers.** A Marker names the room of the tier its owner chooses when placing it: a **Chunk** (height 5), a **Quarter** (height 8), a **Grid** (height 12, the room above) or a **Strata** (height 16). Each tier is kept exactly as the Grid is: an entry in the owner's bag of that tier's room, sealed with that room's key. Markers of different tiers never compete, so a Strata and the Grid inside it can each have a name. Within one room, which Marker a viewer sees is decided by the Stack of DECK-0009 §7, without the home: the viewer's own, then the people the viewer follows, then everyone else, the earliest placed first among equals (§8.19.8). The **Lattice** (height 20), the **Nexus** (height 24) and the **Sector** (height 30) are too large for a sealed name anyone could read, and are named by a public record with a name proof, decided by the same Stack (§8.19.12). These are arkinox's rulings of 2026-12-29 ("sounds like a good plan"), 2026-12-30 (the names) and 2026-12-31 (the Stack: "The rules we developed for chunks is pretty great and can be our universal standard for this kind of contestable stuff").
 
 The Region Marker is a held item from its own game recipe, of 22 blocks: a Lens, three Voidpearl (id 193), two Struts and sixteen Chromeblade, 3 cells wide, 3 deep and 5 high, so that only the Compiler compiles it (arkinox, 2026-12-27 and 2026-12-28). The Lens, the Strut and Chromeblade are made blocks (DECK-0009 §2.3), whose ids are not yet merged, so the recipe, its key and its lookup are not written down in this revision. They follow, as a game recipe of §8.4, once the made blocks are. Everything below holds however the Marker was made.
 
 #### 8.19.1 Terms
 
 - **Room, the room's key, the room's bags:** as §8.8.1 defines them, at the height of the Marker's tier: a Marker's **room** is the aligned region of its tier's height that holds its `C` (`CYBERSPACE_V2.md` §4.5). A Grid Marker's room is at **height 12**, a cube of 4,096 gibsons a side (ONOSENDAI calls it the h12). A Chunk Marker's room is the chunk of DECK-0009 §2.2, and its `lookup_id` is the chunk's. A room and its twin in the other plane share one `lookup_id`, one key and one bag per author, so one Marker names both.
-- **Tier:** the height of the region a Marker names, in the entry's `tier` tag (§8.19.4). This revision defines four tiers, each kept in a sealed bag:
+- **Tier:** the height of the region a Marker names, in the entry's `tier` tag (§8.19.4). This revision defines seven tiers, four kept in a sealed bag and three by a public record:
 
-  | `tier` | Name | A side |
-  |---|---|---|
-  | `"5"` | Chunk | 32 gibsons |
-  | `"8"` | Quarter | 256 gibsons |
-  | `"12"` | Grid | 4,096 gibsons |
-  | `"16"` | Strata | 65,536 gibsons |
+  | `tier` | Name | A side | Kept as |
+  |---|---|---|---|
+  | `"5"` | Chunk | 32 gibsons | sealed, in the chunk's bag |
+  | `"8"` | Quarter | 256 gibsons | sealed, in the Quarter's bag |
+  | `"12"` | Grid | 4,096 gibsons | sealed, in the Grid's bag |
+  | `"16"` | Strata | 65,536 gibsons | sealed, in the Strata's bag |
+  | `"20"` | Lattice | 1,048,576 gibsons | a public name record, and a sign in the Grid's bag (§8.19.12) |
+  | `"24"` | Nexus | 16,777,216 gibsons | the same |
+  | `"30"` | Sector | 1,073,741,824 gibsons | the same |
 
-  The names are arkinox's (2026-12-30). A client SHOULD call the tiers by them. Every other height is reserved for later revisions of this DECK. Heights 20, 24 and 30 (Lattice, Nexus and Sector) are planned as public records, because a region key at those heights costs far more than a passer-by can spend (`CYBERSPACE_V2.md` §7.3); this revision does not define them. Where this section says the room, its key, its bags or its `lookup_id`, it means those of the region at the Marker's tier.
+  The names are arkinox's (2026-12-30). A client SHOULD call the tiers by them. Every other height is reserved for later revisions of this DECK. Heights 20, 24 and 30 (Lattice, Nexus and Sector) are public records, because a region key at those heights costs far more than a passer-by can spend (`CYBERSPACE_V2.md` §7.3); §8.19.12 defines them, and §8.19.1 to §8.19.11 speak of the four sealed tiers unless they say otherwise. Where this section says the room, its key, its bags or its `lookup_id`, it means those of the region at the Marker's tier.
 - **Owner:** the identity that placed a Marker: the author of the bag that holds it, and the only one who may change it or pick it up.
 - **Viewer:** a client's user, standing at a place, in one plane. A viewer stands in one room of each tier at once.
 - **Marker entry:** a `kind 3346` item in the list of entries of one of the room's bags (§8.19.4). A **standing entry** is live: it names the room. A **picked-up entry** is the same entry marked `["status", "out"]`, and stands for nothing (§8.19.6).
@@ -1375,9 +1379,9 @@ Placing a Marker is publishing its owner's bag of the room with a standing entry
 
 #### 8.19.4 The entry: `kind 3346` in the owner's bag of the room (normative)
 
-**Where it stands.** A Marker stands only as an entry of its owner's bag of the region at its tier: the `kind 33330` bag whose `d` is that region's `lookup_id`, sealed with that region's key, under every rule of `CYBERSPACE_V2.md` §7.6 and §8.6. For tier 12 that is the bag of the height 12 room, `d` = the room's `lookup_id` at height 12; for tier 5, the bag of the chunk, `d` = the chunk's `lookup_id`; for tiers 8 and 16, the bag of the room of that height. A Marker entry anywhere else stands for nothing: in a bag of another region or of a height other than its tier, in a room bag behind a door, inside a chest, or on its own. A reader ignores it there. A writer MUST NOT publish a `kind 3346` event on its own. A writer SHOULD carry a Marker entry inline, and a reader MUST also read one carried in a sealed entry (`kind 33335`), as §8.8.4 says of the Aurora.
+**Where it stands.** A Marker stands only as an entry of its owner's bag of the region at its tier: the `kind 33330` bag whose `d` is that region's `lookup_id`, sealed with that region's key, under every rule of `CYBERSPACE_V2.md` §7.6 and §8.6. For tier 12 that is the bag of the height 12 room, `d` = the room's `lookup_id` at height 12; for tier 5, the bag of the chunk, `d` = the chunk's `lookup_id`; for tiers 8 and 16, the bag of the room of that height. A Marker entry anywhere else stands for nothing: in a bag of another region or of a height other than its tier (except a sign of a public tier, which stands in a Grid bag, §8.19.12.4), in a room bag behind a door, inside a chest, or on its own. A reader ignores it there. A writer MUST NOT publish a `kind 3346` event on its own. A writer SHOULD carry a Marker entry inline, and a reader MUST also read one carried in a sealed entry (`kind 33335`), as §8.8.4 says of the Aurora.
 
-**One per owner and region.** A writer MUST NOT add a second Marker entry to a bag that holds one, standing or picked up: placing again re-uses the existing entry (§8.19.6). A reader that finds more than one keeps one, by the rule of §8.19.7, and ignores the rest.
+**One per owner, region and tier.** A writer MUST NOT add a second Marker entry of a tier to a bag that holds one of that tier, standing or picked up: placing again re-uses the existing entry (§8.19.6). A sealed tier's entries stand only in the bag of their own room, so a bag holds one; a Grid bag may also hold its owner's signs of the public tiers, one of each (§8.19.12.4). A reader that finds more than one keeps one, by the rule of §8.19.7, and ignores the rest.
 
 **The entry** is a nostr event in the bag's list of entries, signed by the owner:
 
@@ -1388,7 +1392,7 @@ Placing a Marker is publishing its owner's bag of the room with a standing entry
 | `created_at` | when this entry was written: on the entry that places a Marker, its placement time; on a later entry, the time of the change |
 | `content` | the description: 0 to 280 characters of plain text, empty when the owner gave none |
 | `["version", "1"]` | exactly one. The rules of this section. A reader MUST ignore an entry whose `version` it does not know |
-| `["tier", "<height>"]` | exactly one. The height of the region the Marker names, a decimal string with no sign and no leading zeros. In this revision the valid values are `"5"`, `"8"`, `"12"` and `"16"` (§8.19.1). Other heights are reserved for later revisions of this DECK, which will say how a Marker of that tier is kept and read. A writer MUST write one of the four, and MUST put the entry in the bag of the room of that height. A reader MUST drop an entry whose `tier` is missing, malformed, a height it does not support, or not the height of the room whose bag holds it (§8.19.7) |
+| `["tier", "<height>"]` | exactly one. The height of the region the Marker names, a decimal string with no sign and no leading zeros. In this revision the valid values are `"5"`, `"8"`, `"12"` and `"16"` (§8.19.1), and, for a sign only, `"20"`, `"24"` and `"30"` (§8.19.12.4). Other heights are reserved for later revisions of this DECK, which will say how a Marker of that tier is kept and read. A writer MUST write one of the four sealed tiers and put the entry in the bag of the room of that height, or write a public tier and put the entry, a sign, in the bag of the Grid that holds its `C`. A reader MUST drop an entry whose `tier` is missing, malformed, a height it does not support, or not the height of the room whose bag holds it, except a sign in a Grid bag (§8.19.7) |
 | `["C", "<coord_hex>"]` | exactly one. The Marker's coordinate, 64 lowercase hex. It MUST lie inside the room or its twin, as `CYBERSPACE_V2.md` §7.6 requires of every item's `C`, and its plane bit names the plane the Marker itself stands in. It is where a client draws the Marker, in that plane only; the name it gives is the name of the room and its twin alike (§8.19.8) |
 | `["title", "<text>"]` | exactly one. The title: 1 to 32 characters of plain text, stored as the owner typed it |
 | `["placed", "<seconds>"]` | exactly one. The placement time in Unix seconds, a decimal string with no sign and no leading zeros except `"0"`. On the entry that places a Marker it equals the entry's own `created_at`; every later entry of the same placement, edits and the picked-up entry included, carries it forward unchanged |
@@ -1447,7 +1451,7 @@ Every change is a new version of the owner's bag of the room, with a `created_at
 For each author's newest bag of the room (§8.19.5), a reader reads the Marker entries of the bag's list of entries, and of the sealed entries the bag names, in both planes, and checks each:
 
 1. it is an item `CYBERSPACE_V2.md` §7.6 keeps: of `kind 3346`, signed, its signature verifies, and its `pubkey` is the bag's `pubkey`;
-2. it carries exactly one each of `version`, `tier`, `C`, `title` and `placed`, and at most one `status`, each with exactly the elements shown in §8.19.4 and a well-formed value: `version` is `"1"`, `tier` is a tier the reader supports (in this revision `"5"`, `"8"`, `"12"` or `"16"`) and is the height of the room whose `lookup_id` is the bag's `d`, `status` is `"out"`, its `C` lies inside that room or its twin, and its title and its `content` keep the rules of the text in §8.19.4. A reader does not drop it for carrying `-` or for lacking it, nor for a tag it does not know;
+2. it carries exactly one each of `version`, `tier`, `C`, `title` and `placed`, and at most one `status`, each with exactly the elements shown in §8.19.4 and a well-formed value: `version` is `"1"`, `tier` is a tier the reader supports (in this revision `"5"`, `"8"`, `"12"` or `"16"`) and is the height of the room whose `lookup_id` is the bag's `d`, or is a public tier (`"20"`, `"24"` or `"30"`) in a bag of height 12, a sign, which §8.19.12.4 then checks, `status` is `"out"`, its `C` lies inside that room or its twin, and its title and its `content` keep the rules of the text in §8.19.4. A reader does not drop it for carrying `-` or for lacking it, nor for a tag it does not know;
 3. the bag's `created_at` is at most 300 seconds ahead of the reader's clock;
 4. its `placed` is not later than its own `created_at`, and its `created_at` is not later than the bag's.
 
@@ -1493,7 +1497,7 @@ This order keeps every rule of the first revision (arkinox, 2026-12-28: own firs
 **ONOSENDAI (non-normative).** These are the client's, from the owner's rulings of 2026-12-28:
 
 - **The chip.** While its user stands in a room with a Marker they see, a chip in a place of its own at the top left, above the status row so that no other chip moves: a signpost icon and the title, cut with "..." if long. When rooms of several tiers have a name, the chip shows the **smallest** named tier, with a small stack mark when larger ones have names too. It appears once the room's bags are read, however the user arrived (walking, a hop, a jump). Tapping it opens the Marker's sheet.
-- **The address.** The sheet starts with the whole address, every named tier from the smallest to the largest, each with its tier's name ("Chunk", "Quarter", "Grid", "Strata").
+- **The address.** The sheet starts with the whole address, every named tier from the smallest to the largest, each with its tier's name ("Chunk", "Quarter", "Grid", "Strata", and the public "Lattice", "Nexus" and "Sector" of §8.19.12).
 - **The sheet.** The title large, the description, the owner's face and name, "Marked" and its date, "Edited" and its date once changed, and the Marker's place. Then a row for every other Marker standing in the room, each with a switch to set it aside for this visit, and MUTE and BLOCK; muted ones are dimmed, with UNMUTE. The owner's own has EDIT and PICK UP.
 - **The walls.** In WALK and the user's own VIEW, near a face of a room with a Marker they see: "NOW ENTERING" over the title from outside, "NOW LEAVING" over the title from inside, on the nearest face on each axis, fading in from 12 gibsons away and full at 2, in the look of the height 13 and higher boundary walls. A face can bound rooms of several tiers at once, since every face of a Strata is also a face of a Grid, a Quarter and a chunk; the wall shows the **largest** tier crossed there that has a name the user sees. Where two named rooms share a face, the two names take turns by rows. The client derives the neighboring room's key in the background once its user is within 64 gibsons of that face. A wall is a sign, never a barrier: it stops nothing (arkinox, 2026-12-28).
 - **Cyberspace TV.** The broadcast shows the chip when the avatar on tape stands in a room with a Marker, at the cost of one room key per replayed room and tier, and draws no walls (arkinox, 2026-12-28).
@@ -1522,21 +1526,214 @@ Nothing a Marker entry carries, and nothing a client publishes for a Marker, may
 - **Walls are signs.** The height 13 and higher boundary walls never stop a walker, and the owner ruled that a Marker's do not either (2026-12-28).
 - **No recipe in this revision.** The recipe needs the ids of made blocks that are still in review. The entry, the order and the mute do not depend on how the Marker was made, so they are written down first.
 
-#### 8.19.12 Public name records: Lattice, Nexus and Sector (DRAFT, normative once finished)
+#### 8.19.12 Public name records: Lattice, Nexus and Sector (normative for clients that implement them)
 
-**Status: draft.** This subsection is unfinished. It records the design ruled by arkinox on 2026-12-31 so that the rest can be written against it.
+Tiers 20 (**Lattice**), 24 (**Nexus**) and 30 (**Sector**) are named by a **public name record**, `kind 33346`, an event its owner publishes, and not by a sealed entry. A sealed name costs whoever reads it the region's key, and a region key at these heights costs far more than a passer-by can spend (`CYBERSPACE_V2.md` §7.3), so a sealed Lattice name would be a name nobody reads. A public name is found with no Cantor work at all, by a lookup computed from the tier and the region, and it costs its namer the region's Cantor work instead: the record carries a **name proof**, the residue openings of `CYBERSPACE_V2.md` §5.9 to §5.11 over the region's own integer, which only someone holding the region's three Cantor roots can make, and which anyone can check in a fraction of the time. The placed Marker itself still stands as a sealed entry in its owner's bag of the Grid it stands in, its **sign** (§8.19.12.4); the record, not the sign, is the name.
 
-Tiers 20 (**Lattice**), 24 (**Nexus**) and 30 (**Sector**) are named by a **public name record**, `kind 33346`, not by a sealed entry. A region key at these heights costs a reader far more than a passer-by can spend (`CYBERSPACE_V2.md` §7.3), so a sealed name there would be a name nobody reads. This is the one ruled exception to "placed objects live in bags" (arkinox, 2026-12-31, option A). The placed Marker object of a public tier still stands as a sealed `kind 3346` entry in its owner's bag of the Grid that holds it (its **sign**); the record, not the sign, is the name.
+This is the one ruled exception to the rule that a placed object lives in a bag (§8.8, arkinox, 2026-12-16): arkinox ruled option A, public name records for the three top tiers, on 2026-12-31. The rest follows the rulings of 2026-12-29 ("can't we use residue openings to prove the legitimacy of a named area? but require the cantor root to name it?"; "sounds like a good plan"), 2026-12-30 (the names) and 2026-12-31 (conflicts by the Stack, and no Bitcoin anchoring: "I dont think bitcoin helps at all").
 
-- **The kind, 33346.** Addressable, so a relay keeps one record per owner and region. It pairs with the entry kind 3346 as 33343 pairs with 3343 and 33340 with 3340. 33344 is withdrawn (§8.8.12). The census of §14, item 5, found no event of kinds 33341 to 33348; this repository, ONOSENDAI, cyberspace-mcp and cyberspace-relay do not use 33346.
-- **The lookup.** `d` = `SHA256("CYBERSPACE_NAME_LOOKUP_V1" || u8(tier) || base)`, lowercase hex, where `base` is the region's aligned base as a 32-byte coordinate (§2.2) with plane bit 0, which a region and its twin share. It costs no Cantor work.
-- **The record.** `content` is the description (the text rules of §8.19.4). Tags: `d`, `version` `"1"`, `tier`, `base` (64 hex), `title` (in the clear, the rules of §8.19.4), `placed`, `proof`, `mn`, `mp`, `-`, at most one `status` `"out"`. No `C`.
-- **The name proof.** The residue openings of `CYBERSPACE_V2.md` §5.9 to §5.11, over `region_n` of the tier region (all three axes at the tier's height, no temporal axis), with `seed = SHA256("CYBERSPACE_NAME_SEED_V1" || claimant pubkey || u8(tier) || base || title)` in place of `previous_event_id`, the domains `CYBERSPACE_NAME_RESIDUE_PRIME_V1`, `_LEAF_V1`, `_GRIND_V1` and `_SAMPLE_V1` in place of the hop's, so that a name proof never counts as a hop proof, `h_max` = the tier, and the price `A = max(1, 3 × B(tier))` (134,478 attempts at h20, 3,397,155 at h24, 440,768,442 at h30). It proves the namer holds the region's Cantor roots. The seed binds the claimant, the region and the title, and every new seed is a new set of primes; the re-roll price prices every fresh draw. There is no Bitcoin block hash in the seed (arkinox, 2026-12-31).
-- **Conflicts.** The Stack of DECK-0009 §7 without the home, as §8.19.8: the reader's own, then follows, then everyone; among equals the earliest `placed`, then the lower pubkey, then the lower event id; mutes hide an author entirely, and `["marker", <owner>, <d>]` mutes one record. There is no global true name. The public tags give the order before any proof is checked, so a reader verifies in order and stops at the first record that passes.
-- **The lookup where a viewer stands.** One query, `{"kinds": [33346], "#d": [<d at 20>, <d at 24>, <d at 30>]}`, asked again on crossing, plus the far side of any face within 64 gibsons.
-- **Privacy.** These tiers are a public map: anyone can compute `d` for any region. Positions are already public on chains.
+##### 8.19.12.1 Terms and overview
 
-**Still to write:** the full record table and reader checks, the sign's rules, verification costs, the relay section (the canonical relay does not yet accept 33346), the ONOSENDAI notes for the chip and walls, `§8.19.11`-style reasons, open questions, and test vectors from `marker-names-reference.mjs` (a draft, not yet run).
+- **Public tier:** a `tier` of `"20"`, `"24"` or `"30"`:
+
+  | `tier` | Name | A side | Kept as |
+  |---|---|---|---|
+  | `"20"` | Lattice | 1,048,576 gibsons | a public name record, with a sign in the owner's Grid bag |
+  | `"24"` | Nexus | 16,777,216 gibsons | the same |
+  | `"30"` | Sector | 1,073,741,824 gibsons | the same |
+
+- **Region:** the aligned region of the tier's height that holds a gibson (`CYBERSPACE_V2.md` §4.5). A region and its twin in the other plane share one name, as a sealed room and its twin do.
+- **Base:** the region's lowest corner, written as a coordinate (`CYBERSPACE_V2.md` §2.2) with plane bit 0: 64 lowercase hex, in which the lowest `tier` bits of each axis are zero. The region and its twin share it.
+- **Name record:** a `kind 33346` event, published, addressable, signed by its owner (§8.19.12.3).
+- **Sign:** the placed Marker of a public tier, a `kind 3346` entry in its owner's bag of the Grid that holds it (§8.19.12.4).
+- **Name proof:** the seal, nonce and openings in a record's `proof`, `mn` and `mp` tags (§8.19.12.5).
+- **Claimant:** the record's `pubkey`, its owner.
+
+| Kind | Name | Published? | Signed by |
+|---|---|---|---|
+| `33346` | the name record | yes, on its own: addressable, `d` = the region's name lookup | the owner |
+| `3346` | the sign | never on its own: inline in its owner's bag of the Grid that holds it, as every Marker entry (§8.19.4) | the owner, who also signs the bag |
+
+The life of a public name:
+
+1. **Compile.** The same Region Marker item as every tier (§8.19).
+2. **Place.** The player chooses a public tier and a title. Their client makes the name proof, which takes seconds for a Lattice and hours for a Sector (§8.19.12.8), then publishes the record and the player's Grid bag with the sign added, both with the same `placed`.
+3. **Edit.** A new description is a new record with the same proof, since the description is not part of the seed. A new title needs a new proof, because the title is. Either way the record and the sign carry `placed` forward unchanged, so the name keeps its place in the order.
+4. **Pick up.** The owner publishes the record again with `["status", "out"]` and marks the sign picked up (§8.19.6).
+5. **Place again.** A new `placed`, on a new record and a new sign. A new title needs a new proof; the same title may reuse the proof the owner already holds for that region, since `placed` is not part of the seed.
+
+##### 8.19.12.2 The lookup
+
+```
+d = SHA256("CYBERSPACE_NAME_LOOKUP_V1" || u8(tier) || base)
+```
+
+where `"CYBERSPACE_NAME_LOOKUP_V1"` is those 25 ASCII bytes, `u8(tier)` is the tier as one byte (20, 24 or 30), and `base` is the base's 32 bytes. `d` is written as 64 lowercase hex. It costs one hash: no Cantor work, no key. Anyone can compute it for any region, which is what makes these names public (§12).
+
+A viewer stands in one region of each public tier, and finds their records with one query:
+
+```
+{"kinds": [33346], "#d": ["<d at 20>", "<d at 24>", "<d at 30>"]}
+```
+
+- **Crossing.** When its user crosses into a new region of a public tier, a reader asks for that region's records. A Lattice changes once in 1,048,576 gibsons and a Sector once in 1,073,741,824, so a reader SHOULD keep each region's records and verdicts for as long as its user stays in it.
+- **Near a face.** When its user is within **64 gibsons** of a face of a region of a public tier, a reader also asks for the region across that face, so that its walls can show the name beyond (§8.19.12.10). Every face of a Sector is also a face of the Nexus and the Lattice inside it, so a reader near one asks for the neighbor of each.
+
+##### 8.19.12.3 The record: `kind 33346` (normative)
+
+| Field or tag | Value |
+|---|---|
+| `kind` | `33346`. Addressable (NIP-01): a relay keeps the newest record per owner and `d`, so an owner has at most one record per region and tier |
+| `pubkey` | the owner, the claimant the seed names |
+| `created_at` | when this record was written |
+| `content` | the description, under the rules of the text in §8.19.4: 0 to 280 characters, empty when the owner gave none |
+| `["d", "<lookup>"]` | exactly one. The region's lookup (§8.19.12.2) |
+| `["version", "1"]` | exactly one. The rules of this section. A reader MUST ignore a record whose `version` it does not know |
+| `["tier", "<height>"]` | exactly one. `"20"`, `"24"` or `"30"`, with no sign and no leading zeros |
+| `["base", "<coord_hex>"]` | exactly one. The region's base (§8.19.12.1) |
+| `["title", "<text>"]` | exactly one. The name, under the rules of the text in §8.19.4: 1 to 32 characters on one line, in the clear |
+| `["placed", "<seconds>"]` | exactly one. The placement time, as §8.19.4 defines it: on the record that places the name, its own `created_at`; carried forward unchanged by every edit and by the picked-up record. It equals the sign's |
+| `["proof", "<seal>"]` | exactly one on a standing record. The seal, 64 lowercase hex (§8.19.12.5) |
+| `["mn", "<nonce>"]` | exactly one on a standing record. The nonce, 16 lowercase hex |
+| `["mp", "<openings>"]` | exactly one on a standing record. The 16 openings, `16 × (128 + 64 × depth)` lowercase hex: 18,432 characters for a Lattice, 22,528 for a Nexus and 28,672 for a Sector |
+| `["status", "out"]` | exactly one on a picked-up record, none on a standing one. A picked-up record MAY leave out `proof`, `mn` and `mp`, and a reader does not check them on it |
+| `["alt", "<text>"]` | OPTIONAL, at most one. A NIP-31 description for clients that do not know the kind, at most 280 bytes, such as `A Cyberspace region name` |
+
+The record carries an `id` and a `sig` as NIP-01 gives them, signed by the owner's identity, never a builder key, so that a mute of the owner mutes their names. A writer writes the tags above and no others. A reader ignores a tag it does not know.
+
+**What the record does not carry.** A writer MUST NOT add a `C`, a height tag (`H` or `h`), a `hint`, sector tags, `contents` or NIP-70's `-` to a record. It names a region a million gibsons or more across and says nothing about where in it the sign stands or where its owner was. It is public, like the blueprint record (§5.1), so anyone may publish it again, and a relay that honors `-` would refuse that.
+
+**`placed` can be backdated,** exactly as §8.19.4 says. The remedy is a mute.
+
+**An example** (the proof shortened; the full one is in `marker-names-vectors.json`):
+
+```json
+{"kind": 33346, "pubkey": "<owner>", "created_at": 1798761600, "content": "Where the long rides end.\nKeep your lights low.",
+ "tags": [["d", "<lookup>"], ["version", "1"], ["tier", "20"], ["base", "<base>"], ["title", "Straylight"], ["placed", "1798761600"],
+          ["proof", "<64 hex>"], ["mn", "<16 hex>"], ["mp", "<18,432 hex>"], ["alt", "A Cyberspace region name"]],
+ "id": "...", "sig": "..."}
+```
+
+##### 8.19.12.4 The sign (normative)
+
+The sign is the Marker a player places for a public tier: the object others see where it stands. It is a Marker entry (§8.19.4) whose `tier` is `"20"`, `"24"` or `"30"`, in its owner's bag of the **Grid**, the height 12 room that holds its `C`. Every rule of §8.19.4, §8.19.6 and §8.19.7 holds for it, except the rule on `tier`:
+
+- **Where it stands.** A sign stands only in its owner's bag of the Grid that holds its `C`. A reader drops an entry with a public `tier` found in any other bag, a chunk's, a Quarter's or a Strata's included. This changes §8.19.4's rule that an entry stands in the bag of the room of its own tier, for these three tiers alone: a bag at height 20 or more costs a passer-by too much to open.
+- **One entry per tier in a bag.** A bag holds at most one Marker entry of each tier, standing or picked up: a Grid bag may hold its owner's Grid Marker and one sign of each public tier, and they never compete. This replaces §8.19.4's "one per owner and region" for the Grid bag. A reader that finds two entries of one tier in one bag keeps one, by the rule of §8.19.7, and ignores the other.
+- **Its text and time.** A writer writes on the sign the record's `title`, `content` and `placed`, and writes the sign again whenever it writes a new record for it.
+- **When it is drawn.** A reader draws a valid standing sign, at its `C` in its plane, only when its owner's newest record for the region of the sign's tier that holds `C` is valid and standing (§8.19.12.6), passes its name proof, and carries the same `placed` as the sign. It shows the record's title and description, which win over the sign's own when they differ, as they may between a new record and the bag that follows it. A sign whose `placed` differs is one left over from an earlier placement, and is not drawn.
+- **What it names.** Nothing by itself. A sign is never a name: the region's name is decided by the records alone (§8.19.12.7), and a record counts with or without a sign, because no reader could find a sign in a region of 2^60 cells or more. A sign of tier 20 never counts as a Grid Marker, and is never one of the 64 Marker entries of §8.19.8: a Grid's order counts only tier 12.
+- **Placing again** at another place in the same region writes the new sign and marks the old one picked up, in its own Grid's bag. A writer that cannot reach the old Grid's key still writes the new record, and the old sign is not drawn once the record's `placed` moves on.
+
+##### 8.19.12.5 The name proof (normative)
+
+The name proof is the hop proof of `CYBERSPACE_V2.md` §5.9 and §5.10, applied to the region's integer `region_n` (§4.7) with its own seed and its own domains. Everything §5.9 and §5.10 define holds as written, with these replacements:
+
+- **The number.** The residues are of `region_n = π(π(cantor_x, cantor_y), cantor_z)`, the three axis roots of the region at the tier's height (§4.6, §4.7), with no temporal axis: `r_j = region_n mod p_j`, which a verifier computes as `pi_p(pi_p(cantor_x mod p, cantor_y mod p), cantor_z mod p)` (§5.9), never building a root.
+- **The seed,** in place of `previous_event_id` wherever §5.9 and §5.10 use it (the primes, the leaves and the attempts):
+
+  ```
+  seed = SHA256("CYBERSPACE_NAME_SEED_V1" || claimant || u8(tier) || base || title)
+  ```
+
+  where `"CYBERSPACE_NAME_SEED_V1"` is those 23 ASCII bytes, `claimant` is the record's `pubkey` as 32 bytes, `base` is the base's 32 bytes and `title` is the record's title as UTF-8, exactly as stored. Every part before the title has a fixed length, so the concatenation is unambiguous.
+- **The domains,** in place of the four hop domains:
+
+  ```
+  NAME_RESIDUE_PRIME_DOMAIN  = b"CYBERSPACE_NAME_RESIDUE_PRIME_V1"    # 32 bytes
+  NAME_RESIDUE_LEAF_DOMAIN   = b"CYBERSPACE_NAME_RESIDUE_LEAF_V1"     # 31 bytes
+  NAME_RESIDUE_GRIND_DOMAIN  = b"CYBERSPACE_NAME_RESIDUE_GRIND_V1"    # 32 bytes
+  NAME_RESIDUE_SAMPLE_DOMAIN = b"CYBERSPACE_NAME_RESIDUE_SAMPLE_V1"   # 33 bytes
+  ```
+
+  so that a name proof never counts as a hop proof, nor a hop proof as a name proof.
+- **h_max** is the tier, so `m`, the blocks and `depth` follow from it (§5.9, §5.10).
+- **The price** is the sum of the budgets of the three axes, all at the tier's height: `A = max(1, 3 × B(tier))`, with `B` as §5.10 defines it.
+
+Every other constant, encoding and rule of §5.9 and §5.10 is unchanged: the 16 samples, blocks of 8, primes of at least 2^61, a product of a quarter of the widest root, the grind height of 12 (its tree's base comes from the attempt's seed, not from the region), `PAD_LEAF`, the threshold `G × A < 2^256`, the draw, the openings and their widths.
+
+| Tier | `m` | blocks | `depth` | `mp` characters | `A` |
+|---|---:|---:|---:|---:|---:|
+| 20 | 365,288 | 45,661 | 16 | 18,432 | 134,478 |
+| 24 | 5,844,528 | 730,566 | 20 | 22,528 | 3,397,155 |
+| 30 | 374,049,408 | 46,756,176 | 26 | 28,672 | 440,768,442 |
+
+**Verification (Level 1)** is §5.11's, with everything derived from the record: the three axis bases and their height from `tier` and `base`; the seed from `pubkey`, `tier`, `base` and `title`; and from those `m`, `depth` and `A`. Then, in order: the form of `proof`, `mn` and `mp`; one attempt and the price; the 16 indices; and for each sample in ascending order its residue of `region_n` and its path to the seal. A record passes if and only if every step passes. **Level 2,** the full audit, rebuilds every root, every residue and the seal, and costs what making the proof cost. As for hops, no verifier is required to perform it: the true seal is a function of the record's public tags, so a false one stays detectable by anyone willing to do the work.
+
+**What it proves.** That whoever made it held the region's three Cantor roots, or spent as much as building them: holding most residues costs most of the trees (§5.9, §5.11). The seed binds the proof to one claimant, one region and one title, so it cannot be copied to another owner, another region or another name, and every new seed is a fresh set of primes, so residues computed for one name are of no use for another. It does not prove when the name was made, nor that the owner stood in the region, and nothing in this DECK does (§8.19.12.11).
+
+##### 8.19.12.6 Validity for readers (normative)
+
+A reader checks each record it holds in this order, cheapest first, and drops a record that fails a check alone:
+
+1. it is authentic: of `kind 33346`, with a valid `id` and `sig` (NIP-01);
+2. it carries exactly one each of `d`, `version`, `tier`, `base`, `title` and `placed`, at most one `status`, and, when it is standing, exactly one each of `proof`, `mn` and `mp`, each with exactly two elements; `version` is `"1"`; `tier` is a public tier the reader supports; `base` is 64 lowercase hex with plane bit 0 and the lowest `tier` bits of each axis zero; `d` is the lookup of `tier` and `base`; `title` and `content` keep the rules of the text in §8.19.4; `placed` is a decimal with no sign and no leading zeros except `"0"`, and is not later than `created_at`; `status`, if present, is `"out"`;
+3. its `created_at` is at most 300 seconds ahead of the reader's clock;
+4. its owner is not muted, and it is not muted (§8.19.12.7);
+5. it is the owner's newest record under that `d` the reader has seen: by `created_at`, and among equal times the lower `id`, as NIP-01 keeps addressable events. A reader never goes back to an older record than one it has seen, so a replayed old record cannot stand a name its owner picked up;
+6. it passes its name proof at Level 1 (§8.19.12.5), checked only when §8.19.12.7 reaches it. A picked-up record stands for nothing, and its proof is not checked.
+
+A record's verdict is a function of the record alone: of its tags, not of the reader, the time or the relay. A reader SHOULD keep verdicts by event `id` and never check one record twice. A reader SHOULD NOT show an error to its user for a record that fails; a client MAY show its own user why their own record does not count.
+
+##### 8.19.12.7 Which name a viewer sees (normative)
+
+A region and its twin have one name for each viewer. Take the records of the region that pass checks 1 to 5 of §8.19.12.6, one per owner, leaving out every picked-up record and every record the viewer has set aside for this visit. Put them in the **Stack order** of §8.19.8: the viewer's own first, then the records of owners the viewer follows (`kind 3`, a `p` entry), then everyone else's; within one rank, the smaller `placed` first; then the lower owner pubkey; then the lower event `id`. Unlike a sealed room's Markers, every key of this order is in the public tags, so a reader orders the records before checking a single proof.
+
+The reader then checks proofs **in that order**, and the **first record that passes** is the region's name for that viewer. A record that fails is passed over, and the next is checked. A reader stops after **64 records of one region have failed**, and shows no name there that it has not verified. It never shows a name whose proof it has not checked: no key means no name for a sealed room, and no proof means no name here.
+
+- **Your own.** A viewer who owns a standing record of the region sees it, whatever its place among the others, once it passes. A client MAY treat as passed a record whose proof it made and checked itself.
+- **Watching.** Someone watching through a spectate or a VIEW sees what a viewer with no record of their own sees, ranked by the watcher's own follows. A broadcast such as Cyberspace TV orders as a viewer who has no record and follows no one, as §8.19.8 says.
+- **Muting.** A viewer mutes an owner with the owner's pubkey in their mute list (NIP-51, `kind 10000`). A viewer mutes one owner's name of one region, and not the owner, with the tag `["marker", "<owner pubkey>", "<d>"]`, the same tag as §8.19.8's with the record's `d` in place of a room's `lookup_id`. It mutes that owner's records of that region and its twin, including later ones. A record is public, so this tag tells no one more than the record already does; it SHOULD still be one of the list's private items, as §8.19.8 requires of a sealed room's, so that a mute list does not publish whom its owner silenced. A reader leaves out both kinds of mute before it orders.
+- **Setting aside** for a visit works as §8.19.8 says.
+- **No global true name.** Two viewers with different follows can see different names for one Sector, as they can for one Grid (§8.19.8). That is the design (arkinox, 2026-12-31).
+
+##### 8.19.12.8 Costs (non-normative)
+
+The proof's work is the region's own. The figures below are estimates, extrapolated from `CYBERSPACE_V2.md` §5.12, measured on one core of a Ryzen 7 6800H with the prover in C and GMP and the verifier in C with 64-bit words: one residue of an h20 root costs 0.23 ms by the method of differences, which grows as `2^h`; one re-roll attempt costs 6.1 µs; an honest hop at h20, with its one tree, costs 4.74 s; and each height costs about 2.24 times the one below. Nobody has yet measured a name prover in C.
+
+| Tier | an axis root | the residue list | the prover, about | of which the price | Level 1 | a junk proof is rejected after |
+|---|---:|---:|---:|---:|---:|---|
+| Lattice, 20 | 11 MB | 2.9 MB | 15 s | 0.8 s | 11 ms | the price and 1 sample, 0.7 ms |
+| Nexus, 24 | 178 MB | 47 MB | 6 minutes | 21 s | 0.18 s | the price and 1 sample, 11 ms |
+| Sector, 30 | 11.4 GB | 3.0 GB | 13 hours | 45 minutes | 11 s | the price and 1 sample, 0.7 s |
+
+- **The prover** builds the three axis roots, as making a region's key does, reduces each modulo the product of all `m` primes, combines them there and splits the result down a remainder tree; then it seals the list and pays the price. A Sector's roots are 11.4 GB each, so a Sector prover that holds one root at a time still needs more than 16 GB of memory, and is desktop work for hours. A Lattice is seconds on a laptop, and a Nexus minutes.
+- **The verifier** never builds a root: 17 prime derivations, one attempt, 48 axis residues and 16 paths. A junk proof that pays the price fails at its first sample with overwhelming probability, so rejecting one costs the price check and one sample, while making it cost its author the whole price (0.8 s, 21 s or 45 minutes of a core).
+- **On a phone.** Level 1 at h30 is 11 s of a desktop core in C; a phone in a browser, with 64-bit words in WebAssembly, takes several times that. A reader checks in the background, keeps verdicts by event `id`, and checks each region's records only until one passes, so a Sector's name is checked about once per Sector visited. Plain JavaScript BigInt, which `marker-names-reference.mjs` uses for clarity, is hundreds of times slower than word arithmetic, and is no guide to a client's cost.
+
+##### 8.19.12.9 Relays
+
+The record is a public event, so it asks something of a relay where the sign does not. A relay that accepts it keeps the newest per `(pubkey, kind, d)`, as NIP-01 says of addressable events. The longest standing record, a Sector's, is 31,165 bytes in NIP-01's serialization, and 33,661 bytes as a relay that writes a 4-byte character as a pair of `\u` escapes counts it, so a relay SHOULD cap the kind no lower than **36,864 bytes**, the next multiple of 4,096. A relay SHOULD NOT require NIP-42 authentication to read it, because a reader asks for it on crossing into a region. §10 has the canonical relay.
+
+##### 8.19.12.10 ONOSENDAI (non-normative)
+
+These extend §8.19.9's notes to seven tiers.
+
+- **The chip** shows the smallest named tier where the user stands, sealed or public, with the stack mark when larger ones have names too. A Lattice name reaches the chip only where no Chunk, Quarter, Grid or Strata has one.
+- **The address** on the sheet lists every named tier from the smallest to the largest: Chunk, Quarter, Grid, Strata, Lattice, Nexus, Sector.
+- **The walls** show the largest tier crossed at a face that has a name the user sees. A Sector's face is also a face of every smaller tier, so it shows the Sector's name.
+- **Placing a public tier** starts the proof at once, with a progress bar, and the client publishes the record and the sign when it is done. A Sector proof runs in the background for hours; on a phone the client says plainly that it is desktop work, and does not block the user.
+- **Reading** a public name waits for its proof to pass: the chip and walls show a public name only once verified, never a name still being checked. Verdicts are kept by event `id` across visits.
+- **Cyberspace TV** shows public names on the chip as for sealed ones, ordered as a viewer who follows no one.
+- **On every device.** The owner's records are public and addressable, so every device of the owner reads them back from the relay, with their proofs; only a proof still being made is the device's own. The sign is synced with the other Marker entries (§8.19.9).
+
+##### 8.19.12.11 Why these choices (non-normative)
+
+- **Public records for the top three tiers, and only them** (arkinox, 2026-12-31, option A). A sealed name is readable only by whoever can afford the key, and above height 16 no passer-by can (`CYBERSPACE_V2.md` §7.3). The alternatives were names nobody reads or no names at all. The sealed tiers stay sealed, so the chalk on the sidewalk stays private and only the map's large lettering is public.
+- **Residue openings as the cost** (arkinox, 2026-12-29). The cost of naming a region grows with the region, in the protocol's own currency of work, and a reader checks it in milliseconds to seconds without a root. NIP-13 difficulty would have needed a growth rate picked by hand and would favor whoever owns a GPU; the Cantor trees are what every Cyberspace client already computes.
+- **No Bitcoin block hash, and no timestamp attestation** (arkinox, 2026-12-31). A block hash in the seed proves only that a proof was made after that block, never before, since anyone can use an old hash; an OpenTimestamps attestation proves "before" but delays every name by hours. Neither settles "earliest" without a wait, and the Stack settles it for each reader at once, as for blocks.
+- **The Stack for conflicts** (arkinox, 2026-12-31: "our universal standard for this kind of contestable stuff"), the same order as every sealed tier (§8.19.8), so that a client has one rule for all seven.
+- **Verify in order, stop at the first that passes.** The public tags give the whole order before any proof is checked, so a reader checks only the record it would show, and the records after it cost nothing. A flood of junk ahead of an honest record costs the reader one sample each and its author the full price each.
+- **64 failures, then stop.** A cap bounds a reader's work in a region a stranger floods with junk proofs dated early. The reader's own and its follows' records come first in the order, so the cap only ever falls on strangers, and a mute removes the flooder. It is the 64 of §8.19.8 and DECK-0009 §7.1.
+- **The seed binds claimant, region and title, and not the description or `placed`.** A proof that could be moved to another owner, region or name would let one person's work name for another. The description can be corrected without redoing hours of work. Leaving `placed` out lets an owner who picks a name up and places it again with the same title reuse the proof they already hold.
+- **Three budgets in the price.** Every name proof has three axes at full height, so its divisible residue work is about three times a one-axis hop's, and §5.10's rule of summing the budgets of the axes prices it the same way.
+- **New domains, the same construction.** A name proof uses every constant of §5.9 and §5.10, so a verifier needs no new code beyond the seed and the domain strings, and the domains keep a name proof and a hop proof from ever counting as each other.
+- **The record names the region by its base, and carries no `C`.** The base is public in the lookup anyway, and a reader needs it to derive the proof. A `C` would tell everyone where in the region the sign stands, which only passers-by should learn.
+- **The sign in the Grid's bag.** The placed Marker stays an object that lives in a bag, per the location rule, and the Grid is the bag a reader already opens where it stands (§8.19.5). A sign is drawn only with a verified record of the same placement, so a sign cannot show a name its owner never proved, and an old sign left behind is not drawn.
+- **A record counts without a sign.** A region of a public tier holds 2^24 Grids or more, so no reader could look for a sign before believing a name. The record's proof is the cost; the sign is what passers-by see.
+- **No NIP-70 `-` on the record.** The record is public and meant to spread, as the blueprint record is (§5.1).
+- **The kind, 33346.** It pairs with the entry kind 3346 as 33343 pairs with 3343 and 33340 with 3340. 33344 is withdrawn (§8.8.12). The census of §14, item 5, found no event of kinds 33341 to 33348, and on 2026-12-31 neither this repository, ONOSENDAI, cyberspace-mcp nor cyberspace-relay used 33346.
+- **A public map.** Anyone can compute every region's lookup, and every chain is public, so a reader of the relay can list the names around every avatar. That is the trade the owner accepted for names above height 16. The record says only that its owner named the region, not where they stood or where the sign is.
 
 ## 9. Inventory (non-normative)
 
@@ -1559,7 +1756,9 @@ Nothing checks any of it. A modified client can give itself every block, every c
 
 The canonical relay, `wss://relay.onosendai.tech`, accepts a kind only once it is on its whitelist. Since cyberspace-relay #52 (merged `d6eaf1e`, 2026-11-27) it accepts `kind 33343` with a cap of 106,496 bytes, and refuses `kind 3343` published on its own, as §7.1 and the rule above say.
 
-**The Aurora and the gravity well** ask nothing of a relay. Each travels as an entry in a `kind 33330` bag (§8.8.4, §8.12.4), which every Cyberspace relay already accepts, and publishes no event of its own.
+**The Aurora and the gravity well** ask nothing of a relay. Each travels as an entry in a `kind 33330` bag (§8.8.4, §8.12.4), which every Cyberspace relay already accepts, and publishes no event of its own. Nor do the Region Marker's entries and signs (§8.19.4, §8.19.12.4).
+
+**The Region Marker's name record (§8.19.12)** is a public event, `kind 33346`. It is addressable, and a relay keeps the newest per `(pubkey, kind, d)`, as NIP-01 says. A relay SHOULD cap the kind no lower than 36,864 bytes (§8.19.12.9), and SHOULD NOT require NIP-42 authentication to read it, because a reader asks for it on crossing into a region. The canonical relay does not accept `kind 33346` yet: whitelisting it there, with a cap of at least 36,864 bytes, is a follow-up for cyberspace-relay. Until it lands, a client publishes records to the relays that accept them, and readers that ask only the canonical relay see no public names.
 
 **The relay cap (non-normative arithmetic).** A record's canonical serialization is at most 98,304 bytes (§5.2). A relay that escapes characters NIP-01 does not can count it as longer, but only in free text, since every other value is ASCII hex, digits, a fixed word or base64. Free text is at most 64 + 280 + 280 + 64 = 688 characters (§5.3; the `alt` is at most 280 bytes, so at most 280 characters). The worst character costs 4 bytes in UTF-8 and 12 when a relay writes it as a pair of `\u` escapes, 8 bytes more; `<`, `>` and `&` written as six-byte escapes cost 5 more. So a valid record is at most 98,304 + 8 × 688 = 103,808 bytes as any such relay counts it, under 106,496.
 
@@ -1627,6 +1826,29 @@ Some single values, for a quick check:
 - A title of 31 ASCII characters and one emoji is 32 characters and is kept; one more character and the entry is dropped.
 - At the gibson (14288, 9192, 30672) of that room, in dataspace, a viewer stands in the chunk with `lookup_id` `ab7567040fc61b6ad9015ab9100578e2f281f5c7be665836ff65fc251d8d1d4f`, the Quarter `cd0963b148039b549650b0d05367d6ef6a640262c5260cfd1131b9c4c7b048d1`, the Grid `faa377c86f86f7882d3012570719205a3c7b418a619ce9378e34ae13f0a3cd7f` and the Strata `6f34adf5ef1344bc1305d52ba8f25334b58a4ebd6b3b7a321598e88b5b8be8c4`, whose base is the origin.
 
+**Public name records (§8.19.12).** `marker-names-vectors.json`, beside this DECK, is produced by `marker-names-vectors.mjs` (Node 18 or later, no dependencies) from `marker-names-reference.mjs`. It is not normative either. Before it writes anything, the generator runs the reference's residue machinery under the hop domains against `hop-residue-vectors.json` (`CYBERSPACE_V2.md` §5.10) and stops on any difference: every single value, prover value, verifier verdict and first failure, size and price there, 611 values. It then makes one real Lattice proof, which in plain JavaScript BigInt takes about three minutes of one core and well under 1 GB of memory, and checks it at Level 1. A Nexus's or a Sector's axis roots would take about 180 MB or 11 GB each, so for those tiers it gives derived values only. Signatures are left out; ids are NIP-01 ids of the unsigned events.
+
+| Section | What it holds |
+|---|---|
+| `constants` | the kinds, the public tiers and their names, the sign's room height, the 64 failures, the clock slack, the 64 gibsons of the far side, the lookup and seed domains, the four NAME and four HOP domains, the residue constants, and for each tier its side, `m`, blocks, `depth`, `B`, `A`, the `mp` length, the list's bytes and the axis root's bits |
+| `hop_crosscheck` | the SHA-256 of `hop-residue-vectors.json` the generator checked, and how many values of each section it reproduced |
+| `lookups` | a gibson near Earth's center whose Lattice, Nexus and Sector have three different bases on each axis: each region's corner, base and `d`, and the one query; and a gibson 10 gibsons inside its Lattice's low x face and 20 inside its high y face, with the two far sides and their query |
+| `seeds` | the seed of the Lattice's name, and of the same with another title, another claimant, the Nexus and the Sector holding it, and a title outside ASCII: all different |
+| `proof_h20` | the real Lattice proof: the seed, `m`, `depth`, `A`, the first 8 and the last prime and the SHA-256 of all of them, the first 8 residues and the SHA-256 of all of them, each axis root and `region_n` modulo `p_0`, the first leaf, the seal, the nonce, `G`, the attempt that meets the price, the attempt of nonce 0, the 16 indices, the three tags in full and the `mp` tag's SHA-256 |
+| `checks_h20` | the 16 Level 1 checks one at a time: each index, block, position, prime, axis roots and residue modulo that prime, the block's residues, its leaf, its siblings and where its opening starts in `mp` |
+| `verifier` | the Lattice proof judged under changes, each with the verdict and the first step that fails: unchanged (accepted); another title, another claimant and the next Lattice (the price); read as a Nexus, an opening one sibling short, an uppercase nonce and no `proof` (the form); a sampled residue flipped in the first and the last opening (a residue); another residue of the first opening's block and a sibling of opening 7 flipped (a path); two openings swapped (a residue); a nonce that misses the price; and a seal over junk with a nonce that really meets the price (the first residue) |
+| `derived` | the Nexus and the Sector holding the gibson: base, `d`, seed, `m`, `depth`, `A`, the `mp` length, the list's bytes and the first 8 primes; for the Nexus also each axis root and `region_n` modulo `p_0` |
+| `records` | records checked before any proof, with the proof's verdict where one was checked: standing, its description edited, its title edited with the old proof (valid, and the proof fails), picked up, without `alt` and with an unknown tag (six valid); and nineteen a reader drops, each with the check it fails |
+| `order` | stand-in records, each with its proof's verdict, and the name a viewer sees: the earliest; the next when the earliest fails; none when all fail; your own; a follow before earlier strangers; a failing follow; a muted owner, a muted record and one set aside; a newer picked-up record of an owner; an edit that keeps its place; placing again; a backdated `placed`; and a tie on `placed` |
+| `cap` | seventy failing strangers ahead of one good record: a viewer who follows nobody stops after 64 failures and sees no name; one who follows the good record's owner sees it at once |
+| `signs`, `draw` | signs checked in their bags (three valid; a sign in a chunk's or a Strata's bag, outside its Grid, with a long title, or of tier 28 dropped), and whether a sign is drawn beside its owner's records: drawn, drawn with the record's title, and not drawn when `placed` differs, the record is picked up, there is no record, or the record fails its proof |
+| `mute`, `size_bound` | the mute tag of one owner's Lattice record; and the longest Sector record, 31,165 bytes in NIP-01's serialization and 33,661 as a relay that escapes 4-byte characters counts it |
+
+Some single values, for a quick check:
+
+- At the gibson (2^84 + 5 × 2^30 + 3 × 2^24 + 2^20 + 777, 2^84 + 2 × 2^30 + 9 × 2^24 + 6 × 2^20 + 4242, 2^84 + 7 × 2^30 + 2^24 + 11 × 2^20 + 31337), the Lattice's `d` is `5a0f674bc04339d096433fe7395bbee90a54d70156f5a5c06922d2de001098d1`, the Nexus's `70eac06d506cd1a7c96e05bec8ce4017390a94cb7ebad4d5acce0b332041aa7d` and the Sector's `d4145e657b2483501ae7ac82a7fdf6d1676c9a230affa0b1cbf4eb5272cd78f1`.
+- The Lattice proof for the title `Straylight`: `m` = 365,288, `depth` = 16, `A` = 134,478; `p_0` = 2646921403656625957; the seal `adf0ebe2acc344a5fb681f760a822c8c37a2e1a378a6515d650613e535cedc93`, the nonce 114,708, and an `mp` of 18,432 characters whose SHA-256 is `fc5a06ab0f78b6a52b7c2b321bece422e32cf8c85f6ae7fff9f50bbfcc76dc34`.
+
 ## 12. Security and privacy considerations
 
 - **Guessing.** The lookup is public, so anyone can test guesses offline; each guess costs one PBKDF2 of 500,000 rounds (§3.6). How hard a blueprint is to guess depends on how many blocks it hides and of how many kinds. For reference, at about half a second a guess on a phone, and about 140,000 guesses a second on a rented rig of eight GPUs: 2 hidden blocks of known kinds, 2 possibilities, a second on a phone; 8 hidden blocks of 4 known kinds, 2 of each, 2,520 possibilities, about 20 minutes on a phone; 16 hidden blocks of 4 known kinds, 4 of each, about 63 million possibilities, about 8 minutes on the rig; 24 hidden blocks of 6 known kinds, 4 of each, about 3.2 quadrillion possibilities, about 700 years on the rig. A large build that hides one or two rare blocks is hardly a secret, and does not need to be: its challenge is gathering the blocks. A small build that hides everything is a puzzle whose misses are cheap. This revision shows creators no strength meter and no warning (arkinox, 2026-11-26: "allow all").
@@ -1656,6 +1878,12 @@ Some single values, for a quick check:
 - **Backdating wells.** A well's `placed`, and the `created_at` of its bag, are whatever its signer wrote. For a well they decide only which wells a reader leaves out of a room that holds more than 64 (§8.12.8). Wells add up, so a backdated well displaces nobody's pull. Muting removes it before the count.
 - **What a well says.** In public, nothing: it has no event and no public tag of its own (§8.12.4). Whoever derives the room's key reads the owner, the coordinate, the cores, the strength and the placement time. Nothing a well carries says where its cores were found (§8.12.12).
 - **Comfort.** A view whose up turns can unsettle some people. The up eases rather than jumps, holds at a weightless point, and may ease more slowly under reduced motion (§8.12.7). A user who does not want it turns gravity off, or turns wells off.
+
+- **Public names are a public map.** Anyone can compute the lookup of any region of a public tier (§8.19.12.2), and every chain is public, so whoever reads a relay can list the Lattice, Nexus and Sector names around every avatar. That is the trade arkinox accepted for names above height 16 (2026-12-31). A record says that its owner named the region, and nothing about where in it the sign stands, where its owner was, or whether they were ever there. The sealed tiers keep everything §8.19.4 says.
+- **Copying a name proof.** The seed binds the claimant, the tier, the region and the title (§8.19.12.5), so a proof copied to another owner, region or title fails, almost always at the price check. Holding a region's roots saves the trees, a quarter of a proof's work or less, and nothing else: each new claimant or title draws new primes, and its residues and price must be paid again.
+- **Junk proofs and floods.** Anyone can publish records with false proofs. One that skips the price fails at once; one that pays it costs its author the whole price (0.8 s of a core for a Lattice, 45 minutes for a Sector) and fails a reader's first sample with overwhelming probability, so each costs a reader one sample (§8.19.12.8). A flood dated early can push an honest stranger's name past the 64 failures a reader tries (§8.19.12.7), so that a viewer who follows nobody there sees no name. The viewer's own and its follows' records are tried first and are never lost that way, and a mute removes the flooder.
+- **Backdating names.** A record's `placed`, like a Marker's, is whatever its signer wrote, and nothing in this DECK guards it (§8.19.12.11, no anchoring). A backdated record with a valid proof comes first among strangers; it still cost its author the region's work. Following the people you trust ranks their names first, and a mute removes a backdater.
+- **Replays of records.** Anyone can publish an owner's older record again. Relays keep the newest per owner and region, and a reader never goes back to an older record than one it has seen (§8.19.12.6), so a replay cannot stand a name its owner picked up, nor bring back an old title.
 
 ## 13. Out of scope (non-normative)
 
@@ -1715,6 +1943,17 @@ Each of these was decided by Claude on delegation while writing this draft, and 
 39. **Which bags count toward the 64** (§8.19.8): followed owners' bags first, then everyone else's, so that a follow's Marker is never lost behind 64 strangers. With no follows this is the first revision's rule.
 40. **A broadcast orders as a viewer who follows no one** (§8.19.8), so that every watcher of Cyberspace TV sees one name; a spectate or a VIEW uses the watcher's own follows.
 41. **One query for the four rooms** (§8.19.5), and the permission to wait until a fast user slows before reading the small rooms they cross.
+42. **The public name record's kind, 33346** (§8.19.12.3), addressable, pairing with the entry kind 3346 as 33343 pairs with 3343; unused anywhere as of 2026-12-31. 33344 stays withdrawn.
+43. **The lookup** (§8.19.12.2): `SHA256("CYBERSPACE_NAME_LOOKUP_V1" || u8(tier) || base)`, the base written with plane bit 0 so that a region and its twin share it.
+44. **What the seed binds** (§8.19.12.5): the claimant, the tier, the region and the title, and not the description or `placed`. Editing the title needs a new proof; editing the description, or placing again with the same title, does not.
+45. **The proof's parameters** (§8.19.12.5): `h_max` is the tier, the price is `3 × B(tier)`, and every other constant of `CYBERSPACE_V2.md` §5.9 and §5.10 is unchanged, under four NAME domains.
+46. **The sign** (§8.19.12.4): the placed Marker of a public tier is a sealed entry in the owner's Grid bag, drawn only beside a verified record of the same `placed`; a record counts without a sign; a bag holds at most one Marker entry of each tier.
+47. **Verifying in order** (§8.19.12.7): the Stack orders a region's records by their public tags, the reader checks proofs in that order and shows the first that passes, and stops after 64 failures.
+48. **The far side within 64 gibsons** of a face (§8.19.12.2), the distance at which §8.19.9's walls derive a neighbor's key.
+49. **No NIP-70 `-` on the record, and an optional `alt`** (§8.19.12.3), as on the blueprint record (§5.1).
+50. **The relay cap of 36,864 bytes for `kind 33346`** (§8.19.12.9, §10): above the longest Sector record however a relay escapes it. Whitelisting the kind on the canonical relay is left to cyberspace-relay.
+51. **The mute tag of a record** (§8.19.12.7) is §8.19.8's `marker` tag with the record's `d`, private by recommendation rather than requirement, since the record it names is public.
+52. **A client may trust a proof it made itself** (§8.19.12.7), so that a placer sees their own public name at once.
 
 ## 15. Implementations (non-normative)
 
@@ -1722,4 +1961,5 @@ Each of these was decided by Claude on delegation while writing this draft, and 
 - An implementation in Python written by an independent reviewer from the prose of §3, §4 and §5.3 alone, before seeing the reference code, the generator or the vectors, which reproduced every encoding, key and lookup in `arrangements` and `location`, every case in `gather`, and every accepted and rejected sheet in `sheets`: 35 cases, no mismatch (2026-11-27). Its notes on the prose were folded into this draft: the window's coverage (§4.1), one height on all axes and the cost of high heights (§3.5), world coordinates of a smashed box (§3.5), and the spelling of integers and runs (§5.3). Its gathering follows the first draft's window (the hit's minus 8 to plus 7), which the owner's rule of 2026-11-27 replaced (§4.1), so it no longer reproduces the `gather` cases; everything else still matches.
 - `gravity-well-reference.mjs` (this directory): the gravity well's pooling, falloff, room clamp, summed pull, walker's up and entry checks (§8.12), in JavaScript with no dependencies.
 - `marker-reference.mjs` (this directory): the Region Marker's entry checks, its text rules, its four sealed tiers and the rooms a viewer stands in, one Marker per owner, the 64 a reader checks, which Marker a viewer sees by the Stack and the mute tag (§8.19), in JavaScript with no dependencies beyond this directory's other reference files.
-- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The gravity well (§8.12) is not built yet. The Region Marker (§8.19) is not built yet. The Swarm Pod and missiles (§8.9 to §8.11) are built (ONOSENDAI #1301, merged 2026-12-16); its tests check both recipes' keys and lookups against the derivation of §3.4. The Missile Battery (§8.13) is in ONOSENDAI #1354, a draft; its tests check the recipe's key and lookup the same way. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.
+- `marker-names-reference.mjs` (this directory): the public name records of §8.19.12: the lookup, the seed, the residue machinery of `CYBERSPACE_V2.md` §5.9 to §5.11 written once over any four domains and checked against `hop-residue-vectors.json` under the hop domains, a prover that reduces the exact axis roots with a product tree and a remainder tree and combines them modulo the product of the primes, Level 1 and Level 2 verification, the record's checks, which name a viewer sees and the sign, in JavaScript with no dependencies beyond `node:crypto` and this directory's other reference files.
+- ONOSENDAI: in progress, in parallel with this draft. The Aurora (§8.7, §8.8) is not built yet. The gravity well (§8.12) is not built yet. The Region Marker's Grid tier (§8.19) is in ONOSENDAI #1663, behind a flag; its other tiers are not built yet. The Swarm Pod and missiles (§8.9 to §8.11) are built (ONOSENDAI #1301, merged 2026-12-16); its tests check both recipes' keys and lookups against the derivation of §3.4. The Missile Battery (§8.13) is in ONOSENDAI #1354, a draft; its tests check the recipe's key and lookup the same way. The Beacon flare (ONOSENDAI #1250, kind 13334) has no section of its own here yet.
