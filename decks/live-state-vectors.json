@@ -1,0 +1,2515 @@
+{
+  "note": "Vectors for DECK-0015 (live state), written by ONOSENDAI 2.71.0 (e40b9b756, src/lib/live) from live-state-cases.mjs; expect_2_70 by the 2.70.0 reader (1c8bff6d1). Keys are SHA-256 of the labels in live-state-cases.mjs, AES-GCM nonces the first 12 bytes of SHA-256(\"cyberspace live state nonce: <case name>\"), BIP-340 signatures use 32 zero bytes of auxiliary randomness. A reader MUST accept any valid signature and any nonce. Each event breaks at most one rule; its stage says which check refused it: outside (kind, size, clock, d), seal (the room key does not open it), message (the plaintext of §2), signature. An accepted event names the identity its own voucher speaks for, or null. Not normative: where this file and DECK-0015 differ, the DECK is right and the file is a bug.",
+  "keys": {
+    "identity_secret": "39bebe2aebfaa53b72b39204623b35f2519da3d4e875cbcdeea3f1c36d005782",
+    "identity": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+    "session_secret": "f6e9d46207bf91b2fdcc0f0d02bbb7bbfbe31429d0f7d1149bad51d92a06bb97",
+    "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+    "other_session_secret": "b13252a09e322056709ffc87067662df2dcb4ca609fdc7ffbbc4e4e3fe9ad500",
+    "other_session": "487634ad21bf9ea308af225dea1067981888f4fe2e60f9f164388aa01ac53ab6",
+    "region_key": "235e0aa227011561f5217ac8bb45bf1c5711e13f45ad528277206844b4421314",
+    "lookup_id": "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6",
+    "wrong_region_key": "243aad89193533fecc554b1747b9281342b8712b9cc7f86b40b1d8f51c48684c"
+  },
+  "now": 1798000000,
+  "vouchers": [
+    {
+      "name": "good",
+      "rule": "§3",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "1798086100"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95",
+        "sig": "4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b73a"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": {
+        "identity": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "created_at": 1797999700,
+        "expiration": 1798086100
+      }
+    },
+    {
+      "name": "dated 30 seconds ahead",
+      "rule": "§3: not from more than 30 seconds in the future",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1798000030,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "1798086430"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "fd4a15b36d1aa9df5b9b5f033894d2082ffff1c7bbd175e2ee1d840d15dd4eaa",
+        "sig": "83698780d77b1bce6026bf649751825d6903d4105adc042e5e23b2b313be203172e288f6c74ae1175489289dc2cbf0c33f0cc3e52193f49853b1bb67cb4522e4"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": {
+        "identity": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "created_at": 1798000030,
+        "expiration": 1798086430
+      }
+    },
+    {
+      "name": "from the future",
+      "rule": "§3: not from more than 30 seconds in the future",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1798000031,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "1798086431"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "b110b7ee6fb3d94b0fc9dbb20e293d0b2d11b00a1b833d75fa4f7306080bd0e7",
+        "sig": "80cd890382e314a02c14bba7c751ec48e7774e09ea541e1b1b428fdedf374d3852ad7eb227e87fc97dd32fc63586b5071d232bad84fea1a7edef71f3e54e4046"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": null
+    },
+    {
+      "name": "for another session",
+      "rule": "§3: session names the key",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "487634ad21bf9ea308af225dea1067981888f4fe2e60f9f164388aa01ac53ab6"
+          ],
+          [
+            "expiration",
+            "1798086100"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "b973b9240c5c81af19b2cab5f5ba4372efae7d615e9e8a24422c645ab4055b96",
+        "sig": "d16fb99b2b13f9452fa841f5d695e1e5e81807c2f3c6716e8b31ca87579b317d5ae56e5467f18bd42c02dfb2a6f3eb55495a481c1b970102faf46b59b3b8549c"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": null
+    },
+    {
+      "name": "expired",
+      "rule": "§3: expiration after now",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "1798086100"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95",
+        "sig": "4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b73a"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798086100,
+      "expect": null
+    },
+    {
+      "name": "a day and a second",
+      "rule": "§3: expiration at most 86,400 after created_at",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "1798086101"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "903db81d4d6461f51f7998bce9112310ed6ba31b9b994c3d92a661517dcbbd93",
+        "sig": "6051a5b77f350bb8667bad5b2de41f0b4ac1ce84e83cd1eb7471d34b0c495c2227b35feb38a903580bd8395d3ffd9ddfdedf0f47b7fec2c11af9cbc18557c408"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": null
+    },
+    {
+      "name": "ends before it begins",
+      "rule": "§3: expiration after created_at",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "1797999700"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "5c0ecc7f45a0d39f397bba3b98a6eeaa13d9beb544d3e66fc6583df2f20f955d",
+        "sig": "0b6629bf8e6b603c9d8d56463c12807cff2690b7b656487f878b2c6aa22e97a54b77cc4abbc20a1fd26bcde8004c3d42db3fbd79daa54c7c2e7a0e1863fba21a"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": null
+    },
+    {
+      "name": "two sessions",
+      "rule": "§3: exactly one session",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "1798086100"
+          ],
+          [
+            "session",
+            "487634ad21bf9ea308af225dea1067981888f4fe2e60f9f164388aa01ac53ab6"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "e4e2020836c4cd418297de8f7f79c36528b264965c135ee158d922b091efd1d4",
+        "sig": "de0afc368fa571c8287274d7c4ab3b89029d4cbe1e091909707f680e86d5e42883699f663bfe5de921b2e590792d2438376f6ee614d7caf16471304f95cdee97"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": null
+    },
+    {
+      "name": "no expiration",
+      "rule": "§3: exactly one expiration",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "e953dab5a8eaa752277b9157c4168395140f257482277fd13b57588b5f729ca8",
+        "sig": "653f49cda5ad4b57d0f41dfdc6b15c2091e86bc846833172c5e3908d0612ad52a221912606ef078cf75ac180623c48cf21a7629af31c797edbc980cdca7a6aaa"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": null
+    },
+    {
+      "name": "an expiration that is not a number",
+      "rule": "§3: expiration is Unix seconds",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "tomorrow"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "e98395b1c528a16784db1b82c4bdd31c58bcd1e6369811f079d4d7ffb7c81e55",
+        "sig": "d5049a7863dcda33025bca87f5aa9ff2d2d81f69dd17ceb8c5ed5385036b43867d2c4d73715ac184653acc30edd106e98b89c8a1123e1fb603c913d122690eb0"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": null
+    },
+    {
+      "name": "another kind",
+      "rule": "§3: kind 23336",
+      "voucher": {
+        "kind": 23335,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "1798086100"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "255e835378c0aa57dd866a8a3ae1190407ad31a6ae1292001cec942152285276",
+        "sig": "9e56b5c14d64bb898d9dabb8f8ed43f41a63ada9cf14fdfe210f3cb76b8b6619485dd769a7b28288118bdd83c8b83418c7583cd9beb54b5e1bd36af8b0127e65"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": null
+    },
+    {
+      "name": "a bad signature",
+      "rule": "§3: its signature verifies",
+      "voucher": {
+        "kind": 23336,
+        "created_at": 1797999700,
+        "tags": [
+          [
+            "session",
+            "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+          ],
+          [
+            "expiration",
+            "1798086100"
+          ]
+        ],
+        "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+        "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "id": "3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95",
+        "sig": "4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b730"
+      },
+      "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+      "now": 1798000000,
+      "expect": null
+    }
+  ],
+  "plaintexts": [
+    {
+      "name": "at rest",
+      "rule": "§2: one path point and g = 0",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 0,
+        "w": 15000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            8,
+            0,
+            8,
+            0
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            0,
+            127
+          ]
+        ]
+      }
+    },
+    {
+      "name": "standing for a while",
+      "rule": "§2: one path point with g above 0 stands there for g",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":2000,\"w\":1000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 2000,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            8,
+            0,
+            8,
+            0
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            0,
+            127
+          ]
+        ]
+      }
+    },
+    {
+      "name": "every field",
+      "rule": "§2: every field, k as any object",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":1,\"m\":[[0,32768,20480,40960,2],[260,32806,20480,40960,2],[1000,32860,20496,41036,2]],\"l\":[[0,127,0,0],[700,90,0,90]],\"u\":[0,127,12],\"h\":[[0,\"tool:compiler\"],[640,\"block:7\"]],\"j\":1,\"s\":[\"sailfin\",2,35,\"#7de8ff\"],\"n\":[[10,69,100,240,[[40,-200],[120,0]]],[500,72,90]],\"k\":{\"kind\":23336}}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 1000,
+        "w": 1000,
+        "p": 1,
+        "m": [
+          [
+            0,
+            32768,
+            20480,
+            40960,
+            2
+          ],
+          [
+            260,
+            32806,
+            20480,
+            40960,
+            2
+          ],
+          [
+            1000,
+            32860,
+            20496,
+            41036,
+            2
+          ]
+        ],
+        "l": [
+          [
+            0,
+            127,
+            0,
+            0
+          ],
+          [
+            700,
+            90,
+            0,
+            90
+          ]
+        ],
+        "u": [
+          0,
+          127,
+          12
+        ],
+        "h": [
+          [
+            0,
+            "tool:compiler"
+          ],
+          [
+            640,
+            "block:7"
+          ]
+        ],
+        "j": 1,
+        "s": [
+          "sailfin",
+          2,
+          35,
+          "#7de8ff"
+        ],
+        "n": [
+          [
+            10,
+            69,
+            100,
+            240,
+            [
+              [
+                40,
+                -200
+              ],
+              [
+                120,
+                0
+              ]
+            ]
+          ],
+          [
+            500,
+            72,
+            90
+          ]
+        ],
+        "k": {
+          "kind": 23336
+        }
+      }
+    },
+    {
+      "name": "a ship flying a loop",
+      "rule": "§2 l: look points with the ship's top",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":900,\"w\":1000,\"p\":0,\"m\":[[0,16000,16000,16000,3],[300,16000,16090,16060,3],[600,16000,16140,15990,3],[900,16000,16120,15920,3]],\"l\":[[0,0,0,127,0,127,0],[300,0,127,0,0,0,-127],[600,0,0,-127,0,-127,0],[900,0,-127,0,0,0,127]],\"u\":[0,0,127],\"s\":[\"sailfin\",3,0]}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 900,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            16000,
+            16000,
+            16000,
+            3
+          ],
+          [
+            300,
+            16000,
+            16090,
+            16060,
+            3
+          ],
+          [
+            600,
+            16000,
+            16140,
+            15990,
+            3
+          ],
+          [
+            900,
+            16000,
+            16120,
+            15920,
+            3
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            0,
+            127,
+            0,
+            127,
+            0
+          ],
+          [
+            300,
+            0,
+            127,
+            0,
+            0,
+            0,
+            -127
+          ],
+          [
+            600,
+            0,
+            0,
+            -127,
+            0,
+            -127,
+            0
+          ],
+          [
+            900,
+            0,
+            -127,
+            0,
+            0,
+            0,
+            127
+          ]
+        ],
+        "u": [
+          0,
+          0,
+          127
+        ],
+        "s": [
+          "sailfin",
+          3,
+          0
+        ]
+      },
+      "expect_2_70": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 900,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            16000,
+            16000,
+            16000,
+            3
+          ],
+          [
+            300,
+            16000,
+            16090,
+            16060,
+            3
+          ],
+          [
+            600,
+            16000,
+            16140,
+            15990,
+            3
+          ],
+          [
+            900,
+            16000,
+            16120,
+            15920,
+            3
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            0,
+            127
+          ],
+          [
+            300,
+            0,
+            127,
+            0
+          ],
+          [
+            600,
+            0,
+            0,
+            -127
+          ],
+          [
+            900,
+            0,
+            -127,
+            0
+          ]
+        ],
+        "u": [
+          0,
+          0,
+          127
+        ],
+        "s": [
+          "sailfin",
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "name": "tops on some look points only",
+      "rule": "§2 l: each look point is read alone",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":900,\"w\":1000,\"p\":0,\"m\":[[0,16000,16000,16000,3],[300,16000,16090,16060,3],[600,16000,16140,15990,3],[900,16000,16120,15920,3]],\"l\":[[0,0,0,127,0,127,0],[300,0,127,0]],\"u\":[0,0,127],\"s\":[\"sailfin\",3,0]}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 900,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            16000,
+            16000,
+            16000,
+            3
+          ],
+          [
+            300,
+            16000,
+            16090,
+            16060,
+            3
+          ],
+          [
+            600,
+            16000,
+            16140,
+            15990,
+            3
+          ],
+          [
+            900,
+            16000,
+            16120,
+            15920,
+            3
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            0,
+            127,
+            0,
+            127,
+            0
+          ],
+          [
+            300,
+            0,
+            127,
+            0
+          ]
+        ],
+        "u": [
+          0,
+          0,
+          127
+        ],
+        "s": [
+          "sailfin",
+          3,
+          0
+        ]
+      },
+      "expect_2_70": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 900,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            16000,
+            16000,
+            16000,
+            3
+          ],
+          [
+            300,
+            16000,
+            16090,
+            16060,
+            3
+          ],
+          [
+            600,
+            16000,
+            16140,
+            15990,
+            3
+          ],
+          [
+            900,
+            16000,
+            16120,
+            15920,
+            3
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            0,
+            127
+          ],
+          [
+            300,
+            0,
+            127,
+            0
+          ]
+        ],
+        "u": [
+          0,
+          0,
+          127
+        ],
+        "s": [
+          "sailfin",
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "name": "a top that does not read",
+      "rule": "§2 l: a malformed or all-zero top is left out alone, and the look stands",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":900,\"w\":1000,\"p\":0,\"m\":[[0,16000,16000,16000,3],[300,16000,16090,16060,3],[600,16000,16140,15990,3],[900,16000,16120,15920,3]],\"l\":[[0,0,0,127,200,0,0],[300,0,127,0,0,0,0],[600,0,0,-127,0,1.5,0]],\"u\":[0,0,127],\"s\":[\"sailfin\",3,0]}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 900,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            16000,
+            16000,
+            16000,
+            3
+          ],
+          [
+            300,
+            16000,
+            16090,
+            16060,
+            3
+          ],
+          [
+            600,
+            16000,
+            16140,
+            15990,
+            3
+          ],
+          [
+            900,
+            16000,
+            16120,
+            15920,
+            3
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            0,
+            127
+          ],
+          [
+            300,
+            0,
+            127,
+            0
+          ],
+          [
+            600,
+            0,
+            0,
+            -127
+          ]
+        ],
+        "u": [
+          0,
+          0,
+          127
+        ],
+        "s": [
+          "sailfin",
+          3,
+          0
+        ]
+      },
+      "expect_2_70": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 900,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            16000,
+            16000,
+            16000,
+            3
+          ],
+          [
+            300,
+            16000,
+            16090,
+            16060,
+            3
+          ],
+          [
+            600,
+            16000,
+            16140,
+            15990,
+            3
+          ],
+          [
+            900,
+            16000,
+            16120,
+            15920,
+            3
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            0,
+            127
+          ],
+          [
+            300,
+            0,
+            127,
+            0
+          ],
+          [
+            600,
+            0,
+            0,
+            -127
+          ]
+        ],
+        "u": [
+          0,
+          0,
+          127
+        ],
+        "s": [
+          "sailfin",
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "name": "unknown fields and values",
+      "rule": "§2: unknown fields, parts, modes, held items, ships and jumps are passed by",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,0,0,0,7,99],[1000,160,0,0,7]],\"zz\":1,\"app_wave\":{\"a\":[]},\"h\":[[0,\"charm:moon\"]],\"s\":[\"hovercraft\",1,0,\"red\",\"x\"],\"j\":3,\"q\":2}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 1000,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            0,
+            0,
+            0,
+            7
+          ],
+          [
+            1000,
+            160,
+            0,
+            0,
+            7
+          ]
+        ],
+        "h": [
+          [
+            0,
+            ""
+          ]
+        ],
+        "s": [
+          "hovercraft",
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "malformed optional fields",
+      "rule": "§2: a malformed field other than a required one is left out alone",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,0,0,0,0],[1000,160,0,0,0]],\"l\":[[0,0,0,127],[500,0,0,0]],\"u\":[0,0,0],\"h\":[[0,7]],\"s\":[\"skiff\",1,101],\"n\":[[0,128,100]],\"k\":\"voucher\"}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 1000,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1000,
+            160,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "too many held items",
+      "rule": "§2 h: 1 to 4",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,0,0,0,0],[1000,160,0,0,0]],\"h\":[[0,\"\"],[100,\"block:1\"],[200,\"block:2\"],[300,\"block:3\"],[400,\"block:4\"]]}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 1000,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1000,
+            160,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "bends without a length",
+      "rule": "§2 n: bends are kept only with a length",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,0,0,0,0],[1000,160,0,0,0]],\"n\":[[0,60,80,null,[[10,100]]],[20,61,80,300,[[10,100]]]]}",
+      "expect": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 1000,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1000,
+            160,
+            0,
+            0,
+            0
+          ]
+        ],
+        "n": [
+          [
+            0,
+            60,
+            80
+          ],
+          [
+            20,
+            61,
+            80,
+            300,
+            [
+              [
+                10,
+                100
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "not JSON",
+      "rule": "§2: a JSON object",
+      "text": "{\"v\":1,",
+      "expect": null
+    },
+    {
+      "name": "not an object",
+      "rule": "§2: a JSON object",
+      "text": "[1]",
+      "expect": null
+    },
+    {
+      "name": "another version",
+      "rule": "§2 v: 1",
+      "text": "{\"v\":2,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "no v",
+      "rule": "§2: REQUIRED v",
+      "text": "{\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "no t",
+      "rule": "§2: REQUIRED t",
+      "text": "{\"v\":1,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "a time that is not whole",
+      "rule": "§2: all numbers are integers",
+      "text": "{\"v\":1,\"t\":1797999996000.5,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "a negative time",
+      "rule": "§2 t: Unix milliseconds",
+      "text": "{\"v\":1,\"t\":-1,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "a span too long",
+      "rule": "§2 g: 0 to 5,000",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":5001,\"w\":1000,\"p\":0,\"m\":[[0,0,0,0,0],[5001,160,0,0,0]]}",
+      "expect": null
+    },
+    {
+      "name": "a promise too short",
+      "rule": "§2 w: 1,000 to 15,000",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":999,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "a promise too long",
+      "rule": "§2 w: 1,000 to 15,000",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15001,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "a third plane",
+      "rule": "§2 p: 0 or 1",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":2,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "no path",
+      "rule": "§2: REQUIRED m",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "an empty path",
+      "rule": "§2 m: 1 to 8 points",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[],\"l\":[[0,0,0,127]]}",
+      "expect": null
+    },
+    {
+      "name": "nine points",
+      "rule": "§2 m: 1 to 8 points",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,0,0,0,0],[125,1,0,0,0],[250,2,0,0,0],[375,3,0,0,0],[500,4,0,0,0],[625,5,0,0,0],[750,6,0,0,0],[875,7,0,0,0],[1000,8,0,0,0]]}",
+      "expect": null
+    },
+    {
+      "name": "a first point late",
+      "rule": "§2 m: the first dt is 0",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[1,0,0,0,0],[1000,160,0,0,0]]}",
+      "expect": null
+    },
+    {
+      "name": "points out of order",
+      "rule": "§2 m: each dt after the one before",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,0,0,0,0],[500,1,0,0,0],[500,2,0,0,0],[1000,160,0,0,0]]}",
+      "expect": null
+    },
+    {
+      "name": "a last point before the end",
+      "rule": "§2 m: with more than one point the last dt is g",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,0,0,0,0],[900,160,0,0,0]]}",
+      "expect": null
+    },
+    {
+      "name": "a place outside the room",
+      "rule": "§2 m: x, y, z are 0 to 65,535",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,65536,0,0,0],[1000,160,0,0,0]]}",
+      "expect": null
+    },
+    {
+      "name": "a mode past 255",
+      "rule": "§2 m: mode is 0 to 255",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,0,0,0,256],[1000,160,0,0,0]]}",
+      "expect": null
+    },
+    {
+      "name": "too long",
+      "rule": "§2: at most 4,096 characters",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]],\"app_pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "expect": null
+    }
+  ],
+  "events": [
+    {
+      "name": "a full message with its voucher",
+      "rule": "§1, §3: accepted; the voucher names the session that signed it",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":1,\"m\":[[0,32768,20480,40960,2],[260,32806,20480,40960,2],[1000,32860,20496,41036,2]],\"l\":[[0,127,0,0],[700,90,0,90]],\"u\":[0,127,12],\"h\":[[0,\"tool:compiler\"],[640,\"block:7\"]],\"j\":1,\"s\":[\"sailfin\",2,35,\"#7de8ff\"],\"n\":[[10,69,100,240,[[40,-200],[120,0]]],[500,72,90]],\"k\":{\"kind\":23336,\"created_at\":1797999700,\"tags\":[[\"session\",\"4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1\"],[\"expiration\",\"1798086100\"]],\"content\":\"Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.\",\"pubkey\":\"6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd\",\"id\":\"3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95\",\"sig\":\"4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b73a\"}}",
+      "nonce": "908d45185627b589c150adcc",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "kI1FGFYntYnBUK3MKeCoYCayb6GrmPZE6YTHXFwYQM8P4M0zQ2L7h3MZUwf2Xn9QJ/tkCynZwrrFcUt2p5LiLjobuZlZ4quira6iV92MCCRN3wDbBdk/qgfO79OC0MzsfNe43xjNS4b398x1sAm5SdQcNYvX9YanjZ+jg8Yd0TGG1XeKlqU2nY2cNGhbps/MEQNTmQLp5E76Ef4Xc8O1bENCsFImkZ88RfsYTdqqKtBp3w3QGpCgeQfdCsVIIMufEByVx+T1yfUCnjn70RmJziaPQe2dRZjlbtun0V3E0QzK1PR7uzYUYyQRCgeeYngp82f0bToy13ZZk0RrmADYfzglPWespqUFlz+Lk53X7uylA4nTXfJe22RcEHB5XMbPzIZOwUNPW3D+TUpVQY1eD0AQbSPsylv6GmtpgHUYeE7YQ/BDOrJM65qcMJdwQ+H7Ha0qIc/8fC4lxXzrO21eZU8RKlm0Di/xzeCNniO3TP7CE4S4wVTGazZD1QBn/GSHT5KpEjo9rsUC3cZu7vLP4KLX4k+G+iOqLM+NsSrlbgaE8OUNO2sJZ9WQZR7mszxf70kMKYvmIo92IKrXIXG/OYVNiuKz5WTA6KFTUb+VLUsAh6n5lDaa9yEcfABZZJnENbjDYPnqW5puZ1y7dbDMiLe6nZRM5Y2o2SkRledJRo5ABjCYsosCOFI19IaZ8TE/tudnFvcCCGofMoIKURfrp8aQiRWXp+G8ZC+Q386lKITJSF/wyt6EYI1YXnEdLvArB71nFVEPEQcFJmcnpgALpP8OjiBEnQ2rEjJGIa6+y+RVF+/RV19TYN/YCnZP6BSzLWdoIDRQ0msCho4aapFa2jYLPq2KJBs4Xe9nsOYJ2N5WA9KPzv5Svb6Jm3nEvNIKVW6H4uNIQZn5NIIuedVV97G3yUYTH9SOGhRnx2RA+xUKI79b3Zi6ZPoheS8J5lpi97NiD2hv9mf7gAulScmxdUNzlh39ksg+AKBPy0t/HCMttVTgbxZegLgXEScswW8N4VOHz8dwJw6mD8lfnOUDI2RAzAbbqk4/TssWHmS4YsLJKdJipDiEJuRvePmm7zCMTPlCJ2R78EKCv4NcCMEaeaNV5D021udYsp/2XaSos4TRGMGge9VMJE83FZEQP0JgdMS/uVy82tBkqrkFaB4M4cFm0oSzPQR2mZY86V4+7rMnYQdHbR4uco4iywQs",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "3928710610b784eb3edde55f82542fbf6c9e6316097ee9a044da46634d1d9172",
+        "sig": "87b39b9d6f9822eab4fff27896585463fae56ae4a89a5d1149759b2abb47ebc5dc357322d0f3479b9c7cae5a1d3a1e3fe8a58bc244724ca6384a5be192aa7dc6"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "accepted",
+        "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "identity": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "message": {
+          "v": 1,
+          "t": 1797999996000,
+          "g": 1000,
+          "w": 1000,
+          "p": 1,
+          "m": [
+            [
+              0,
+              32768,
+              20480,
+              40960,
+              2
+            ],
+            [
+              260,
+              32806,
+              20480,
+              40960,
+              2
+            ],
+            [
+              1000,
+              32860,
+              20496,
+              41036,
+              2
+            ]
+          ],
+          "l": [
+            [
+              0,
+              127,
+              0,
+              0
+            ],
+            [
+              700,
+              90,
+              0,
+              90
+            ]
+          ],
+          "u": [
+            0,
+            127,
+            12
+          ],
+          "h": [
+            [
+              0,
+              "tool:compiler"
+            ],
+            [
+              640,
+              "block:7"
+            ]
+          ],
+          "j": 1,
+          "s": [
+            "sailfin",
+            2,
+            35,
+            "#7de8ff"
+          ],
+          "n": [
+            [
+              10,
+              69,
+              100,
+              240,
+              [
+                [
+                  40,
+                  -200
+                ],
+                [
+                  120,
+                  0
+                ]
+              ]
+            ],
+            [
+              500,
+              72,
+              90
+            ]
+          ],
+          "k": {
+            "kind": 23336,
+            "created_at": 1797999700,
+            "tags": [
+              [
+                "session",
+                "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+              ],
+              [
+                "expiration",
+                "1798086100"
+              ]
+            ],
+            "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+            "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+            "id": "3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95",
+            "sig": "4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b73a"
+          }
+        }
+      }
+    },
+    {
+      "name": "a ship flying a loop",
+      "rule": "§2 l: accepted with the ship's tops",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":900,\"w\":1000,\"p\":0,\"m\":[[0,16000,16000,16000,3],[300,16000,16090,16060,3],[600,16000,16140,15990,3],[900,16000,16120,15920,3]],\"l\":[[0,0,0,127,0,127,0],[300,0,127,0,0,0,-127],[600,0,0,-127,0,-127,0],[900,0,-127,0,0,0,127]],\"u\":[0,0,127],\"s\":[\"sailfin\",3,0]}",
+      "nonce": "a7cc6936810e4d3e559ce815",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "p8xpNoEOTT5VnOgVlW6hCOh1a81KKWW9yM9X0+A7p54/zO9152cLBzM/vS/sBA1nWQ2SLmvr3EU3lSsCDGUd/35DFE1JdC/IUbSFeUEZiyWPiCG9/2/gRaHsqIGQM/EjNwO9KCx8sTltVvHinmOE5Jp3V+V17+Pr3qxmwLqjupvPW/0xxDuU6KEW5sAV5lXUfWpBFe+OYp5KLJhyk/ANRBQNRV+6PUK0ov7fLBtiaXl1ppRPMFjA7r93SXgEg9t/ne7bqRMVgrCfDZLLgvJZyxNVBHEaK2RNo/3MFi+1v86TNTvU5fagwp9QwBmowdovJijaS3i7O2rIf4s/hZ+X1OlCNbB7WoLv81LcAgqsBNwOamuhCE376UVlnTgiSnmtWX4JHTx/z6lOjOlGehXbfac6WJRFyfVCCQE=",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "8e5dbb6ee3a7adc3801163cf8826fc324eed0ac9520b3cfea6e03c1e2b401d4f",
+        "sig": "76e8fe3e7d67b7c34575570934e690bdfdea0d8ae157237d23414719ddd01b40c510150630df888efed7cdbaa6e30afa8a5683e16b09e5f665cab19e4d52764a"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "accepted",
+        "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "identity": null,
+        "message": {
+          "v": 1,
+          "t": 1797999996000,
+          "g": 900,
+          "w": 1000,
+          "p": 0,
+          "m": [
+            [
+              0,
+              16000,
+              16000,
+              16000,
+              3
+            ],
+            [
+              300,
+              16000,
+              16090,
+              16060,
+              3
+            ],
+            [
+              600,
+              16000,
+              16140,
+              15990,
+              3
+            ],
+            [
+              900,
+              16000,
+              16120,
+              15920,
+              3
+            ]
+          ],
+          "l": [
+            [
+              0,
+              0,
+              0,
+              127,
+              0,
+              127,
+              0
+            ],
+            [
+              300,
+              0,
+              127,
+              0,
+              0,
+              0,
+              -127
+            ],
+            [
+              600,
+              0,
+              0,
+              -127,
+              0,
+              -127,
+              0
+            ],
+            [
+              900,
+              0,
+              -127,
+              0,
+              0,
+              0,
+              127
+            ]
+          ],
+          "u": [
+            0,
+            0,
+            127
+          ],
+          "s": [
+            "sailfin",
+            3,
+            0
+          ]
+        }
+      },
+      "expect_2_70": {
+        "v": 1,
+        "t": 1797999996000,
+        "g": 900,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            16000,
+            16000,
+            16000,
+            3
+          ],
+          [
+            300,
+            16000,
+            16090,
+            16060,
+            3
+          ],
+          [
+            600,
+            16000,
+            16140,
+            15990,
+            3
+          ],
+          [
+            900,
+            16000,
+            16120,
+            15920,
+            3
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            0,
+            127
+          ],
+          [
+            300,
+            0,
+            127,
+            0
+          ],
+          [
+            600,
+            0,
+            0,
+            -127
+          ],
+          [
+            900,
+            0,
+            -127,
+            0
+          ]
+        ],
+        "u": [
+          0,
+          0,
+          127
+        ],
+        "s": [
+          "sailfin",
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "name": "the loop as a 2.71.0 writer sent it",
+      "rule": "§2 l, §5: written by ONOSENDAI 2.71.0 from a looping ship",
+      "text": "{\"v\":1,\"t\":1797999996516,\"g\":1000,\"w\":1000,\"p\":0,\"m\":[[0,16008,16160,16014,3],[150,16008,16171,16071,3],[300,16008,16199,16121,3],[450,16008,16241,16160,3],[600,16008,16293,16184,3],[750,16008,16350,16191,3],[900,16008,16406,16180,3],[1000,16008,16441,16163,3]],\"u\":[0,-79,-127],\"s\":[\"sailfin\",2,0],\"l\":[[0,0,4,127,0,127,-4],[1000,0,127,-79,0,-79,-127]],\"k\":{\"kind\":23336,\"created_at\":1797999700,\"tags\":[[\"session\",\"4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1\"],[\"expiration\",\"1798086100\"]],\"content\":\"Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.\",\"pubkey\":\"6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd\",\"id\":\"3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95\",\"sig\":\"4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b73a\"}}",
+      "nonce": "31ae42b151cab53f4f1bb4b8",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "Ma5CsVHKtT9PG7S4chyYP3FYtpQjPHU31rYy7hWy2+Jj102Qe7mvAsmemfXgNKc1ViruYwnf9QGd1mC8Y3G7S6x1++1/OGqCesvBltDTTzLUqjR6kgw+aYpQHQKayRJg51eycnGoI4PHI6LQtIsF5xLy80DJDdF478iXx1/VlSCd2E9BoAfydafkl8NM/xnS9lYCJ/qe6yLrq2bf1x5D+/NU4YgJBLdJ2MgMVxc+ILQ4PGTgkNfAB7HpXAg3fKZXy6BJRqgnN9cdxUeasRMuCLlSqb9UiR/6NuSEQhtT2D2kVQvLNXodG4RYkr3CWpdL2JUir6iGKd8li5kHbLHG5cHbwgThxIa+LvQCqX65v19f3oAiL5llxyShwH477mPorp7ZPvcEhZo0ZQCbuK7FjFvodOg00ZvfqHUX5FL27xeVEKyzDY4fv45dE6Sah4zUopzBQumdrDEoftht0BU7/U2t8tp78CsFEp9v0q9BcG7i96HQiZSYFCsz2WF/TMjeEpkeeSDM6Q8jHAZZyK33499ZniHl21pRgbF2QyO4K/4TG375Z9FdEJ3aTs4BPcEGFsYJffMZpzjp2IyDNdNraYyf9N1iXG0DKjWt/8YGPepRloLLJzUoF/BJ83ds/PdQEUC+WQtsiYhBCBYunZlBRPxJR1iUa6JBq1+Qytpn3ibHEPa5mPkdoLKmAKQao7U5VV6YDAw3NAQDuzrdxAzI6nSnQh5zxzDKcSbDARnbbCVG4fH1tYHmLle58zTFxdmLpR3tSBWdOCoSurqT4JwX3zUeSlim1T6SHkG6E1TXWDk8vcHdL7X4WxeNnCSliIRM9/2MzAeQys0wjRq0+wMnJ4rCz9wgD330PmcSATjV1b1n81aJr/VVyKCjlGXzc0FUZ2QYIBeokZ2WK8NuzRC6FYKTTRVTkIlDcfo/YgvL1R5mJJznvjMsEHyI4a3OqPHRAAb5BkKQQtLA4XF+zOGg9OGEdByig54kRx/tEq2ezVHMfFuRKnTsBTdLuJvFwadZQ6keFR2Xsu2QNuDBTNEO/q3LHZcaTQi53Jcv5bg/WRIqknPASRQhgFgKjZr099hySCkqzF8uagM3ufeMN/NaYRsAV22WdNyvMOLi7eBpZYigF5JMUvrDqfD5HgUIPg18cGV//hbAGHuT2l9zQOA2r8JFzanaQdAXIDBP/uwwKqKSsS7QvGwzSE0AAK5RZh8qfXPFglaYuMnExHdd1lpS3tkBwFTnMbu7btACngSYcjNtFiK+NhJH",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "c9234c70b6707fc0250c76dc35787c957966be1c42f2a92b9c9894f44600642f",
+        "sig": "e9bf7ac5289071a7981bc108620e2cc2f63145d3079e0e03e4a53daca17fd7eaab3589f83995c706566d9dca54ec205c6758985aa05b93f99211796b3592eec7"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "accepted",
+        "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "identity": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+        "message": {
+          "v": 1,
+          "t": 1797999996516,
+          "g": 1000,
+          "w": 1000,
+          "p": 0,
+          "m": [
+            [
+              0,
+              16008,
+              16160,
+              16014,
+              3
+            ],
+            [
+              150,
+              16008,
+              16171,
+              16071,
+              3
+            ],
+            [
+              300,
+              16008,
+              16199,
+              16121,
+              3
+            ],
+            [
+              450,
+              16008,
+              16241,
+              16160,
+              3
+            ],
+            [
+              600,
+              16008,
+              16293,
+              16184,
+              3
+            ],
+            [
+              750,
+              16008,
+              16350,
+              16191,
+              3
+            ],
+            [
+              900,
+              16008,
+              16406,
+              16180,
+              3
+            ],
+            [
+              1000,
+              16008,
+              16441,
+              16163,
+              3
+            ]
+          ],
+          "l": [
+            [
+              0,
+              0,
+              4,
+              127,
+              0,
+              127,
+              -4
+            ],
+            [
+              1000,
+              0,
+              127,
+              -79,
+              0,
+              -79,
+              -127
+            ]
+          ],
+          "u": [
+            0,
+            -79,
+            -127
+          ],
+          "s": [
+            "sailfin",
+            2,
+            0
+          ],
+          "k": {
+            "kind": 23336,
+            "created_at": 1797999700,
+            "tags": [
+              [
+                "session",
+                "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+              ],
+              [
+                "expiration",
+                "1798086100"
+              ]
+            ],
+            "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+            "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+            "id": "3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95",
+            "sig": "4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b73a"
+          }
+        }
+      },
+      "expect_2_70": {
+        "v": 1,
+        "t": 1797999996516,
+        "g": 1000,
+        "w": 1000,
+        "p": 0,
+        "m": [
+          [
+            0,
+            16008,
+            16160,
+            16014,
+            3
+          ],
+          [
+            150,
+            16008,
+            16171,
+            16071,
+            3
+          ],
+          [
+            300,
+            16008,
+            16199,
+            16121,
+            3
+          ],
+          [
+            450,
+            16008,
+            16241,
+            16160,
+            3
+          ],
+          [
+            600,
+            16008,
+            16293,
+            16184,
+            3
+          ],
+          [
+            750,
+            16008,
+            16350,
+            16191,
+            3
+          ],
+          [
+            900,
+            16008,
+            16406,
+            16180,
+            3
+          ],
+          [
+            1000,
+            16008,
+            16441,
+            16163,
+            3
+          ]
+        ],
+        "l": [
+          [
+            0,
+            0,
+            4,
+            127
+          ],
+          [
+            1000,
+            0,
+            127,
+            -79
+          ]
+        ],
+        "u": [
+          0,
+          -79,
+          -127
+        ],
+        "s": [
+          "sailfin",
+          2,
+          0
+        ],
+        "k": {
+          "kind": 23336,
+          "created_at": 1797999700,
+          "tags": [
+            [
+              "session",
+              "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+            ],
+            [
+              "expiration",
+              "1798086100"
+            ]
+          ],
+          "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+          "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+          "id": "3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95",
+          "sig": "4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b73a"
+        }
+      }
+    },
+    {
+      "name": "a question, with no voucher",
+      "rule": "§3: a message with no voucher is not shown; its q may be answered",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]],\"q\":1}",
+      "nonce": "32a3ae9adac2797c3cf1abc1",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "MqOumtrCeXw88avBgzpCiddpCXYgNT+in6GfJ43GXKYd/TwAvl2PXJJ8xAcpo5e5H6cxrkzqwvzgbL8wSPVZpEw/2Q6sXX2KYqOYnrrVFDSOFc51NM8emcIxmNkHH824dbTdaOQMC389dGQDoWa/n9xiwA/5",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "2de31e55ce1348e75ce0387cb5ef132ba21baeb009167285a1452fe7408e515b",
+        "sig": "ba4e9f8818c9bce68dacd7e92664406da3e4c5d3b07ad6e0b89a93cf37e34d36500ee3f1c68caccb6cc742d4d6a5989c4ee5963c6fa71bb739d4ed82b7f0809a"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "accepted",
+        "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "identity": null,
+        "message": {
+          "v": 1,
+          "t": 1797999996000,
+          "g": 0,
+          "w": 15000,
+          "p": 0,
+          "m": [
+            [
+              0,
+              8,
+              0,
+              8,
+              0
+            ]
+          ],
+          "l": [
+            [
+              0,
+              0,
+              0,
+              127
+            ]
+          ],
+          "q": 1
+        }
+      }
+    },
+    {
+      "name": "a voucher carried by another session",
+      "rule": "§3: a voucher counts only in a message signed by the session it names",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":1000,\"w\":1000,\"p\":1,\"m\":[[0,32768,20480,40960,2],[260,32806,20480,40960,2],[1000,32860,20496,41036,2]],\"l\":[[0,127,0,0],[700,90,0,90]],\"u\":[0,127,12],\"h\":[[0,\"tool:compiler\"],[640,\"block:7\"]],\"j\":1,\"s\":[\"sailfin\",2,35,\"#7de8ff\"],\"n\":[[10,69,100,240,[[40,-200],[120,0]]],[500,72,90]],\"k\":{\"kind\":23336,\"created_at\":1797999700,\"tags\":[[\"session\",\"4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1\"],[\"expiration\",\"1798086100\"]],\"content\":\"Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.\",\"pubkey\":\"6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd\",\"id\":\"3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95\",\"sig\":\"4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b73a\"}}",
+      "nonce": "72083dc7c495a30bfebced38",
+      "session_signs": "other_session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "cgg9x8SVowv+vO04dZKXiT84KAVo63lrZwczjj9/cz0IVA2oy9jOf9GgSBYmuYS2P+XrrCVlK4xh8hHuOPsgWq1aRMXPgQISGual9JyfyiZJD68RPfknyJZkzYKNuEI+sCxtEgbn4x1zWg5Z3yUkzXiAAKMKCJZg50rhAmQCI0QRIchlOcmJR1X2EMBt+roULmHpjzLghXr5t7Xm1ABsiZrTgxyQiiRbL8mOCZtmADMUuE6+S3sddaFRlFrpSDUXI6mwr909hEjjSIfEpRxtdWmEif/+bRfnPKI7cQxvoJuZYKJwGMSJU2c6MdoZfOreFNanaU63tH40VhamfuQ68PuAo/EXmPeQuRk/OXeZDC+A3YS/j7uRmecCwSRtofhJwdS27dNRRRTIKJic1JBm0NxOzyQD8iaZmDaZCXVUHLDxKrZL1q89BNMtjaZa6lCdfMTKI1ErDuRHf75ecf+vG47H8cjD8G6MMhe66saSfaJWTAPgrBaWe09r7p+55EIzWiK+EzF7UvfJnjibNaZ/SoMtD5gf1agaqq/+p/JojyTSo750ZqNGdZkGkddQsmCpKOnip/9t2eXCIzsxUNDIte75VNq+7Ubumxfn6/QapgMwYryeCpLTKV97H/hkj8TSornQPRhqKkapA/DccMEvGA/q6PYQq4OGKgbKSRSPkFzTWsAeJdzOvNhQLZ7ym+kZwKah/G3drP0JhraD9+DZ4Zp7C+lIAAL2nuVcuER49GvREBvqFct4V0icmC1CWyh070etPmhto6hXEnIteU37L2KVGNe1z4P7bmSLAqax0lKEenSaq36ZKzwIyBZRGdoLiyYwW9GqqQ1kR3FiknMUreJQX6iPyxYXBPNBIqx9mXG38Q/1sIHbnvpsopQpI6nkonTnmM4wVcvfxfxpXjOVM0BpTWM2yYjRyWzNz7ngxbCHcXLA15GnFaMp/8EAMXaPSOMtOmYSsX998tcoB12u0Fuw7BO5Ce4lTsJxhDUBLsmILHkuklcMwCLxUV3KiDF4ZuUxKoYaIM3TsiKMAa9nDkdViL+pcsFT3YMpvDDbTLrftPhzGATFAIIdLZ2MCijkf4F9lJWpRg31QRDt1sMS9Ohp2qrBmoLbsoSVq2dY2KbsWmqbxtN3xwDrBxhc2m6xjh+Lk7y38x1FjZR+PtF6T/nWf9fK6pqJqGKpmcV4nAzVJ1S2pWGjo01NUprp",
+        "pubkey": "487634ad21bf9ea308af225dea1067981888f4fe2e60f9f164388aa01ac53ab6",
+        "id": "e5497780583c8a92816791259c593301b37ce8b772a1e6e6acceac664fb1c84f",
+        "sig": "cdb8f2d16d345a96f44a8241453f1fc4ffb83d80f7f92b800530f9f60d5f0e3bf40c62ac17b58515a8c6e25cc79eedbbccf120ae62fece6c97a731f1b3dd094a"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "accepted",
+        "session": "487634ad21bf9ea308af225dea1067981888f4fe2e60f9f164388aa01ac53ab6",
+        "identity": null,
+        "message": {
+          "v": 1,
+          "t": 1797999996000,
+          "g": 1000,
+          "w": 1000,
+          "p": 1,
+          "m": [
+            [
+              0,
+              32768,
+              20480,
+              40960,
+              2
+            ],
+            [
+              260,
+              32806,
+              20480,
+              40960,
+              2
+            ],
+            [
+              1000,
+              32860,
+              20496,
+              41036,
+              2
+            ]
+          ],
+          "l": [
+            [
+              0,
+              127,
+              0,
+              0
+            ],
+            [
+              700,
+              90,
+              0,
+              90
+            ]
+          ],
+          "u": [
+            0,
+            127,
+            12
+          ],
+          "h": [
+            [
+              0,
+              "tool:compiler"
+            ],
+            [
+              640,
+              "block:7"
+            ]
+          ],
+          "j": 1,
+          "s": [
+            "sailfin",
+            2,
+            35,
+            "#7de8ff"
+          ],
+          "n": [
+            [
+              10,
+              69,
+              100,
+              240,
+              [
+                [
+                  40,
+                  -200
+                ],
+                [
+                  120,
+                  0
+                ]
+              ]
+            ],
+            [
+              500,
+              72,
+              90
+            ]
+          ],
+          "k": {
+            "kind": 23336,
+            "created_at": 1797999700,
+            "tags": [
+              [
+                "session",
+                "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1"
+              ],
+              [
+                "expiration",
+                "1798086100"
+              ]
+            ],
+            "content": "Lets this device show your movement to people near you in cyberspace for one day. It can do nothing else as you.",
+            "pubkey": "6d5fe0315b7a9894b5d032652651e0f12974184871c7d49db05caaaf63fd6ebd",
+            "id": "3c0d23c09b50d438e511acbf920dc27069c0a04027bf20ffe77f63b7f2456d95",
+            "sig": "4d502247a7ec30108943962a59fb6f543e7fb446c7c4ced0675a98583beb3cba95336da3d3e9fba6b794b106ac0bf4f1c083dc39be44fee74974e52ccdd5b73a"
+          }
+        }
+      }
+    },
+    {
+      "name": "another tag",
+      "rule": "§1: a reader ignores every tag but d",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "5705786c6b7d5cb81f0be20a",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ],
+          [
+            "zz",
+            "1"
+          ]
+        ],
+        "content": "VwV4bGt9XLgfC+IKlUYvxngEHgHHK2A45jf37HXiIFFNkriLSim3yvI59hk+K8EZOM/ijTPdvffyXgmE/7jGTV4k9WMpExsyhQf7WQ3o1n94MI04p3Ij0Xxtx4mOmNGVQ5NSSwctP3WQmthzp+4z",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "a7faf2725abb3f2d07be382af874982751b5d4bc92b4c816797a4609d2c77fd8",
+        "sig": "2a7693d98ddda8e718101f003997f623de2294e24d9a0066c76bf051b04fffde6407b86fb0990501fbfe1eb20d6d27f9df37eb3f59ac81b68f64350946e4a965"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "accepted",
+        "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "identity": null,
+        "message": {
+          "v": 1,
+          "t": 1797999996000,
+          "g": 0,
+          "w": 15000,
+          "p": 0,
+          "m": [
+            [
+              0,
+              8,
+              0,
+              8,
+              0
+            ]
+          ],
+          "l": [
+            [
+              0,
+              0,
+              0,
+              127
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "a kind that is not 23335",
+      "rule": "§1: kind 23335",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "04a5a746b41b6624f87c3ba3",
+      "session_signs": "session",
+      "event": {
+        "kind": 23330,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "BKWnRrQbZiT4fDujzA1Pf3GEIiTh9Qpp/xHqEnoxIQtVZAH9N6O+r/lPaI/A/v1IQj1KaOO6Pjvf8133t76EdFX+qU/huYtXIcmrfXvgLiglBNCXA4N1wx/jWFQUHY6wwskwKxyYjvNDgT5J3Eyo",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "c4577af7fae7116b97a2ca79e011d2673286f7c499f42d21a4edc0bbff2a667c",
+        "sig": "d2fd66b7085f8a38df1282540a7b44e45b0f0b0624108a1846c56f7906419f89275033fbc8071f949ae02b2a6b488b7f3e2488005ec255b4de49c17141b88906"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "outside"
+      }
+    },
+    {
+      "name": "no d",
+      "rule": "§1: exactly one d",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "ab8f87e07439c0e05891a329",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "q4+H4HQ5wOBYkaMpX3VsGf672t2DJWsTHKDpbVDXNSQIh4aZz+DoQtQ3D2rEUPP8PDKw3DDZ4YbY1SrVyx8rBg6ldhAqH34QQa7zEIJZyxwHbRQ44oQjGlJYzTRyTudjD5rTexPltI9kIuo5QfmW",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "bad16edc9141eff854d99723157cd1cb2dbf01da4984157af25dbba3240ebd19",
+        "sig": "00216bef5180b8aa23b1b53c3b9b82eeed54811d59bf8fc4af4dd8bbb0fad8f9d3ee9eeffdcd3a9233810b7666d29a2ba32860ded0ede6b466629d1dc6c22576"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "outside"
+      }
+    },
+    {
+      "name": "two d",
+      "rule": "§1: exactly one d",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "d75a8e3640b38b9623977263",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "11qONkCzi5Yjl3JjuiFkEWoeSawqfO+vuG5fw8IrEv/pv+BhMarbyqlqFmtV+1JRhxsSTwxwBU8j0Pxy3nnrb8Zpi2mqgyCQIkl3VyhMEkxxI26/k55flpNASEr7TxmiPSW97jdLCYyfTWUv5a3S",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "66c815f7c42b32bc05c73fcfd66f5e3bf518fa369a778790343118043fa8c120",
+        "sig": "3c6457b9e215fe0aaf7bc6a331d5e120134a40b20211acbf9fea40e832f3ff6cf819bc4e1b10ef906f805d6a3c5b0aae5b539ebe56c5090e2fcbcfea8d8e88a5"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "outside"
+      }
+    },
+    {
+      "name": "a d that is not lowercase hex",
+      "rule": "§1: d is a lookup_id, 64 lowercase hex",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "b8929a68d5d3119527794c35",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845D79E54F0119D494D8065D9A35F162DF767B6E13EB47E15AE987E1DCF1D6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "uJKaaNXTEZUneUw1LEgwNuYvn7SiXUHYdP7iOlPn2EXOLRjDAWSz9lDaFlo2ecDdsWefDBu+oYJ9V0R68+TxGd0dwwHSAImp0Fko55dTp/FgPabCzR2pNYSrL0psuLOS7zZunTrcu4rMehqMNHkW",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "a449f0e6505677059791ede42a0f4d3cc16db2e845b67a8ec94d2cc3bd4a80d6",
+        "sig": "662279f507796b54a36cd25132b41dcd924e126d9ef3dcbea88d6361d78ed540d12a3e59e3e50d877c49a2da82fc226915cb033a12c0e510dc6175b97e469da3"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "outside"
+      }
+    },
+    {
+      "name": "too old",
+      "rule": "§6 rule 1: created_at within 30 seconds",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "fe8226e1af2bc1c2e29f8c6f",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1797999969,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "/oIm4a8rwcLin4xvaRSIm3lLXw/FQvZ4Z2ugB0pRgIL5Yt3Qk2gwNR6wwnPN2FMlvAQvko+heggSNtd6B2o+Shk+IiDUe7yGgn6DCckQfCxvuTb9/9XyrhKM7p31ldufTdHox+nvPOJ6xpJDxfkw",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "6d17078bc6fe8db31273517cbfc66d608efeddfb1148f278c006842a4fae750b",
+        "sig": "d72fcf076e6db89ecb490d97f9c3f1db111c74f08e8230ea358965f79a863e186bdc08320a88820e82ff340e0e7b3d7ed1262f265dae74fb6b3d5dc2f39fa01e"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "outside"
+      }
+    },
+    {
+      "name": "too new",
+      "rule": "§6 rule 1: created_at within 30 seconds",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "a4d8ecfe2fc099d6ad38ecac",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000031,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "pNjs/i/AmdatOOyslCvBcEFxIyy7QiMf/FY1PJbL0VN3h8w5swNQso9kuplXTJ7j2PkEAPS6DpY6z7cMYn7S7GjlB0E5stMDxYnTvff40Ok6xa2oBFpfWuMaeik/ZRLhrFxNOfScGc5kGI1YkICF",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "a3e3c4905b1df438fa18fc2bb1b45336dbabbf76e51591d17ed3db6c352600ef",
+        "sig": "454304171d0c66bd002c4a85f658bf66eb5dfad500fee45371149b66ab92eeab04982c3cb68d832fecdc0d3fe56e29b2ce8c307117ed3dd386fa6a10cf2c7691"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "outside"
+      }
+    },
+    {
+      "name": "at the edge of the clock",
+      "rule": "§6 rule 1: 30 seconds is within",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "131b88e2e21042c9d5384e29",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1797999970,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "ExuI4uIQQsnVOE4pOlU+ECqkNtYAKt6D8ffCx3UJQ5hnZoYucLJJEG/RPX/hf5SWGVgVg/aAn9D/G2l86iNVrcIqY4ltw9uyF62iMr2fJslJFQviEUtGop1XCRlWITPF9P771XOTSaE0BaYATCvd",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "adcffacaf64cabb674adaf6c8e3024a8e3d1e798e0b0e76b001c080e98561b3c",
+        "sig": "312a72c13aba0e421bf83334c340219b73cec319378b9f7a487d838f304b3789909e94aec2ad6c11b5c80b01cde77e72dd2a503a80864add4e0e7012b859a9f6"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "accepted",
+        "session": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "identity": null,
+        "message": {
+          "v": 1,
+          "t": 1797999996000,
+          "g": 0,
+          "w": 15000,
+          "p": 0,
+          "m": [
+            [
+              0,
+              8,
+              0,
+              8,
+              0
+            ]
+          ],
+          "l": [
+            [
+              0,
+              0,
+              0,
+              127
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "too big",
+      "rule": "§1, §6 rule 1: at most 4,096 bytes, the whole event",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "00929445a4202da55f9cbe2e",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ],
+          [
+            "padding",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          ]
+        ],
+        "content": "AJKURaQgLaVfnL4uj8myUwyZfxcAPi9iPSDmRm0gX7Dptj70lqXDbdT6J6/c6jrWPHP1VCY9A1xKlX1nk6j2Poe7TJTjH0gX3hud70GE9CHUmfMGAEI3mY/w8z3klQGaF59jbiiFLe+kRJG15vdv",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "7997a190e7fbca4ebb437b95678884756c28646fd8a9be5a08f16f8252c5b8db",
+        "sig": "87b7d1f7d446dd355e09716c683715959313b6b41716fd90e404603935694e37b60e3b94e980abacc1e336187a6bbb98927d17df9d5f0aeaf0faffef10dbca93"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "outside"
+      }
+    },
+    {
+      "name": "sealed to another room",
+      "rule": "§6 rule 2: decrypts with the key of the room its d names",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "2e09ff66cd1ae3425e87c227",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "Lgn/Zs0a40Jeh8In8tMMRbQeyDknb/1+R4wnk3AqsgyTebuDh1tAuGgWKI0Hn5f1zvqM1Ik8JObTjjGJqwzvKq0t8+hT/GICdL19eDYx67BonS1IBbNm03r6AagYrarBAhdyvDYMBv6mGODHsBhn",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "3df131dffe9b8cae91eaa1af5606aaaa2bdd61d4d98582141541bed78e2da703",
+        "sig": "7c90198c15ea8aba41dbe8cac48bd63bdf6ceb7a6511506d46dc33e444936f5ae457ca06bcdda9dbacb4bf83d6b41f877ecc242abe672a323daf1968651d6049"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "seal"
+      }
+    },
+    {
+      "name": "a broken seal",
+      "rule": "§6 rule 2: AES-256-GCM, the tag checks",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "9f1849f8a904acb553f07781",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "nxhJ+KkErLVT8HeBbYfbAHitIDQHOpWqlyB2Xt3x6sz+IZlLeC8bq9pbLVmcHneME+dIat28bjs5QuLy/exYvotgCf425js9teBoRKuN9YOYH464dCvhEhYABO8TqY/x6EZC/ZP/lhYmAvlu0iKO",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "864047e0a595a51a219238b2257cfc941f1441084cd226abdb074dd4ec5d1414",
+        "sig": "989c83bea75b2aa6e53acb0b289b1863886ffd9c823ec2ec6d4f6a69d0e80e05bceb298bb287a64ffa37034bfd43f3f262d5cfa9546d8b24cbbf13b3ce6b7526"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "seal"
+      }
+    },
+    {
+      "name": "a bad signature",
+      "rule": "§6 rule 3: the signature verifies",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"w\":15000,\"p\":0,\"m\":[[0,8,0,8,0]],\"l\":[[0,0,0,127]]}",
+      "nonce": "cffce401f12a12baff54e209",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "z/zkAfEqErr/VOIJDskOHhrVCvbA0NgCqitHUDJUwtc6Fhs7lABWqCPaLhtxoMN9kZgQUD/JFLHcr0AxPeF7DbRCMLUt0+EB6/W99xXIcJ0/yo+g7dOQ+2m//jUZdZccqRfeSO5iSAAHUKM84a8i",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "9874865ef174429a8f41dfba29550f789f6b1990e8d5a3d2098fb5cf78c30d5a",
+        "sig": "7505db03a2a19e67f34f8a968da146522f5a95fddc7c02c634080b657954497bec1b7c595f3ac79a2895b0bf9d130fb2e1fd8c92816b45b82caab2b33947e570"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "signature"
+      }
+    },
+    {
+      "name": "a plaintext that is refused",
+      "rule": "§2: a message that lacks a REQUIRED field is ignored",
+      "text": "{\"v\":1,\"t\":1797999996000,\"g\":0,\"p\":0,\"m\":[[0,8,0,8,0]]}",
+      "nonce": "8fd6af60f88f2e1b5ee8099b",
+      "session_signs": "session",
+      "event": {
+        "kind": 23335,
+        "created_at": 1798000000,
+        "tags": [
+          [
+            "d",
+            "04845d79e54f0119d494d8065d9a35f162df767b6e13eb47e15ae987e1dcf1d6"
+          ],
+          [
+            "client",
+            "ONOSENDAI"
+          ]
+        ],
+        "content": "j9avYPiPLhte6AmbLS36PgbiU99TR7fBRGAUcIbne4cRza3l3Ddby3dgMa+px8gA0mchlH0rzvQNSD0+wMhziY8/SzXwlEwqVe7EYffseFRlXW0=",
+        "pubkey": "4db5cbc13a321f036131c7e78ba33ba66cdd4dcca84f9d9af0add48c9a05b7e1",
+        "id": "600c97611a5a3ba482854e23cec4ef96ffedd923a5c0b8a1e15a37b0a938b17f",
+        "sig": "00f40508f4798649790728ae76d06db2b98d4eaedd97d401299223ef9d6a3f6ab11b213af453799479a2e450386a2dc05686db5693d4b5ffff1037d1507e3d6b"
+      },
+      "now": 1798000000,
+      "expect": {
+        "stage": "message"
+      }
+    }
+  ],
+  "spans": [
+    {
+      "name": "in order, touching",
+      "rule": "§6 rule 4",
+      "messages": [
+        [
+          1000,
+          1000
+        ],
+        [
+          2000,
+          1000
+        ],
+        [
+          3000,
+          0
+        ]
+      ],
+      "played": null,
+      "expect": [
+        "used",
+        "used",
+        "used"
+      ]
+    },
+    {
+      "name": "the same span twice",
+      "rule": "§6 rule 4: the same message again changes nothing",
+      "messages": [
+        [
+          1000,
+          1000
+        ],
+        [
+          1000,
+          1000
+        ]
+      ],
+      "played": null,
+      "expect": [
+        "used",
+        "repeat"
+      ]
+    },
+    {
+      "name": "overlapping",
+      "rule": "§6 rule 4: a span that overlaps one accepted is dropped",
+      "messages": [
+        [
+          1000,
+          1000
+        ],
+        [
+          1500,
+          1000
+        ]
+      ],
+      "played": null,
+      "expect": [
+        "used",
+        "overlap"
+      ]
+    },
+    {
+      "name": "out of order, in time",
+      "rule": "§6 rule 4: put in its place",
+      "messages": [
+        [
+          2000,
+          1000
+        ],
+        [
+          1000,
+          1000
+        ]
+      ],
+      "played": null,
+      "expect": [
+        "used",
+        "used"
+      ]
+    },
+    {
+      "name": "already played",
+      "rule": "§6 rule 4: a span that begins before the moment being drawn is dropped",
+      "messages": [
+        [
+          1000,
+          1000
+        ],
+        [
+          3000,
+          1000
+        ]
+      ],
+      "played": [
+        null,
+        3500
+      ],
+      "expect": [
+        "used",
+        "late"
+      ]
+    },
+    {
+      "name": "setting off after a rest",
+      "rule": "§6 rule 4: after a rest (w above 5,000) a span that begins before the moment being drawn is played from the rest",
+      "messages": [
+        [
+          1000,
+          0,
+          15000
+        ],
+        [
+          3000,
+          1000
+        ]
+      ],
+      "played": [
+        null,
+        3500
+      ],
+      "expect": [
+        "used",
+        "used"
+      ]
+    }
+  ]
+}
